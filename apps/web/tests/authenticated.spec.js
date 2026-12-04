@@ -35,7 +35,7 @@ test('signed-in customer can import, tailor, export and restore a resume', async
     await page.getByLabel('Required phrases').fill('SQL')
     await page.getByRole('button', { name: 'Save target role' }).click()
     await page.getByRole('button', { name: 'Analyze saved version' }).click()
-    await expect(page.getByText('Required alignment 100%', { exact: false })).toBeVisible()
+    await expect(page.getByLabel('Required alignment 100%', { exact: true })).toBeVisible()
     await page.getByRole('combobox', { name: 'Section' }).selectOption({ label: 'Skills' })
     await page.getByRole('button', { name: 'Suggest order' }).click()
     await page.getByRole('button', { name: 'Apply to draft' }).click()
@@ -116,12 +116,16 @@ for (const width of [375, 768, 1024, 1440]) {
     await page.locator('article').filter({ has: page.getByRole('heading', { name: 'Summary · pending' }) })
       .getByRole('button', { name: 'Accept', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Summary · accepted' })).toBeVisible()
+    await page.getByRole('link', { name: 'Review changes' }).click()
+    await expect(page.locator('#project-compare')).toBeFocused()
     if (process.env.APPLYRIX_SCREENSHOTS) {
       await page.screenshot({ path: process.env.APPLYRIX_SCREENSHOTS + '/project-compare-' + width + '.png', fullPage: true })
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.getByRole('button', { name: 'Save tailored version' }).click()
     await expect(page.getByRole('link', { name: 'Download PDF' })).toBeVisible()
+    await page.getByRole('link', { name: 'Downloads', exact: true }).click()
+    await expect(page.locator('#project-downloads')).toBeFocused()
     await page.reload()
     const file = await page.getByRole('link', { name: 'Download DOCX' }).getAttribute('href')
     expect((await page.request.get(file)).headers()['content-type']).toContain('wordprocessingml')
@@ -132,3 +136,45 @@ for (const width of [375, 768, 1024, 1440]) {
     expect((await page.request.delete(original.replace('/original', ''), { headers })).status()).toBe(204)
   })
 }
+
+test('mobile upload recovers from an invalid file and reviews a dropped document', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 })
+  await page.goto('/dashboard/resume-enhancer')
+  await page.getByLabel('Email').fill('fixture@example.test')
+  await page.getByLabel('Password', { exact: true }).fill('fixture-password')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('link', { name: 'Open service' }).click()
+  await page.getByLabel('Resume title').fill('Mobile review fixture')
+  await page.getByLabel('PDF or DOCX').setInputFiles({ name: 'bad.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a PDF') })
+  await page.getByRole('button', { name: 'Import resume' }).click()
+  await expect(page.locator('main [role="alert"]')).not.toBeEmpty()
+  await expect(page.getByLabel('Resume title')).toHaveValue('Mobile review fixture')
+
+  const file = await page.evaluateHandle(bytes => {
+    const data = new DataTransfer()
+    data.items.add(new File([new Uint8Array(bytes)], 'synthetic.docx'))
+    return data
+  }, [...sampleDocument()])
+  await page.locator('.re-dropzone').dispatchEvent('dragover', { dataTransfer: file })
+  await expect(page.locator('.re-dropzone')).toHaveAttribute('data-dragging', 'true')
+  await page.locator('.re-dropzone').dispatchEvent('drop', { dataTransfer: file })
+  await expect(page.locator('.re-dropzone')).toHaveAttribute('data-dragging', 'false')
+  await page.getByRole('button', { name: 'Import resume' }).click()
+  const original = page.getByRole('link', { name: 'Download original' })
+  await expect(original).toBeVisible()
+  try {
+    await page.getByLabel('Content').fill('Synthetic draft with reviewed wording.')
+    await expect(page.getByText('Synthetic draft with reviewed wording.', { exact: true }).last()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Tailor this saved version for a job' })).toBeHidden()
+    await page.getByRole('link', { name: 'Go to downloads' }).click()
+    await expect(page.locator('#resume-export')).toBeFocused()
+    await expect(page.getByText('These downloads do not include your unsaved changes.')).toBeVisible()
+    await page.getByRole('button', { name: 'Discard edits' }).click()
+    await expect(page.getByLabel('Content')).toHaveValue('Python\nSQL')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+  } finally {
+    await page.request.delete((await original.getAttribute('href')).replace(/\/original$/, ''), {
+      headers: { Origin: 'http://127.0.0.1:3110' },
+    })
+  }
+})
