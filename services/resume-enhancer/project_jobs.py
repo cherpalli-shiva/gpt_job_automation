@@ -19,35 +19,44 @@ PUBLIC = "id,base_revision,mode,status,attempts,error,created_at,updated_at"
 @router.post("", status_code=202, response_model=ProcessingJob, response_model_exclude_unset=True)
 def enqueue(project_id: UUID, owner: Owner, payload: Generate):
     with database().begin() as conn:
-        project = get_project(conn, project_id, owner)
+        project = get_project(conn, project_id, owner, lock=True)
         params = {"project": project_id, "base": payload.revision, "mode": payload.mode}
-        if not project["workflow"]["target"]:
-            raise HTTPException(409, "Save a job description first.")
         existing = conn.execute(text(f"SELECT {PUBLIC} FROM project_jobs WHERE project_id=:project "
                                      "AND base_revision=:base AND mode=:mode"), params).mappings().one_or_none()
         if existing:
             return dict(existing)
-        get_project(conn, project_id, owner, payload.revision)
+        if project["revision"] != payload.revision:
+            raise HTTPException(409, "This project changed. Reopen it before saving.")
+        if not project["workflow"]["target"]:
+            raise HTTPException(409, "Save a job description first.")
+        # All enqueues serialize on the project row. Do not write to existing
+        # queue rows: the worker can already hold a job lock while applying it.
         return dict(conn.execute(text(
             "INSERT INTO project_jobs(id,project_id,base_revision,mode) VALUES(:id,:project,:base,:mode) "
-            "ON CONFLICT(project_id,base_revision,mode,suggestion_id) DO UPDATE SET mode=excluded.mode "
             f"RETURNING {PUBLIC}"
         ), {**params, "id": uuid4()}).mappings().one())
 
 
 @router.post("/regenerate/{suggestion_id}", status_code=202, response_model=ProcessingJob, response_model_exclude_unset=True)
 def regenerate(project_id: UUID, suggestion_id: UUID, owner: Owner, payload: Revision):
-    configured_model()
     with database().begin() as conn:
-        project = get_project(conn, project_id, owner, payload.revision)
+        project = get_project(conn, project_id, owner, lock=True)
+        key = {"project": project_id, "base": payload.revision, "suggestion": suggestion_id}
+        existing = conn.execute(text(f"SELECT {PUBLIC} FROM project_jobs WHERE project_id=:project "
+                                     "AND base_revision=:base AND mode='rewrite' AND suggestion_id=:suggestion"),
+                                key).mappings().one_or_none()
+        if existing:
+            return dict(existing)
+        if project["revision"] != payload.revision:
+            raise HTTPException(409, "This project changed. Reopen it before saving.")
         suggestion = next((s for s in project["workflow"]["suggestions"] if s["id"] == str(suggestion_id)), None)
         if not suggestion or suggestion["change_type"] != "clarity":
             raise HTTPException(422, "Select a supported wording change.")
+        configured_model()
         return dict(conn.execute(text(
             "INSERT INTO project_jobs(id,project_id,base_revision,mode,suggestion_id) "
-            "VALUES(:id,:project,:base,'rewrite',:suggestion) ON CONFLICT(project_id,base_revision,mode,suggestion_id) "
-            f"DO UPDATE SET mode=excluded.mode RETURNING {PUBLIC}"
-        ), {"id": uuid4(), "project": project_id, "base": payload.revision, "suggestion": suggestion_id}).mappings().one())
+            f"VALUES(:id,:project,:base,'rewrite',:suggestion) RETURNING {PUBLIC}"
+        ), {**key, "id": uuid4()}).mappings().one())
 
 
 @router.get("", response_model=list[ProcessingJob], response_model_exclude_unset=True)

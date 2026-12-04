@@ -1,5 +1,30 @@
 # Backend integration readiness
 
+## Authenticated workflow audit
+
+`POST /match` is a public stateless phrase comparison. The private document/project workflow is separate. The [Cursor integration contract](FRONTEND_API_CONTRACT.md) maps the audited Next.js pages and gateway paths to the FastAPI endpoints.
+
+| Requested capability | Current verification and limits |
+| --- | --- |
+| PDF and DOCX uploads | Both exercised in PostgreSQL role journeys; 5 MiB, readable text only, no OCR. |
+| Complete job description submission | `POST /projects/{id}/target` accepts the description (up to 16,000 characters), not just an array of phrases. |
+| Resume parsing | Readable files produce ordered editable sections; verify layout interpretation before creating a project. |
+| Job requirement extraction | Deterministic parsing recognizes common headings, skills and responsibilities; 1–100 extracted items, not unrestricted semantic extraction. |
+| Original alignment analysis | Grouped requirement classifications and the seven-category weighted report on the immutable source sections. |
+| Evidence-grounded rewriting | Deterministic generation uses original or explicitly confirmed evidence; optional per-bullet OpenAI generation has a constrained validator and transport-double coverage only. |
+| Changed-bullet tracking | Stable suggestion/target IDs on the current proposal, plus before/after text and source evidence. Retargeting resets the draft. |
+| Enhanced alignment analysis | The same `document-alignment-v1` methodology scores original, proposed and accepted-only final. These are not employer ATS scores. |
+| Suggestion approval and rejection | Per-change decisions and validated edits, tested against unsupported facts. Pending or rejected wording is not exported. |
+| Final resume generation | A reviewed draft creates an immutable project version, preserving accepted content and a frozen target label. |
+| PDF and DOCX exports | Both opened by the document parser in the integration tests, with the approved content checked. |
+| Analysis reports | Live and saved detailed JSON. A pre-report save retains both exports but has no historical report, and its report endpoint returns 409. |
+
+This pass migrated a disposable PostgreSQL database and passed 50 backend tests. The suites use real FastAPI routes, PostgreSQL, document parsers/renderers and worker logic, with signed synthetic users. Provider success, unsupported facts and failures use transport doubles; **no real model request was executed**. Live Supabase redirects, email and password recovery, account deletion at the identity provider, real model output quality and hosted integration are still unverified in this pass.
+
+Saved versions now expose the project, source and frozen target references needed for a future Tracker integration; deleted master links return `null`. Exact job enqueue retries return the same job after a completed or stale project revision, without a second provider call. Both changes use the existing schema. The [captured version exchange](api/examples/saved-version-flow.json) records synthetic PDF and DOCX uploads, both exports, historical behavior and access errors. Regenerate it against a disposable migrated database from `services/resume-enhancer` with `CAPTURE_SAVED_VERSION_EXAMPLE=../../docs/api/examples/saved-version-flow.json python -m pytest -q tests/test_saved_version_contract.py`.
+
+## Previous integration baseline
+
 Baseline b90bf3a. The audit followed the document service introduced at 231213d, the independent project workflow at 5851c1a and the worker, erasure and regeneration changes at 147fc35. No frontend files are part of this increment.
 
 | Area | Baseline finding | Verified end state |

@@ -3,7 +3,7 @@ from copy import deepcopy
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from contract_types import SavedVersion, VersionRef, Project, ProjectSummary, ProjectView
+from contract_types import Project, ProjectSummary, ProjectView, SavedProjectVersion, VersionRef
 from fastapi import APIRouter, HTTPException, Query, Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -59,9 +59,9 @@ class Answer(Revision):
     context: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1500)] = ""
 
 
-def get_project(conn, project_id, owner, expected=None):
+def get_project(conn, project_id, owner, expected=None, *, lock=False):
     sql = "SELECT * FROM enhancement_projects WHERE id=:id AND owner=:owner"
-    if expected is not None:
+    if expected is not None or lock:
         sql += " FOR UPDATE"
     row = conn.execute(text(sql), {"id": project_id, "owner": owner}).mappings().one_or_none()
     if row is None:
@@ -72,11 +72,11 @@ def get_project(conn, project_id, owner, expected=None):
 
 
 def profile_data(conn, project):
-    profile = dict(conn.execute(text("SELECT id, sections, evidence FROM candidate_profiles "
-                                  "WHERE id=:id AND owner=:owner"),
-                             {"id": project["profile_id"], "owner": project["owner"]}).mappings().one())
-
-
+    profile = dict(conn.execute(text(
+        "SELECT id, source_resume, source_version, sections, evidence FROM candidate_profiles "
+        "WHERE id=:id AND owner=:owner"
+    ), {"id": project["profile_id"], "owner": project["owner"]}).mappings().one())
+    profile["source"] = project_source(profile["id"], profile.pop("source_resume"), profile.pop("source_version"))
     for requirement_id, answer in project["workflow"]["answers"].items():
         if answer.get("confirm_for_project") and answer["answer"] in {"yes", "explain"}:
             profile["evidence"].append({
@@ -84,6 +84,10 @@ def profile_data(conn, project):
                 "section": "Additional experience", "text": answer["context"],
             })
     return profile
+
+
+def project_source(profile_id, resume_id, resume_version):
+    return {"profile_id": profile_id, "resume_id": resume_id, "resume_version": resume_version}
 
 
 def update(conn, project):
@@ -311,15 +315,21 @@ def project_history(project_id: UUID, owner: Owner, offset: Annotated[int, Query
                             {"id": project_id, "offset": offset}).mappings().all()
 
 
-@router.get("/{project_id}/versions/{number}", response_model=SavedVersion)
+@router.get("/{project_id}/versions/{number}", response_model=SavedProjectVersion)
 def project_version(project_id: UUID, number: int, owner: Owner):
     with database().begin() as conn:
-        get_project(conn, project_id, owner)
-        row = conn.execute(text("SELECT number,created_at,sections FROM project_versions "
-                                "WHERE project_id=:id AND number=:v"), {"id": project_id, "v": number}).mappings().first()
+        row = conn.execute(text(
+            "SELECT v.project_id,v.number,v.created_at,v.sections,"
+            "jsonb_build_object('title',v.provenance->'target'->>'title',"
+            "'company',v.provenance->'target'->>'company') AS target,"
+            "p.profile_id,c.source_resume,c.source_version FROM project_versions v "
+            "JOIN enhancement_projects p ON p.id=v.project_id "
+            "JOIN candidate_profiles c ON c.id=p.profile_id AND c.owner=p.owner "
+            "WHERE v.project_id=:id AND v.number=:v AND p.owner=:owner"
+        ), {"id": project_id, "v": number, "owner": owner}).mappings().first()
         if row is None:
             raise HTTPException(404, "Version not found.")
-        return row
+        return {**row, "source": project_source(row.profile_id, row.source_resume, row.source_version)}
 
 
 @router.get("/{project_id}/versions/{number}/report", response_model=AnalysisReport)

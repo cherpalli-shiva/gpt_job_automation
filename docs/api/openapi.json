@@ -1053,10 +1053,14 @@
             },
             "title": "Sections",
             "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ProjectSource"
           }
         },
         "required": [
           "id",
+          "source",
           "sections",
           "evidence"
         ],
@@ -1117,6 +1121,38 @@
           "created_at"
         ],
         "title": "Project",
+        "type": "object"
+      },
+      "ProjectSource": {
+        "properties": {
+          "profile_id": {
+            "format": "uuid",
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "resume_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume Id"
+          },
+          "resume_version": {
+            "title": "Resume Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "profile_id",
+          "resume_id",
+          "resume_version"
+        ],
+        "title": "ProjectSource",
         "type": "object"
       },
       "ProjectSummary": {
@@ -1427,6 +1463,47 @@
         "title": "SaveVersion",
         "type": "object"
       },
+      "SavedProjectVersion": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionView"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ProjectSource"
+          },
+          "target": {
+            "$ref": "#/components/schemas/TargetRef"
+          }
+        },
+        "required": [
+          "number",
+          "created_at",
+          "sections",
+          "project_id",
+          "source",
+          "target"
+        ],
+        "title": "SavedProjectVersion",
+        "type": "object"
+      },
       "SavedVersion": {
         "properties": {
           "created_at": {
@@ -1634,6 +1711,24 @@
           "description"
         ],
         "title": "Target",
+        "type": "object"
+      },
+      "TargetRef": {
+        "properties": {
+          "company": {
+            "title": "Company",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "company"
+        ],
+        "title": "TargetRef",
         "type": "object"
       },
       "TargetView": {
@@ -4091,7 +4186,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SavedVersion"
+                  "$ref": "#/components/schemas/SavedProjectVersion"
                 }
               }
             },

@@ -41,6 +41,8 @@ def test_role_journey_against_postgres(auth, case):
     project = post("/api/v1/projects", {"resume_id": resume["id"], "version": 1, "confirm_evidence": True,
                                         "name": case["role"]}, 201)
     root = "/api/v1/projects/" + project["id"]
+    source = {"profile_id": project["profile_id"], "resume_id": resume["id"], "resume_version": 1}
+    assert client.get(root, headers=own).json()["profile"]["source"] == source
     assert client.get(root+"/report",headers=own).status_code == 409
     jd = ("Required: " + case.get("alias", tool) + ", " + case["related"] +
           "\nPreferred: " + case["missing"] + "\nResponsibilities: " + verb + " " + task)
@@ -76,12 +78,17 @@ def test_role_journey_against_postgres(auth, case):
     assert final["final"]["total"] == final["original"]["total"]
     post(root+"/versions", {"revision":5}, 201)
     assert client.get(root+"/versions",headers=own).json()[0]["number"] == 1
-    assert client.get(root+"/versions/1",headers=own).json()["sections"] == final["sections"]["final"]
+    saved = client.get(root+"/versions/1",headers=own).json()
+    assert saved["project_id"] == project["id"] and saved["number"] == 1
+    assert saved["sections"] == final["sections"]["final"]
+    assert saved["source"] == source
+    assert saved["target"] == {"title": case["role"], "company": ""}
     assert client.get(root+"/versions/1",headers=other).status_code == 404
     snapshot = client.get(root+"/versions/1/report",headers=own).json()
     assert snapshot["final"] == final["final"]
     post(root+"/target", {"revision":6, "title":"Different role","description":case["missing"]})
     assert client.get(root+"/versions/1/report",headers=own).json() == snapshot
+    assert client.get(root+"/versions/1",headers=own).json() == saved
     for kind in ["pdf","docx"]:
         download = client.get(root+"/versions/1/"+kind,headers=own)
         assert download.status_code == 200
@@ -92,6 +99,11 @@ def test_role_journey_against_postgres(auth, case):
     assert client.get("/api/v1/dashboard",headers=other).json()["resumes"] == 0
     assert client.get("/api/v1/usage",headers=own).json()["credit_balance"] is None
     assert client.get("/api/v1/resumes/"+resume["id"]+"/original",headers=own).content == data
+    assert client.delete("/api/v1/resumes/"+resume["id"], headers=own).status_code == 204
+    assert client.get(root+"/versions/1", headers=own).json() == {
+        **saved, "source": {**source, "resume_id": None},
+    }
+    assert client.get(root+"/versions/1/report", headers=own).json() == snapshot
 
 
 def test_scoring_requires_confirmed_evidence_and_ignores_repetition():
@@ -154,8 +166,10 @@ def test_worker_applies_verified_model_wording_as_pending(auth, monkeypatch):
     root = "/api/v1/projects/"+project["id"]
     client.post(root+"/target",headers=head,json={"revision":1,"title":"Coordinator","description":"Required: Excel"})
     suggestion = client.post(root+"/generate",headers=head,json={"revision":2}).json()["workflow"]["suggestions"][0]
+    provider_calls = []
     def send(url, **kwargs):
         import json
+        provider_calls.append(url)
         output = {"proposed":"Tracked 9 milestones using Excel.","evidence_id":suggestion["target_id"]}
         return httpx.Response(200,request=httpx.Request("POST",url),json={
             "usage":{"prompt_tokens":80,"completion_tokens":20},
@@ -164,13 +178,23 @@ def test_worker_applies_verified_model_wording_as_pending(auth, monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY","fixture")
     monkeypatch.setenv("OPENAI_MODEL","fixture")
     monkeypatch.setattr("ai_transport.httpx.post",send)
-    job = client.post(root+"/jobs/regenerate/"+suggestion["id"],headers=head,json={"revision":3}).json()
+    regenerate = root+"/jobs/regenerate/"+suggestion["id"]
+    job = client.post(regenerate,headers=head,json={"revision":3}).json()
+    assert client.post(regenerate,headers=head,json={"revision":3}).json()["id"] == job["id"]
     execute(claim())
     assert client.get(root+"/jobs/"+job["id"],headers=head).json()["status"] == "completed"
     assert client.get(root+"/jobs/"+job["id"],headers=auth(str(uuid4()))).status_code == 404
     report = client.get(root+"/report",headers=head).json()
     assert report["changes"][0]["proposed"] == "Tracked 9 milestones using Excel."
     assert report["changes"][0]["decision"] == "pending" and report["sections"]["final"] == source
+    assert len(provider_calls) == 1
+    assert client.post(regenerate, headers=head, json={"revision": 2}).status_code == 409
+    assert client.post(regenerate, headers=auth(str(uuid4())), json={"revision": 3}).status_code == 404
+    monkeypatch.setenv("ENABLE_PAID_AI", "false")
+    replay = client.post(regenerate, headers=head, json={"revision": 3})
+    assert replay.status_code == 202
+    assert replay.json()["id"] == job["id"] and replay.json()["status"] == "completed"
+    assert claim() is None
     with database().begin() as conn:
         assert conn.execute(text("SELECT input_tokens,output_tokens,status FROM ai_runs WHERE id=:id"),
                             {"id":job["id"]}).one() == (80,20,"succeeded")

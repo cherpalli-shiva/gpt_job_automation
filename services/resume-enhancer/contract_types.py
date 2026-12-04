@@ -60,10 +60,25 @@ class Match(BaseModel):
     confidence: str
 
 
-class TargetView(BaseModel):
+class TargetRef(BaseModel):
     title: str
     company: str
+
+
+class TargetView(TargetRef):
     description: str
+
+
+class ProjectSource(BaseModel):
+    profile_id: UUID
+    resume_id: UUID | None
+    resume_version: int
+
+
+class SavedProjectVersion(SavedVersion):
+    project_id: UUID
+    source: ProjectSource
+    target: TargetRef
 
 
 class AnswerView(BaseModel):
@@ -104,6 +119,7 @@ class Project(ProjectRow):
 
 class ProfileView(BaseModel):
     id: UUID
+    source: ProjectSource
     sections: list[SectionView]
     evidence: list[Evidence]
 
