@@ -8,6 +8,7 @@ const paths = {
   search: 'M16 16l5 5 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0z',
   check: 'm5 12 4 4L19 6',
   upload: 'M12 16V4 M7 9l5-5 5 5 M4 17v3h16v-3',
+  download: 'M12 4v12 M7 11l5 5 5-5 M4 17v3h16v-3',
 }
 
 export default function Icon({ name }) {

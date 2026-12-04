@@ -39,6 +39,14 @@ The public header and footer use the shared wordmark. Both administrator and cus
 
 Project steps show the persisted server state with aria-current. Review inputs, evidence, original/proposed wording and history use the same controls and surfaces. Exports remain independent of the website theme and follow the document templates in the resume service.
 
+## Public website and campaigns
+
+Public pages use `marketing.css` for sections, headings, gutters, actions and motion. Start a differentiated feature or campaign page with `MarketingHeading` and `MarketingBand`, use the verified product content in `marketing-content.js`, and reuse the service catalog, workflow, comparison, or conversion sections only where they help explain the page’s specific goal. Keep account and workspace access separate from public demonstrations. All screenshots and product demonstrations use fictional content; sample dashboard scores illustrate a concept and do not implement or predict the real scoring model.
+
+Use the shared `Motion` boundary and `data-mk-reveal`/`data-mk-stagger` hooks for short one-time entrances. Motion uses opacity and transforms, avoids hiding initial content, and is off in reduced-motion mode. Use semantic controls for interactive demonstrations, and keep late-loaded content from pushing primary actions out of position. Check public pages at 375, 390, 430, 768, 1024, 1440 and 1920 pixels; also test keyboard navigation and a small touch screen.
+
+See the README for production-only indexing and canonical configuration. Do not promise plan prices, paid entitlements, hiring outcomes, policy terms, or support channels that have not been approved.
+
 ## Integrating another service
 
 1. Register the service metadata in the existing web registry and link its workspace route.
