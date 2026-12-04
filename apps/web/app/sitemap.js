@@ -10,7 +10,7 @@ export default function sitemap() {
     '/',
     '/services',
     ...Object.entries(publicPages).filter(([, page]) => !page.noindex).map(([slug]) => `/${slug}`),
-    ...services.filter(enabled).map(service => `/services/${service.slug}`),
+    ...services.filter(service => enabled(service) || service.preview).map(service => `/services/${service.slug}`),
   ]
 
   return paths.map(path => ({ url: path === '/' ? origin : new URL(path, origin).href }))

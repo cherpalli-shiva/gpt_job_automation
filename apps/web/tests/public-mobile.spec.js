@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 const publicPaths = [
-  '/', '/services', '/services/resume-enhancer', '/features', '/how-it-works', '/product-tour',
+  '/', '/services', '/services/resume-enhancer', '/services/application-tracker', '/services/job-application-automation', '/features', '/how-it-works', '/product-tour',
   '/demo', '/pricing', '/about', '/contact', '/faq', '/help', '/resources', '/blog',
   '/privacy', '/terms', '/login', '/signup', '/forgot-password', '/reset-password',
 ]

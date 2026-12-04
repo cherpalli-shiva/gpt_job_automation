@@ -2,6 +2,10 @@ import { notFound } from 'next/navigation'
 import { pageMetadata } from '../../../lib/public-metadata'
 import { enabled, services } from '../../../lib/services'
 import { ResumeReview } from '../../components/marketing/service-catalog'
+import { MarketingBand } from '../../components/marketing/marketing-frame'
+import { BulletDemo, ProductTour, ProjectsDemo, ScoreDemo } from '../../components/marketing/product-demos'
+import { AutomationPreview, TrackerPreview } from '../../components/marketing/career-preview'
+import '../../homepage.css'
 import Icon from '../../components/site-icon'
 
 const stages = [
@@ -24,7 +28,7 @@ const stages = [
 
 function getService(slug) {
   const service = services.find(entry => entry.slug === slug)
-  if (!service || !enabled(service)) notFound()
+  if (!service || (!enabled(service) && !service.preview)) notFound()
   return service
 }
 
@@ -79,6 +83,27 @@ function ResumeEnhancerPage({ service }) {
       </div>
     </section>
 
+      <MarketingBand id="before-after" label="See the difference" title="A stronger bullet, backed by the same facts."
+        description="Switch between versions to see exactly what changed and why the wording is more useful." tone="mint">
+        <BulletDemo />
+      </MarketingBand>
+      <MarketingBand id="alignment-demo" label="Alignment dashboard" title="Know what fits. Know what needs a closer look."
+        description="A single number isn’t the whole story. Explore the evidence, skills, and responsibilities behind this sample result.">
+        <ScoreDemo />
+      </MarketingBand>
+
+
+      <MarketingBand id="independent-projects" label="Independent projects" title="One resume, multiple opportunities."
+        description="Use a saved resume as the starting point for different roles. Each project keeps its own target, decisions, and exports. The original stays unchanged." tone="mint">
+        <ProjectsDemo />
+      </MarketingBand>
+
+      <MarketingBand id="product-tour" label="Interactive walkthrough" title="Take it for a test drive."
+        description="Follow a fictional analyst from import to export. The tour never asks you to provide a document." tone="tint">
+        <ProductTour />
+        <p><a className="mk-link" href="/demo">Open the standalone demo <span aria-hidden="true">→</span></a></p>
+      </MarketingBand>
+    <p className="mk-container"><a href="/product-tour">Take the product tour</a></p>
     <section className="mk-section sc-service-next" aria-labelledby="resume-next-title">
       <div className="mk-container sc-next-layout">
         <div className="mk-heading">
@@ -98,13 +123,13 @@ export default async function Service({ params }) {
   if (service.id === 'resume-enhancer') return <ResumeEnhancerPage service={service} />
 
   return <main className="marketing" id="main-content" tabIndex={-1}>
-    <section className="mk-section">
-      <div className="mk-container">
-        <p><a className="mk-link" href="/services">All services</a></p>
-        <h1>{service.name}</h1>
-        <p>{service.description}</p>
-        <a className="button" href={service.route}>Open workspace</a>
-      </div>
-    </section>
+    <section className="mk-section"><div className="mk-container"><a className="mk-link" href="/services">← All services</a>
+      <header className="mk-heading"><p className="mk-eyebrow">Planned service · Interactive preview</p>
+        <h1>{service.name}</h1><p>{service.description}</p>
+        <p>{service.id === 'application-tracker' ? 'Move the fictional applications between stages. Changes last until you leave the page.' :
+          'Walk through a fictional application. This preview sends no applications or messages to employers.'}</p>
+      </header>
+      {service.id === 'application-tracker' ? <TrackerPreview /> : <AutomationPreview />}
+    </div></section>
   </main>
 }

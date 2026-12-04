@@ -2,7 +2,7 @@ import { pageMetadata } from '../../lib/public-metadata'
 import { ServiceCatalog } from '../components/marketing/service-catalog'
 
 export const metadata = pageMetadata('/services', 'Services',
-  'Explore the ApplyRix service catalog: Resume Enhancer, Job Application Automation, and Email Automation.')
+  'Explore the ApplyRix service catalog: from discovering opportunities through recruiter follow-up.')
 
 export default function ServicesPage() {
   return <main className="marketing sc-services-page" id="main-content" tabIndex={-1}>

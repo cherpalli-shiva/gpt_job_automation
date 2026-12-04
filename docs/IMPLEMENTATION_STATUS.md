@@ -14,3 +14,9 @@
 | Delivery | Local instructions and deployment notes added. Production deployment is pending |
 
 The V2 branding increment centralizes the owner-supplied tokens and self-hosted Inter, unifies public, customer and admin navigation, and adds project progress, alignment cards and comparison styling. Visual review covered nine views at four widths. Original-asset recovery and a broader accessibility review remain open. See DESIGN_SYSTEM.md for provenance and component rules.
+
+### Cursor frontend handover
+
+Recovered the public UI at 78775fe and the Resume Enhancer UI at 188dce2. The public sequence includes the V2 shell (9415819), responsive coverage (c08c2f9), approved branding and icon (49fac70, 80a33e9), marketing pages (1aa4238), progressive enhancement and auth styling (1361c80), mobile/report corrections (43d2987) and contrast (78775fe). The enhancer includes 4ee1d5d, 4ad759f and 5c7e96c, plus the public UI integrations through 188dce2. Cursor's local interrupted task and unpublished edits could not be inspected.
+
+At handover PR 1 targeted feature/cursor/applyrix-ui from feature/applyrix-ui-v2, PR 2 targeted feature/applyrix-ui-v2 from feature/cursor/ui/resume-enhancer and PR 3 targeted feature/cursor/ui/resume-enhancer from the backend. All three were open. The public homepage now presents six product categories, a fictional interactive application journey and a single resume showcase. Detailed resume demonstrations live on the dedicated service page. The planned automation and tracker previews use local component state only.

@@ -7,15 +7,7 @@ const catalog = {
     description: 'Tailor your resume to a specific role using experience you can stand behind.',
     capabilities: ['Review imported resume sections', 'Compare your experience to a role', 'Save versions and export to PDF or DOCX'],
   },
-  'job-automation': {
-    name: 'Job Application Automation',
-    description: 'A planned workspace for organizing opportunities and keeping track of where you’ve applied.',
-    capabilities: ['Organize roles you’re considering', 'Track application stages', 'Keep next steps in view'],
-  },
-  'email-automation': {
-    description: 'Planned tools for making career follow-ups easier to manage.',
-    capabilities: ['Prepare reusable email drafts', 'Organize follow-up tasks', 'Keep track of conversations'],
-  },
+
 }
 
 const serviceIconPaths = {
@@ -33,7 +25,7 @@ function ServiceIcon({ name }) {
 }
 
 function ServiceIllustration({ service }) {
-  if (!Object.hasOwn(catalog, service)) return null
+  if (!['resume-enhancer', 'application-tracker', 'recruiter-communication'].includes(service)) return null
   return <div className="sc-illustration" aria-hidden="true">
     {service === 'resume-enhancer' ? <div className="sc-art sc-art-review">
       <div className="sc-art-sheet">
@@ -41,7 +33,7 @@ function ServiceIllustration({ service }) {
         <i /><i />
       </div>
       <div className="sc-art-match"><Icon name="check" /> Evidence found</div>
-    </div> : service === 'job-automation' ? <div className="sc-art sc-art-pipeline">
+    </div> : service === 'application-tracker' ? <div className="sc-art sc-art-pipeline">
       <div><span>Saved</span><i /><i /></div>
       <div><span>Applied</span><i /></div>
       <div><span>Interview</span><i /></div>
@@ -81,6 +73,7 @@ function ServiceCard({ service }) {
           <li key={item}><Icon name="check" />{item}</li>
         )}</ul>
       )}
+      {service.preview && <a className="mk-link" href={`/services/${service.slug}`}>Explore preview →</a>}
       {available && <a className="button sc-card-cta" href={`/services/${service.slug}`}>View service <span aria-hidden="true">→</span></a>}
       {!available && service.status !== 'coming-soon' && <p className="sc-unavailable">The preview isn’t open right now.</p>}
     </div>
