@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-export default function JobStatus({ project, api, reopen }) {
+export default function JobStatus({ project, api, onTrack, reopen }) {
   const [jobs, setJobs] = useState([])
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
@@ -28,7 +28,11 @@ export default function JobStatus({ project, api, reopen }) {
   async function submit(url, body) {
     setPending(true)
     setError('')
-    try { await api(url, 'POST', body); setPoll(n => n + 1) }
+    try {
+      const result = await api(url, 'POST', body)
+      setPoll(n => n + 1)
+      if (url === path) onTrack(result.id)
+    }
     catch (err) { setError(err.message) }
     finally { setPending(false) }
   }
@@ -42,9 +46,12 @@ export default function JobStatus({ project, api, reopen }) {
         <option value="targeted">Targeted</option><option value="conservative">Conservative</option><option value="deep">Deep tailoring</option>
       </select></label>{' '}<button disabled={pending}>Queue enhancement</button>
     </form>
-    {error && <p role="alert">{error}</p>}
+    {error && <><p role="alert">{error}</p><button onClick={() => { setError(''); setPoll(n => n + 1) }}>Refresh job history</button></>}
     <ul>{jobs.map(job => <li key={job.id}>{job.mode} · {job.status} {job.error}
-      {['pending','running'].includes(job.status) && <button disabled={pending} onClick={() => submit(path + '/' + job.id + '/cancel', {})}>Cancel job</button>}
+      {['pending','running'].includes(job.status) && <>
+        <button disabled={pending} onClick={() => onTrack(job.id)}>Track this job</button>
+        <button disabled={pending} onClick={() => submit(path + '/' + job.id + '/cancel', {})}>Cancel job</button>
+      </>}
       {job.status === 'completed' && <button onClick={reopen}>Load current results</button>}
     </li>)}</ul>
   </details>

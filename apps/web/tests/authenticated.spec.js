@@ -2,11 +2,11 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
-function sampleDocument(sections = [{ heading: 'Skills', text: 'Python\nSQL' }]) {
+function sampleDocument(sections = [{ heading: 'Skills', text: 'Python\nSQL' }], format = 'docx') {
   const service = process.env.APPLYRIX_TEST_SERVICE_DIR || '../../services/resume-enhancer'
   return execFileSync('.venv/bin/python', ['-c',
-    'import json,sys; from documents import export_document; sys.stdout.buffer.write(export_document(json.loads(sys.argv[1]),"docx"))',
-    JSON.stringify(sections),
+    'import json,sys; from documents import export_document; sys.stdout.buffer.write(export_document(json.loads(sys.argv[1]),sys.argv[2]))',
+    JSON.stringify(sections), format,
   ], { cwd: service })
 }
 
@@ -192,65 +192,87 @@ test('mobile upload recovers from an invalid file and reviews a dropped document
   }
 })
 
-test('confirmed intake queues a real job, reviews the backend report and exports an approved version', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/login')
-  await page.getByLabel('Email').fill('fixture@example.test')
-  await page.getByLabel('Password', {exact:true}).fill('fixture-password')
-  await page.getByRole('button', {name:'Sign in'}).click()
-  await page.getByRole('link', {name:'Open service'}).click()
-  await page.getByLabel('Resume title').fill('Fictional reporting analyst')
-  await page.getByLabel('PDF or DOCX').setInputFiles({name:'fictional.docx',mimeType:'application/octet-stream',buffer:sampleDocument([
-    { heading:'Experience', text:'Employer: Alder Works\nI developed SQL reports in order to track weekly service requests.' },
-    { heading:'Skills', text:'SQL' },
-  ])})
-  const uploaded = page.waitForResponse(r => r.url().endsWith('/api/documents') && r.request().method() === 'POST')
-  await page.getByRole('button', {name:'Import resume'}).click()
-  const resume = await (await uploaded).json()
-  let projectPath
-  const headers = {Origin:'http://127.0.0.1:3110'}
-  try {
-    await expect(page.getByRole('heading', {name:/Parsed resume/})).toBeVisible()
-    await page.getByLabel('Job title').fill('Reporting analyst')
-    await page.getByLabel('Company', {exact:true}).fill('Finch Harbor')
-    await page.getByLabel('Full job description').fill('Required: SQL\nPreferred: Kubernetes')
-    await page.getByRole('checkbox', {name:/I reviewed the selected resume/}).check()
-    const shots = process.env.APPLYRIX_SCREENSHOTS
-    if (shots) await page.screenshot({path:shots + '/intake-390.png',fullPage:true})
-    await page.getByRole('button', {name:'Analyze & Enhance Resume'}).click()
-    await page.waitForURL(/projects\?project=.+&job=/)
-    projectPath = '/api/projects/' + new URL(page.url()).searchParams.get('project')
-    await expect(page.getByRole('region', {name:'Enhancement processing'})).toContainText('completed', {timeout:20000})
-    const report = await (await page.request.get(projectPath + '/report')).json()
-    const panel = page.locator('.re-report')
-    await expect(panel.getByRole('row')).toHaveCount(8)
-    await expect(panel).toContainText(report.proposed.total + '/100')
-    await expect(panel).toContainText('Kubernetes')
-    if (shots) await panel.screenshot({path:shots + '/results-390.png'})
-    const card = page.locator('.suggestion-card').filter({hasText:'Developed SQL reports'}).first()
-    await card.locator('summary').filter({hasText:'Reason and supporting evidence'}).click()
-    await expect(card.locator('blockquote').first()).toContainText('SQL')
-    await card.getByRole('button', {name:'Accept',exact:true}).click()
-    await expect(card).toContainText('accepted')
-    if (shots) await card.screenshot({path:shots + '/evidence-review.png'})
-    await page.getByRole('button', {name:'Save tailored version'}).click()
-    const request = page.waitForEvent('download')
-    await page.getByRole('link', {name:'Download analysis report'}).click()
-    const frozen = JSON.parse(await readFile(await (await request).path(),'utf8'))
-    expect(frozen.changes.some(s => s.decision === 'accepted')).toBe(true)
-    expect(frozen.final.total).toBe((await (await page.request.get(projectPath + '/report')).json()).final.total)
-    for (const [name, signature] of [['PDF','%PDF-'],['DOCX','PK']]) {
-      const href = await page.getByRole('link',{name:'Download ' + name,exact:true}).getAttribute('href')
-      expect((await (await page.request.get(href)).body()).subarray(0,signature.length).toString()).toBe(signature)
+for (const [width, format] of [[390, 'docx'], [1440, 'pdf']]) {
+  test(`confirmed intake queues a real job and exports an approved version at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/login')
+    await page.getByLabel('Email').fill('fixture@example.test')
+    await page.getByLabel('Password', {exact:true}).fill('fixture-password')
+    await page.getByRole('button', {name:'Sign in'}).click()
+    await page.getByRole('link', {name:'Open service'}).click()
+    await page.getByLabel('Resume title').fill('Fictional reporting analyst')
+    await page.getByLabel('PDF or DOCX').setInputFiles({name:'fictional.' + format,mimeType:'application/octet-stream',buffer:sampleDocument([
+      { heading:'Experience', text:'Employer: Alder Works\nI developed SQL reports in order to track weekly service requests.' },
+      { heading:'Skills', text:'SQL' },
+    ], format)})
+    const uploaded = page.waitForResponse(r => r.url().endsWith('/api/documents') && r.request().method() === 'POST')
+    await page.getByRole('button', {name:'Import resume'}).click()
+    const resume = await (await uploaded).json()
+    let projectPath
+    const headers = {Origin:'http://127.0.0.1:3110'}
+    try {
+      await expect(page.getByRole('heading', {name:/Parsed resume/})).toBeVisible()
+      await expect(page.getByText('Parsed successfully', { exact: false })).toBeVisible()
+      await page.getByRole('button', {name:'Preview original file'}).click()
+      if (format === 'pdf') await expect(page.getByTitle('Original PDF preview')).toHaveAttribute('src', /^blob:/)
+      else await expect(page.getByText(/Download the original DOCX to see its formatting/)).toBeVisible()
+      const source = await page.getByRole('heading', { name:'Start with your resume' }).boundingBox()
+      const target = await page.getByRole('heading', { name:'Target job' }).boundingBox()
+      if (width === 1440) expect(target.x).toBeGreaterThan(source.x)
+      else expect(target.y).toBeGreaterThan(source.y)
+      await page.getByLabel('Job title').fill('Reporting analyst')
+      await page.getByLabel('Company', {exact:true}).fill('Finch Harbor')
+      await page.getByLabel('Full job description').fill('Required: SQL\nPreferred: Kubernetes')
+      await page.getByRole('checkbox', {name:/I reviewed the selected resume/}).check()
+      const shots = process.env.APPLYRIX_SCREENSHOTS
+      if (shots) await page.screenshot({path:shots + '/intake-' + width + '.png',fullPage:true})
+      if (format === 'docx') {
+        await page.route(/\/api\/projects\/[^/]+\/jobs\/[^/]+$/, route => route.abort(), { times: 1 })
+      }
+      await page.getByRole('button', {name:'Analyze & Enhance Resume'}).click()
+      await page.waitForURL(/projects\?project=.+&job=/)
+      projectPath = '/api/projects/' + new URL(page.url()).searchParams.get('project')
+      if (format === 'docx') await page.getByRole('button', {name:'Retry status check'}).click()
+      await expect(page.getByRole('region', {name:'Enhancement processing'})).toContainText('completed', {timeout:20000})
+      const report = await (await page.request.get(projectPath + '/report')).json()
+      const panel = page.locator('.re-report')
+      await expect(panel.getByRole('row')).toHaveCount(8)
+      await expect(panel).toContainText(report.proposed.total + '/100')
+      await expect(panel).toContainText('Kubernetes')
+      await expect(panel.locator('.re-score-ring')).toHaveCount(3)
+      await expect(page.getByRole('heading', {name:/Alder Works · Experience/})).toBeVisible()
+      if (shots) await panel.screenshot({path:shots + '/results-' + width + '.png'})
+      const card = page.locator('.suggestion-card').filter({hasText:'Developed SQL reports'}).first()
+      await card.locator('summary').filter({hasText:'Reason and supporting evidence'}).click()
+      await expect(card.locator('blockquote').first()).toContainText('SQL')
+      await expect(card.getByText('Evidence validation · verified')).toBeVisible()
+      await card.getByRole('button', {name:'Reject',exact:true}).click()
+      await expect(card).toContainText('rejected')
+      await card.getByRole('button', {name:'Accept',exact:true}).click()
+      await expect(page).toHaveURL(/&job=/)
+      await expect(card).toContainText('accepted')
+      await page.getByText('Preview tailored resume', {exact:true}).click()
+      await expect(page.locator('#project-final .resume-preview')).toContainText('Developed SQL reports')
+      if (shots) await card.screenshot({path:shots + '/evidence-review-' + width + '.png'})
+      await page.getByRole('button', {name:'Save tailored version'}).click()
+      const request = page.waitForEvent('download')
+      await page.getByRole('link', {name:'Download analysis report'}).click()
+      const frozen = JSON.parse(await readFile(await (await request).path(),'utf8'))
+      expect(frozen.changes.some(s => s.decision === 'accepted')).toBe(true)
+      expect(frozen.final.total).toBe((await (await page.request.get(projectPath + '/report')).json()).final.total)
+      for (const [name, signature] of [['PDF','%PDF-'],['DOCX','PK']]) {
+        const href = await page.getByRole('link',{name:'Download ' + name,exact:true}).getAttribute('href')
+        expect((await (await page.request.get(href)).body()).subarray(0,signature.length).toString()).toBe(signature)
+      }
+      await page.reload()
+      await expect(page.getByRole('link',{name:'Download analysis report'})).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    } finally {
+      if (projectPath) {
+        const project = await (await page.request.get(projectPath)).json()
+        await page.request.delete(projectPath + '?revision=' + project.revision, {headers})
+      }
+      await page.request.delete('/api/documents/' + resume.id, {headers})
     }
-    await page.reload()
-    await expect(page.getByRole('link',{name:'Download analysis report'})).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  } finally {
-    if (projectPath) {
-      const project = await (await page.request.get(projectPath)).json()
-      await page.request.delete(projectPath + '?revision=' + project.revision, {headers})
-    }
-    await page.request.delete('/api/documents/' + resume.id, {headers})
-  }
-})
+  })
+}

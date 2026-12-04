@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../../components/site-icon'
+import OriginalPreview from './original-preview'
 import TargetIntake from './target-intake'
 import JobTarget from './job-target'
 
@@ -23,6 +24,7 @@ export default function Studio({ intake = false }) {
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const [working, setWorking] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [dragging, setDragging] = useState(false)
   const picker = useRef(null)
@@ -47,7 +49,7 @@ export default function Studio({ intake = false }) {
     setSections(resume.version.sections)
     setDirty(false)
     setHistory([])
-    setHistory(await request(`/${resume.id}/versions`))
+    if (!intake) setHistory(await request(`/${resume.id}/versions`))
   }
 
   function dropFile(event) {
@@ -69,8 +71,14 @@ export default function Studio({ intake = false }) {
       setError('Enter a title using basic Latin characters.')
       return
     }
+    const file = data.get('file')
+    if (!file.size || file.size > 5 * 1024 * 1024 || !/\.(pdf|docx)$/i.test(file.name)) {
+      setStatus('')
+      setError('Choose a nonempty PDF or DOCX up to 5 MiB.')
+      return
+    }
+    setImporting(true)
     await run(async () => {
-      const file = data.get('file')
       const resume = await request('', {
         method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-Resume-Title': title },
         body: file,
@@ -79,6 +87,7 @@ export default function Studio({ intake = false }) {
       setStatus('Document imported. Review the extracted sections before saving.')
       await Promise.all([open(resume), loadResumes()])
     })
+    setImporting(false)
   }
 
   function update(next) {
@@ -110,7 +119,7 @@ export default function Studio({ intake = false }) {
 
   return <>
     <p role="alert">{error}</p>
-    <p role="status">{working ? 'Working…' : status}</p>
+    <p role="status">{importing ? 'Uploading and parsing your resume…' : working ? 'Loading resume…' : status}</p>
     <div className={intake ? "re-overview re-intake" : undefined}><div className={intake ? "re-source" : "re-overview"}>
       <section className="re-panel" aria-labelledby="resume-upload">
         <h2 id="resume-upload">Start with your resume</h2>
@@ -146,7 +155,7 @@ export default function Studio({ intake = false }) {
           </li>)}</ul>}
         <p><a href="/dashboard/resume-enhancer/projects">My enhancement projects →</a></p>
       </section>
-    {active && intake && <section className="re-panel"><h2>Parsed resume · {active.title}</h2><div className="resume-preview">{sections.map((section,i) => <section key={i}><h3>{section.heading}</h3><p>{section.text}</p></section>)}</div></section>}
+    {active && intake && <section className="re-panel"><h2>Parsed resume · {active.title}</h2><p className="re-help">Parsed successfully · Version {active.version.number}</p><OriginalPreview key={active.id} resumeId={active.id} /><div className="resume-preview">{sections.map((section,i) => <section key={i}><h3>{section.heading}</h3><p>{section.text}</p></section>)}</div></section>}
     </div>
     {intake && <TargetIntake resume={active} busy={working} />}</div>
 

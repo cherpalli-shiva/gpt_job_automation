@@ -7,7 +7,18 @@ import JobStatus from './job-status'
 
 import { projectRequest as api } from '../project-request'
 import Processing from './processing'
-import AnalysisReport from './analysis-report'
+import AnalysisReport, { ResumeSections, useAnalysisReport } from './analysis-report'
+
+function groupSuggestions(suggestions, employers) {
+  const groups = new Map()
+  for (const suggestion of suggestions) {
+    const employer = employers.find(row => row.evidence_ids.includes(suggestion.target_id))?.employer
+    const title = employer ? employer + ' · ' + suggestion.section : suggestion.section
+    if (!groups.has(title)) groups.set(title, [])
+    groups.get(title).push(suggestion)
+  }
+  return [...groups.entries()]
+}
 
 export default function Workspace({ resume, version, projectId, jobId }) {
   const [project, setProject] = useState(null)
@@ -16,7 +27,8 @@ export default function Workspace({ resume, version, projectId, jobId }) {
   const [filter, setFilter] = useState('all')
   const [archived, setArchived] = useState(false)
   const [error, setError] = useState('')
-  const [queued, setQueued] = useState('')
+  const [tracked, setTracked] = useState(jobId ? { projectId, jobId } : null)
+  const analysis = useAnalysisReport(project)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -39,12 +51,14 @@ export default function Workspace({ resume, version, projectId, jobId }) {
 
   const refreshJob = useCallback(async id => {
     const latest = await api('/' + id)
-    setProject(current => current?.id === id ? latest : current)
+    setProject(current => current?.id === id && latest.revision >= current.revision ? latest : current)
   }, [])
 
   async function open(id) {
     setProject(await api('/' + id))
-    window.history.replaceState(null, '', '?project=' + encodeURIComponent(id))
+    const params = new URLSearchParams({ project: id })
+    if (tracked?.projectId === id) params.set('job', tracked.jobId)
+    window.history.replaceState(null, '', '?' + params + window.location.hash)
   }
 
   async function change(path, data) {
@@ -52,7 +66,17 @@ export default function Workspace({ resume, version, projectId, jobId }) {
     await open(project.id)
   }
 
+  function trackJob(id) {
+    setTracked({ projectId: project.id, jobId: id })
+    window.history.replaceState(null, '', '?' + new URLSearchParams({ project: project.id, job: id }))
+  }
+
   const workflow = project?.workflow
+  const employers = analysis.report?.project_id === project?.id ? analysis.report?.employers ?? [] : []
+  const groups = groupSuggestions(
+    (workflow?.suggestions ?? []).filter(s => filter === 'all' || [s.section, s.risk, s.decision].includes(filter)),
+    employers,
+  )
   return <><p role="alert">{error}</p>
     <p role="status">{busy ? 'Working…' : ''}</p>
     <fieldset className="project-controls" disabled={busy} aria-busy={busy}>
@@ -86,12 +110,12 @@ export default function Workspace({ resume, version, projectId, jobId }) {
       <header className="re-project-title"><p className="eyebrow">Tailoring project</p><h2>{project.name}</h2>
         <Workflow current={workflow.step} />
       </header>
-      {project.id === projectId && jobId && <Processing projectId={projectId} jobId={jobId} onComplete={refreshJob} />}
-      {workflow.target && <AnalysisReport project={project} />}
+      {tracked?.projectId === project.id && <Processing key={tracked.jobId} projectId={project.id} jobId={tracked.jobId} onComplete={refreshJob} />}
+      {workflow.target && <AnalysisReport project={project} result={analysis} />}
       <nav className="re-actions re-stage-links" aria-label="Project sections">
         <a href="#project-target">Target role</a>
         {workflow.target && <a href="#project-alignment">Alignment</a>}
-        {['Compare', 'Export'].includes(workflow.step) && <a href="#project-compare">Review changes</a>}
+        {['Compare', 'Export'].includes(workflow.step) && <><a href="#project-compare">Review changes</a><a href="#project-final">Final review</a></>}
         {workflow.version > 0 && <a href="#project-downloads">Downloads</a>}
       </nav>
       <div className="re-panel">
@@ -161,14 +185,14 @@ export default function Workspace({ resume, version, projectId, jobId }) {
         </article>)}</div>
         </section>
         <section className="re-panel re-project-stage">
-        <h3>Tailor this resume</h3>
+        <h3 id="project-generation">Tailor this resume</h3>
         <p>Generate supported changes, then review what to keep. Changes are never applied to your original.</p>
         <form onSubmit={e => {
           e.preventDefault(); const mode = new FormData(e.currentTarget).get('mode')
           run(() => change('generate', { mode }))
         }} className="re-actions"><label>Editing mode <select name="mode" defaultValue={workflow.mode}><option value="targeted">Targeted</option><option value="conservative">Conservative</option><option value="deep">Deep tailoring</option></select></label>
           <button>Generate supported changes</button></form>
-        <JobStatus key={queued} project={project} api={api} reopen={() => run(() => open(project.id))} />
+        <JobStatus key={tracked?.jobId} project={project} api={api} onTrack={trackJob} reopen={() => run(() => open(project.id))} />
         </section>
       </>}
       {['Compare', 'Export'].includes(workflow.step) && <section className="re-panel re-project-stage" id="project-compare" tabIndex={-1}>
@@ -178,26 +202,33 @@ export default function Workspace({ resume, version, projectId, jobId }) {
         {workflow.suggestions.length > 0 && <div className="editor-actions"><label>Filter changes <select value={filter} onChange={e => setFilter(e.target.value)}>
           {Array.from(new Set(['all','accepted','rejected','pending','review', ...workflow.suggestions.map(s => s.section)])).map(key => <option key={key}>{key}</option>)}</select></label>
           <button onClick={() => run(() => change('bulk-accept', {}))}>Accept pending low-risk changes</button></div>}
-        {workflow.suggestions.filter(s => filter === 'all' || [s.section,s.risk,s.decision].includes(filter)).map(s => <article className="suggestion-card" key={s.id}>
-          <h4>{s.section} <span className="re-chip" data-tone={s.decision === 'accepted' ? 'positive' : undefined}>· {s.decision}</span></h4><div className="studio-layout comparison-pair">
+        {workflow.suggestions.length > 0 && !groups.length && <p>No changes match this filter.</p>}
+        {groups.map(([title, suggestions]) => <section className="re-change-group" key={title}>
+          <h4>{title}</h4>
+          {suggestions.map(s => <article className="suggestion-card" key={s.id}>
+          <h5>{s.section} <span className="re-chip" data-tone={s.decision === 'accepted' ? 'positive' : undefined}>· {s.decision}</span></h5>
+          <p className="re-help">Evidence validation · {s.validation}</p><div className="studio-layout comparison-pair">
             <section className="resume-preview"><strong>Original</strong><p>{s.original || 'New summary line'}</p></section>
             <section className="resume-preview"><strong>Proposed</strong><p>{s.proposed}</p></section></div>
           <details><summary>Reason and supporting evidence</summary><p>{s.reason}</p>
             {s.evidence_ids.map(id => <blockquote key={id}>{project.profile.evidence.find(e => e.id === id)?.text}<br/><small>{id}</small></blockquote>)}</details>
           {s.change_type === 'clarity' && <p><button onClick={() => run(async () => {
             const job = await api('/' + project.id + '/jobs/regenerate/' + s.id, 'POST', { revision: project.revision })
-            setQueued(job.id)
-          })}>Regenerate with configured OpenAI model</button>{queued && ' Check background processing for the result.'}</p>}
+            trackJob(job.id)
+          })}>Regenerate with configured OpenAI model</button></p>}
           {s.change_type === 'clarity' && <details><summary>Edit wording</summary><form className="account-form" onSubmit={e => {
             e.preventDefault(); const proposed = new FormData(e.currentTarget).get('proposed')
             run(() => change('suggestions/' + s.id + '/edit', { proposed }))
           }}><label>Revised wording<textarea name="proposed" defaultValue={s.proposed} required /></label><button>Validate edit</button></form></details>}
           <div className="editor-actions">{['accepted','rejected'].map(decision => <button key={decision} className={decision === 'rejected' ? 're-quiet' : undefined} disabled={s.decision === decision}
             onClick={() => run(() => change('suggestions/' + s.id, { decision }))}>{decision === 'accepted' ? 'Accept' : 'Reject'}</button>)}</div>
-        </article>)}
-        <details><summary>Preview tailored resume</summary><div className="resume-preview">
-          {project.preview.map((section, index) => <section key={index}><h4>{section.heading}</h4><p>{section.text}</p></section>)}
-        </div></details>
+          </article>)}
+        </section>)}
+      </section>}
+      {['Compare', 'Export'].includes(workflow.step) && <section className="re-panel re-project-stage" id="project-final" tabIndex={-1}>
+        <h3>Final review</h3>
+        {analysis.report?.project_id === project.id && analysis.report.revision === project.revision && <p><strong>Approved score</strong> · {analysis.report.final.total}/100</p>}
+        <details><summary>Preview tailored resume</summary><div className="resume-preview"><ResumeSections sections={project.preview} /></div></details>
         {workflow.step === 'Compare' && <p><button onClick={() => run(() => change('versions', {}))}>Save tailored version</button></p>}
       </section>}
       {workflow.version > 0 && <section className="re-panel re-project-stage re-export" id="project-downloads" tabIndex={-1}>

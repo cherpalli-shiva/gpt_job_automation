@@ -24,3 +24,7 @@ The Resume Enhancer entry uses the existing Studio import and library controls b
 | Delivery | Local instructions and deployment notes added. Production deployment is pending |
 
 The V2 branding increment centralizes the owner-supplied tokens and self-hosted Inter, unifies public, customer and admin navigation, and adds project progress, alignment cards and comparison styling. Visual review covered nine views at four widths. Original-asset recovery and a broader accessibility review remain open. See DESIGN_SYSTEM.md for provenance and component rules.
+
+### Resume Enhancer workspace
+
+The authenticated intake now previews original PDFs and offers the original DOCX alongside parsed text. The project shows backend queue stages, retains the tracked job URL, and renders original, proposed and approved score rings. Comparison groups employer evidence and sections, exposes validation, and leads to final review and immutable exports. The current API replays a job for the same revision and mode. After a terminal failure, review the current project and choose a fresh generation path from the enhancement options. Live AI regeneration requires separate provider authorization and configuration.
