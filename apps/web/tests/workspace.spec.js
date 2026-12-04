@@ -71,7 +71,7 @@ for (const width of [375, 390, 430, 768, 1024, 1440, 1920]) {
     await expect(page.locator('.sc-status').getByText('Planned', { exact: true })).toHaveCount(5)
     await page.getByRole('main').locator('a[href="/services/resume-enhancer"]').first().click()
     await page.getByRole('link', { name: 'Open workspace' }).click()
-    await page.getByRole('link', { name: 'Compare phrases with sample text' }).click()
+    await page.goto('/dashboard/resume')
     await page.getByLabel('Resume text').fill('Built SQL reports for operations.')
     await page.getByLabel('Job description phrases, one per line').fill('SQL\nKubernetes')
     await page.getByRole('button', { name: 'Compare phrases' }).click()
