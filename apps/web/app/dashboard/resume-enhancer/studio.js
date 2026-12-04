@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../../components/site-icon'
+import TargetIntake from './target-intake'
 import JobTarget from './job-target'
 
 const root = '/api/documents'
@@ -14,7 +15,7 @@ async function request(path, options) {
   return data
 }
 
-export default function Studio() {
+export default function Studio({ intake = false }) {
   const [resumes, setResumes] = useState(null)
   const [active, setActive] = useState(null)
   const [sections, setSections] = useState([])
@@ -110,7 +111,7 @@ export default function Studio() {
   return <>
     <p role="alert">{error}</p>
     <p role="status">{working ? 'Working…' : status}</p>
-    <div className="re-overview">
+    <div className={intake ? "re-overview re-intake" : undefined}><div className={intake ? "re-source" : "re-overview"}>
       <section className="re-panel" aria-labelledby="resume-upload">
         <h2 id="resume-upload">Start with your resume</h2>
         <form className="account-form" onSubmit={upload}>
@@ -145,8 +146,11 @@ export default function Studio() {
           </li>)}</ul>}
         <p><a href="/dashboard/resume-enhancer/projects">My enhancement projects →</a></p>
       </section>
+    {active && intake && <section className="re-panel"><h2>Parsed resume · {active.title}</h2><div className="resume-preview">{sections.map((section,i) => <section key={i}><h3>{section.heading}</h3><p>{section.text}</p></section>)}</div></section>}
     </div>
-    {active && <section className="re-document">
+    {intake && <TargetIntake resume={active} busy={working} />}</div>
+
+    {active && !intake && <section className="re-document">
       <header className="re-document-header">
         <p className="eyebrow">Review imported resume</p>
         <h2>{active.title}</h2>

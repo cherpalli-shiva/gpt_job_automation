@@ -1,22 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Icon from '../../../components/site-icon'
 import Workflow from '../../../components/workflow'
 import JobStatus from './job-status'
 
-async function api(path, method = 'GET', data) {
-  const response = await fetch('/api/projects' + path, {
-    method, cache: 'no-store', headers: { 'Content-Type': 'application/json' },
-    body: data ? JSON.stringify(data) : undefined,
-  })
-  if (response.status === 204) return
-  const value = await response.json().catch(() => undefined)
-  if (!response.ok || value === undefined) throw new Error(typeof value?.detail === 'string' ? value.detail : 'Project request failed.')
-  return value
-}
+import { projectRequest as api } from '../project-request'
+import Processing from './processing'
+import AnalysisReport from './analysis-report'
 
-export default function Workspace({ resume, version, projectId }) {
+export default function Workspace({ resume, version, projectId, jobId }) {
   const [project, setProject] = useState(null)
   const [rows, setRows] = useState(null)
   const [search, setSearch] = useState('')
@@ -43,6 +36,11 @@ export default function Workspace({ resume, version, projectId }) {
     setError('')
     try { await operation() } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
+
+  const refreshJob = useCallback(async id => {
+    const latest = await api('/' + id)
+    setProject(current => current?.id === id ? latest : current)
+  }, [])
 
   async function open(id) {
     setProject(await api('/' + id))
@@ -81,13 +79,15 @@ export default function Workspace({ resume, version, projectId }) {
           rows.length ? <ul className="re-list">{rows.map(row => <li key={row.id}>
             <button className="text-button" onClick={() => run(() => open(row.id))}>{row.name}</button>
             <span className="re-chip">{row.step}</span>
-          </li>)}</ul> : <p>No matching projects. <a href="/dashboard/resume-enhancer">Select a saved resume in Studio</a> to start one.</p>}
+          </li>)}</ul> : <p>No matching projects. <a href="/dashboard/resume-enhancer/studio">Select a saved resume in Studio</a> to start one.</p>}
       </details>
     </section>
     {project && <section key={project.id}>
       <header className="re-project-title"><p className="eyebrow">Tailoring project</p><h2>{project.name}</h2>
         <Workflow current={workflow.step} />
       </header>
+      {project.id === projectId && jobId && <Processing projectId={projectId} jobId={jobId} onComplete={refreshJob} />}
+      {workflow.target && <AnalysisReport project={project} />}
       <nav className="re-actions re-stage-links" aria-label="Project sections">
         <a href="#project-target">Target role</a>
         {workflow.target && <a href="#project-alignment">Alignment</a>}
@@ -206,7 +206,7 @@ export default function Workspace({ resume, version, projectId }) {
         <ol className="re-list" reversed>{Array.from({length: workflow.version}, (_, index) => {
           const number = workflow.version - index
           return <li key={number}><strong>Version {number}</strong><div className="re-actions">{['pdf','docx'].map(kind =>
-            <a key={kind} href={`/api/projects/${project.id}/versions/${number}/${kind}`}>Download {kind.toUpperCase()}</a>)}</div></li>
+            <a key={kind} href={`/api/projects/${project.id}/versions/${number}/${kind}`}>Download {kind.toUpperCase()}</a>)}<a download={`applyrix-report-v${number}.json`} href={`/api/projects/${project.id}/versions/${number}/report`}>Download analysis report</a></div></li>
         })}</ol>
       </section>}
       {workflow.suggestions.some(s => s.decision === 'accepted') && <div className="re-panel"><details><summary>Interview preparation</summary>

@@ -98,3 +98,12 @@
   .re-document .editor-actions > button { min-height: 44px; }
   .re-list .re-actions { gap: .6rem; }
 }
+.re-source {min-width:0}
+.re-intake fieldset {display:grid;gap:var(--space-3);margin:0;padding:0;border:0;min-width:0}
+.re-report table {border-collapse:collapse;width:100%;font-size:var(--small)}
+.re-report th,.re-report td {padding:.5rem .25rem;text-align:left;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.re-report caption {text-align:left;font-weight:650;margin-bottom:.5rem}
+.re-report details,.re-report dl>div {margin-block:.7rem}
+.re-report dd {margin-inline-start:0}
+.re-report,.re-intake .resume-preview {overflow-wrap:anywhere}
+.re-intake .resume-preview p {white-space:pre-wrap}

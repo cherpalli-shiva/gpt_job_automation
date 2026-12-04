@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
@@ -20,7 +21,8 @@ export default defineConfig({
       },
     },
     {
-      command: 'cd ../../services/resume-enhancer && .venv/bin/python -m uvicorn test_support.identity:app --host 127.0.0.1 --port 8012',
+      cwd: path.resolve(process.env.APPLYRIX_TEST_SERVICE_DIR || '../../services/resume-enhancer'),
+      command: '.venv/bin/python -m uvicorn test_support.identity:app --host 127.0.0.1 --port 8012',
       url: 'http://127.0.0.1:8012/openapi.json',
       env: { APPLYRIX_TEST_IDENTITY: '1' },
     },

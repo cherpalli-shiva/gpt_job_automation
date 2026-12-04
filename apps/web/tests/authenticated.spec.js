@@ -2,10 +2,11 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
-function sampleDocument() {
-  const service = '../../services/resume-enhancer'
+function sampleDocument(sections = [{ heading: 'Skills', text: 'Python\nSQL' }]) {
+  const service = process.env.APPLYRIX_TEST_SERVICE_DIR || '../../services/resume-enhancer'
   return execFileSync('.venv/bin/python', ['-c',
-    'import sys; from documents import export_document; sys.stdout.buffer.write(export_document([{"heading":"Skills","text":"Python\\nSQL"}],"docx"))',
+    'import json,sys; from documents import export_document; sys.stdout.buffer.write(export_document(json.loads(sys.argv[1]),"docx"))',
+    JSON.stringify(sections),
   ], { cwd: service })
 }
 
@@ -20,6 +21,7 @@ test('signed-in customer can import, tailor, export and restore a resume', async
   await expect(page.getByText('Secure workspace')).toBeVisible()
   await expect(page.getByText('Signed in', { exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Open service' }).click()
+  await page.getByRole('link', { name: 'Open Resume Studio', exact: true }).click()
   await page.getByLabel('Resume title').fill(title)
   await page.getByLabel('PDF or DOCX').setInputFiles({
     name: 'fixture.docx',
@@ -71,7 +73,7 @@ test('signed-in customer can import, tailor, export and restore a resume', async
   await expect(page).toHaveURL(/\/login$/)
 })
 
-for (const width of [375, 768, 1024, 1440]) {
+for (const width of [375, 390, 430, 768, 1024, 1440]) {
   test(`project review, save and reopen at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/dashboard/resume-enhancer/projects')
@@ -95,6 +97,7 @@ for (const width of [375, 768, 1024, 1440]) {
       await expect(overview).toHaveAttribute('aria-current', 'page')
     }
     await page.getByRole('link', { name: 'Open service' }).click()
+  await page.getByRole('link', { name: 'Open Resume Studio', exact: true }).click()
     await page.getByLabel('Resume title').fill('Project master')
     await page.getByLabel('PDF or DOCX').setInputFiles({
       name: 'skills.docx', mimeType: 'application/octet-stream', buffer: sampleDocument(),
@@ -118,7 +121,7 @@ for (const width of [375, 768, 1024, 1440]) {
     }
     await page.getByRole('button', { name: 'Generate supported changes' }).click()
     await expect(page.locator('.workflow [aria-current="step"]')).toContainText('Compare')
-    await expect(page.getByText('Technical focus: SQL.', { exact: true })).toBeVisible()
+    await expect(page.locator('#project-compare').getByText('Technical focus: SQL.', { exact: true })).toBeVisible()
     await page.locator('article').filter({ has: page.getByRole('heading', { name: 'Summary · pending' }) })
       .getByRole('button', { name: 'Accept', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Summary · accepted' })).toBeVisible()
@@ -152,6 +155,7 @@ test('mobile upload recovers from an invalid file and reviews a dropped document
   await page.getByLabel('Password', { exact: true }).fill('fixture-password')
   await page.getByRole('button', { name: 'Sign in' }).click()
   await page.getByRole('link', { name: 'Open service' }).click()
+  await page.getByRole('link', { name: 'Open Resume Studio', exact: true }).click()
   await page.getByLabel('Resume title').fill('Mobile review fixture')
   await page.getByLabel('PDF or DOCX').setInputFiles({ name: 'bad.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a PDF') })
   await page.getByRole('button', { name: 'Import resume' }).click()
@@ -185,5 +189,68 @@ test('mobile upload recovers from an invalid file and reviews a dropped document
     await page.request.delete((await original.getAttribute('href')).replace(/\/original$/, ''), {
       headers: { Origin: 'http://127.0.0.1:3110' },
     })
+  }
+})
+
+test('confirmed intake queues a real job, reviews the backend report and exports an approved version', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('fixture@example.test')
+  await page.getByLabel('Password', {exact:true}).fill('fixture-password')
+  await page.getByRole('button', {name:'Sign in'}).click()
+  await page.getByRole('link', {name:'Open service'}).click()
+  await page.getByLabel('Resume title').fill('Fictional reporting analyst')
+  await page.getByLabel('PDF or DOCX').setInputFiles({name:'fictional.docx',mimeType:'application/octet-stream',buffer:sampleDocument([
+    { heading:'Experience', text:'Employer: Alder Works\nI developed SQL reports in order to track weekly service requests.' },
+    { heading:'Skills', text:'SQL' },
+  ])})
+  const uploaded = page.waitForResponse(r => r.url().endsWith('/api/documents') && r.request().method() === 'POST')
+  await page.getByRole('button', {name:'Import resume'}).click()
+  const resume = await (await uploaded).json()
+  let projectPath
+  const headers = {Origin:'http://127.0.0.1:3110'}
+  try {
+    await expect(page.getByRole('heading', {name:/Parsed resume/})).toBeVisible()
+    await page.getByLabel('Job title').fill('Reporting analyst')
+    await page.getByLabel('Company', {exact:true}).fill('Finch Harbor')
+    await page.getByLabel('Full job description').fill('Required: SQL\nPreferred: Kubernetes')
+    await page.getByRole('checkbox', {name:/I reviewed the selected resume/}).check()
+    const shots = process.env.APPLYRIX_SCREENSHOTS
+    if (shots) await page.screenshot({path:shots + '/intake-390.png',fullPage:true})
+    await page.getByRole('button', {name:'Analyze & Enhance Resume'}).click()
+    await page.waitForURL(/projects\?project=.+&job=/)
+    projectPath = '/api/projects/' + new URL(page.url()).searchParams.get('project')
+    await expect(page.getByRole('region', {name:'Enhancement processing'})).toContainText('completed', {timeout:20000})
+    const report = await (await page.request.get(projectPath + '/report')).json()
+    const panel = page.locator('.re-report')
+    await expect(panel.getByRole('row')).toHaveCount(8)
+    await expect(panel).toContainText(report.proposed.total + '/100')
+    await expect(panel).toContainText('Kubernetes')
+    if (shots) await panel.screenshot({path:shots + '/results-390.png'})
+    const card = page.locator('.suggestion-card').filter({hasText:'Developed SQL reports'}).first()
+    await card.locator('summary').filter({hasText:'Reason and supporting evidence'}).click()
+    await expect(card.locator('blockquote').first()).toContainText('SQL')
+    await card.getByRole('button', {name:'Accept',exact:true}).click()
+    await expect(card).toContainText('accepted')
+    if (shots) await card.screenshot({path:shots + '/evidence-review.png'})
+    await page.getByRole('button', {name:'Save tailored version'}).click()
+    const request = page.waitForEvent('download')
+    await page.getByRole('link', {name:'Download analysis report'}).click()
+    const frozen = JSON.parse(await readFile(await (await request).path(),'utf8'))
+    expect(frozen.changes.some(s => s.decision === 'accepted')).toBe(true)
+    expect(frozen.final.total).toBe((await (await page.request.get(projectPath + '/report')).json()).final.total)
+    for (const [name, signature] of [['PDF','%PDF-'],['DOCX','PK']]) {
+      const href = await page.getByRole('link',{name:'Download ' + name,exact:true}).getAttribute('href')
+      expect((await (await page.request.get(href)).body()).subarray(0,signature.length).toString()).toBe(signature)
+    }
+    await page.reload()
+    await expect(page.getByRole('link',{name:'Download analysis report'})).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  } finally {
+    if (projectPath) {
+      const project = await (await page.request.get(projectPath)).json()
+      await page.request.delete(projectPath + '?revision=' + project.revision, {headers})
+    }
+    await page.request.delete('/api/documents/' + resume.id, {headers})
   }
 })

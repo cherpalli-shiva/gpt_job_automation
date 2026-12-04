@@ -39,11 +39,26 @@ jobs:
           .venv/bin/pip install -r requirements.txt
           .venv/bin/alembic upgrade head
           .venv/bin/python -m pytest -q
+      - name: Check out the verified frontend contract provider
+        uses: actions/checkout@v5
+        with:
+          ref: f0974a8e3e6e7981d4942421523428d806ca2801
+          path: integration-provider
+          persist-credentials: false
+      - name: Prepare the isolated browser-test API and worker
+        working-directory: integration-provider/services/resume-enhancer
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+          .venv/bin/alembic upgrade head
+          nohup .venv/bin/python -m project_jobs > "$RUNNER_TEMP/applyrix-worker.log" 2>&1 &
+          echo "APPLYRIX_TEST_SERVICE_DIR=$PWD" >> "$GITHUB_ENV"
       - name: Install, build and test web
         working-directory: apps/web
         run: |
           npm ci
           npm run build
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
           npx playwright test
           npx playwright test -c playwright.auth.config.js
+          npx playwright test -c playwright.mobile.config.js
