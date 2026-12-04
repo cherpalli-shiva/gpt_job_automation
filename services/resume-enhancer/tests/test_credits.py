@@ -79,3 +79,40 @@ def test_worker_releases_expired_credit_hold():
                      {"id":identifier,"owner":str(uuid4())})
         credits.release_abandoned(conn)
         assert conn.execute(text("SELECT state FROM usage_credits WHERE id=:id"),{"id":identifier}).scalar_one() == "released"
+
+
+def test_monetary_caps_hold_estimated_spend_and_require_rates(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from decimal import Decimal
+
+    from fastapi import HTTPException
+
+    from ai_transport import projected_cost
+    from enhancement import reserve_usage
+    from storage import database
+
+    owner = str(uuid4())
+    monkeypatch.setenv("AI_USER_DAILY_USD_LIMIT", str(projected_cost(Decimal("2"), Decimal("4"))))
+    monkeypatch.setenv("AI_USER_DAILY_LIMIT", "10")
+    monkeypatch.setenv("AI_PLATFORM_DAILY_LIMIT", "100000")
+    monkeypatch.setenv("AI_INPUT_USD_PER_MILLION", "2")
+    monkeypatch.delenv("AI_OUTPUT_USD_PER_MILLION", raising=False)
+
+    def reserve(subject):
+        try:
+            with database().begin() as conn:
+                reserve_usage(conn, uuid4(), None, subject, "fixture")
+        except HTTPException as error:
+            return error.status_code
+        return 200
+
+    assert reserve(owner) == 503
+    monkeypatch.setenv("AI_OUTPUT_USD_PER_MILLION", "4")
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        assert sorted(executor.map(reserve, (owner, owner))) == [200, 429]
+    assert reserve(str(uuid4())) == 200
+    # Price edits cannot lower the reservations for the existing rows.
+    monkeypatch.setenv("AI_INPUT_USD_PER_MILLION", "1")
+    assert reserve(owner) == 429
+    monkeypatch.setenv("AI_PLATFORM_DAILY_USD_LIMIT", "0")
+    assert reserve(str(uuid4())) == 429

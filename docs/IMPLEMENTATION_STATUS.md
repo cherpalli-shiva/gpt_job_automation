@@ -24,3 +24,7 @@ The backend integration increment delivers the Cursor contract, generated OpenAP
 The authenticated workflow audit verified the full source-to-approved-export backend against migrated PostgreSQL (50 tests). The guest phrase checker is separate. The audit added saved version references and replay-safe job retries, with no schema or frontend changes. Live identity/staging integration and real optional model inference still need verification. Cursor's current workspace does not yet display the detailed reports and saved version history; use the [route and API handoff](FRONTEND_API_CONTRACT.md).
 
 Application Tracker is the next standalone backend service, with a [proposed v1 contract](APPLICATION_TRACKER_CONTRACT.md) but no implementation yet. The [platform architecture](HLD.md) and [integration contracts](SERVICE_INTEGRATION_GUIDE.md) describe the other planned services and their boundaries without enabling them.
+
+### AI quality and hosted staging handoff
+
+The offline model evaluation covers four synthetic multi-employer cases. Paid calls remain disabled pending explicit pilot approval. Optional rolling user and platform spend limits use the existing PostgreSQL usage records. The backend adds no API or migration requirements beyond `0011_job_retry`. Staging can integrate this backend with its current frontend. Consult the [hosted staging checklist](DEPLOYMENT.md#hosted-staging-setup-checklist), [evaluation and proposed budget](AI_EVALUATION.md) and [proposed Tracker API](APPLICATION_TRACKER_CONTRACT.md) when planning the next increment.

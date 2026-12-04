@@ -12,7 +12,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 import credits
 from contract_types import RankingView
-from ai_transport import structured, InvalidOutput
+from ai_transport import INPUT_TOKEN_RESERVATION, MAX_OUTPUT_TOKENS, InvalidOutput, projected_cost, structured
 from sqlalchemy import text
 
 from job_api import load_target
@@ -79,6 +79,35 @@ def model_rate(key):
     raise HTTPException(503, "Invalid AI price configuration.")
 
 
+def enforce_spend_limits(connection, owner, input_rate, output_rate):
+    owner_limit = model_rate("AI_USER_DAILY_USD_LIMIT")
+    platform_limit = model_rate("AI_PLATFORM_DAILY_USD_LIMIT")
+    if owner_limit is None and platform_limit is None:
+        return
+    if input_rate is None or output_rate is None:
+        raise HTTPException(503, "AI spend limits require the configured model price.")
+    next_cost = projected_cost(input_rate, output_rate)
+    spend = connection.execute(text("""
+        SELECT
+            count(*) FILTER (WHERE cost IS NULL) AS platform_unpriced,
+            count(*) FILTER (WHERE cost IS NULL AND owner=:owner) AS owner_unpriced,
+            coalesce(sum(cost), 0) AS platform_cost,
+            coalesce(sum(cost) FILTER (WHERE owner=:owner), 0) AS owner_cost
+        FROM (
+            SELECT owner, (
+                greatest(coalesce(input_tokens, 0), :input_ceiling) * input_usd_per_million +
+                greatest(coalesce(output_tokens, 0), :output_ceiling) * output_usd_per_million
+            ) / 1000000 AS cost
+            FROM ai_runs WHERE started_at > now() - interval '24 hours'
+        ) AS reservations
+    """), {"owner": owner, "input_ceiling": INPUT_TOKEN_RESERVATION,
+           "output_ceiling": MAX_OUTPUT_TOKENS}).mappings().one()
+    for scope, limit in (("owner", owner_limit), ("platform", platform_limit)):
+        if limit is None:
+            continue
+        if limit == 0 or spend[scope + "_unpriced"] or spend[scope + "_cost"] + next_cost > limit:
+            raise HTTPException(429, "The AI spending limit is exhausted or has unpriced usage.")
+
 def reserve_usage(connection, run_id, resume_id, owner, model):
     connection.execute(text("SELECT pg_advisory_xact_lock(hashtext('applyrix-ai-budget'))"))
     connection.execute(text("DELETE FROM ai_runs WHERE started_at < now() - interval '30 days'"))
@@ -92,12 +121,15 @@ def reserve_usage(connection, run_id, resume_id, owner, model):
     ), {"owner": owner}).scalar_one()
     if recent_runs >= owner_daily_limit():
         raise HTTPException(429, "The daily AI request limit has been reached.")
+    input_rate = model_rate("AI_INPUT_USD_PER_MILLION")
+    output_rate = model_rate("AI_OUTPUT_USD_PER_MILLION")
+    enforce_spend_limits(connection, owner, input_rate, output_rate)
     credits.reserve(connection, owner, run_id)
     connection.execute(text(
         "INSERT INTO ai_runs (id, resume_id, owner, model, status, input_usd_per_million, output_usd_per_million) "
         "VALUES (:id, :resume, :owner, :model, 'started', :input_rate, :output_rate)"
     ), {"id": run_id, "resume": resume_id, "owner": owner, "model": model,
-        "input_rate": model_rate("AI_INPUT_USD_PER_MILLION"), "output_rate": model_rate("AI_OUTPUT_USD_PER_MILLION")})
+        "input_rate": input_rate, "output_rate": output_rate})
 
 
 @router.post("/enhance", response_model=RankingView)
