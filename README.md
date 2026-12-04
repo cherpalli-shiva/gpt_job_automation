@@ -1,26 +1,45 @@
 # ApplyRix
 
-Shared platform for independent career services. The initial web shell includes a public catalog and a workspace.
+A multi-service Next.js workspace with an independently run FastAPI Resume Enhancer. Use synthetic documents in development.
 
-Run from the repository root with Node.js 24:
+## Start locally
 
-```sh
-cd apps/web
-npm ci
-npm run dev -- --port 3000
-```
+Requirements are Node.js 24, Python 3.12, Docker and Compose.
 
-The public site is at `/` and the workspace is at `/dashboard`. Run `npm run build` for a production build. See [architecture](docs/architecture.md) and [product scope](docs/product.md).
+1. Copy `.env.example` to `.env`, set a local PostgreSQL password, then run `docker compose up -d --wait` from the repository root.
+2. Export `DATABASE_URL` for the service using the Compose user and database `applyrix`, the selected local port, and a URL-encoded local password. The URL scheme is `postgresql+psycopg`.
+3. Start the API:
 
-## Resume Enhancer development
+   ```sh
+   cd services/resume-enhancer
+   python3 -m venv .venv
+   .venv/bin/pip install -r requirements.txt
+   .venv/bin/alembic upgrade head
+   .venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8010
+   ```
 
-In a second terminal, start the local comparison service with Python 3.12:
+4. In another terminal start the web app:
 
-```sh
-cd services/resume-enhancer
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8010
-```
+   ```sh
+   cd apps/web
+   npm ci
+   npm run dev -- --hostname 127.0.0.1 --port 3000
+   ```
 
-Open `/dashboard/resume` through the web app. The form checks user-selected phrases against pasted text and returns the matching line. This development workflow is stateless and uses no external AI provider. Use sample data until authentication and private storage are implemented.
+The local catalog is at `http://127.0.0.1:3000/services`. The sample comparison works without credentials at `/dashboard/resume`. OpenAPI is at `http://127.0.0.1:8010/docs`.
+
+## Enable the authenticated workflow
+
+Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `APP_ORIGIN` in `apps/web/.env.local`. Set `AUTH_ISSUER` on the API to the Supabase project URL followed by `/auth/v1`. Use asymmetric signing and an access-token audience of `authenticated`. Enable email verification and allow the exact `/auth/confirm` callback URL and its recovery variant in Supabase. Configure the provider's mail sender before asking users to register. Live provider verification is pending.
+
+Resume Studio is at `/dashboard/resume-enhancer`. It supports local editing, history, original downloads, target roles, analysis, and PDF/DOCX exports when account and storage services are configured.
+
+AI is disabled by default. See [AI architecture](docs/AI_ARCHITECTURE.md) before enabling it. No billing integration is active.
+
+## Test
+
+With a disposable migrated database and `DATABASE_URL` set, run `.venv/bin/python -m pytest -q` from the API directory. From `apps/web`, run `npm run build`, `npx playwright install chromium`, then `npx playwright test`. Set `CHROMIUM_PATH` to use a compatible installed Chromium.
+
+See [implementation status](docs/IMPLEMENTATION_STATUS.md), [deployment notes](docs/DEPLOYMENT.md) and the [service integration guide](docs/SERVICE_INTEGRATION_GUIDE.md).
+
+To test the authenticated browser workflow using the loopback identity and AI fixtures, run `npx playwright test -c playwright.auth.config.js` from `apps/web` with a disposable migrated test database. This exercises the actual Studio, API and PostgreSQL. It makes no external identity or AI requests.

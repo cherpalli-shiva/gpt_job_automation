@@ -1,9 +1,16 @@
 """Local comparison of user-selected phrases against resume text."""
 
-import re
 from typing import Annotated
 
-from fastapi import FastAPI
+from analysis import contains_phrase
+from admin_api import router as admin_router
+from enhancement import router as enhancement_router
+from job_api import router as job_router
+from resume_api import router as resume_router
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, StringConstraints
 
 app = FastAPI(title="Resume Enhancer", version="0.1.0")
@@ -32,7 +39,18 @@ def match(payload: MatchRequest) -> list[PhraseMatch]:
         if normalized in seen:
             continue
         seen.add(normalized)
-        pattern = re.compile(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", re.IGNORECASE)
-        evidence = next((line.strip() for line in lines if pattern.search(line)), None)
+        evidence = next((line.strip() for line in lines if contains_phrase(line, phrase)), None)
         results.append(PhraseMatch(phrase=phrase, evidence=evidence))
     return results
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, error: RequestValidationError):
+    return JSONResponse({"detail": "Check the submitted fields and supported size limits."}, status_code=422)
+
+
+app.include_router(resume_router)
+app.include_router(job_router)
+
+app.include_router(enhancement_router)
+app.include_router(admin_router)

@@ -1,7 +1,9 @@
+import { enabled, services } from '../lib/services'
+
 export default function Home() {
   return (
     <>
-      <header><a className="brand" href="/">◈ ApplyRix</a><nav><a href="#services">Services</a><a href="/dashboard">Workspace</a></nav></header>
+      <header><a className="brand" href="/">◈ ApplyRix</a><nav><a href="/services">Services</a><a href="/dashboard">Workspace</a><a href="/login">Sign in</a></nav></header>
       <main>
         <section className="hero">
           <div>
@@ -21,12 +23,24 @@ export default function Home() {
         <section id="services">
           <h2>Explore our services</h2>
           <div className="cards">
-            <article><h3>Resume Enhancer</h3><p>Compare your resume with a job description.</p><a href="/dashboard">Open workspace →</a></article>
-            <article><h3>Job Automation</h3><p>Coming soon</p></article>
-            <article><h3>Email Automation</h3><p>Coming soon</p></article>
+            {services.map(service => <article key={service.id}>
+              <h3>{service.name}</h3><p>{service.description}</p>
+              {enabled(service) ? <a href={`/services/${service.slug}`}>Explore service →</a> : <p>Coming soon</p>}
+            </article>)}
           </div>
         </section>
+        <section className="home-details">
+          <h2>From original to tailored</h2>
+          <p>Review your imported resume, compare it with the role, and export your saved version.</p>
+          <a href="/how-it-works">See how it works →</a>
+          <h2>Frequently asked questions</h2>
+          <details><summary>Does ApplyRix change my original resume?</summary><p>Original uploads are kept separately from edited versions.</p></details>
+          <details><summary>Which documents can I import?</summary><p>Text-readable PDF and DOCX documents up to 5 MiB.</p></details>
+          <h2>Start with your own experience</h2>
+          <a className="button" href="/signup">Get started</a>
+        </section>
       </main>
+      <footer><a href="/about">About</a><a href="/features">Features</a><a href="/pricing">Pricing</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
     </>
   )
 }

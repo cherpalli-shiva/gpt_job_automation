@@ -1,0 +1,3 @@
+# Testing
+
+Use synthetic documents and a disposable PostgreSQL database. Pytest covers format validation, reopening exported files, section extraction, JWT rejection, tenant isolation, upload, version conflicts, restore and preservation of the original, job requirements, matching and AI output constraints. The JWKS lookup is replaced with a deterministic test key while token verification runs normally. Playwright checks the public catalog and sample comparison at four widths. A separate Playwright configuration tests authenticated import, analysis, AI suggestion application, export and restoration with synthetic identity and AI adapters against real PostgreSQL. Live email, live OpenAI, load tests and recovery drills remain separate verification work.

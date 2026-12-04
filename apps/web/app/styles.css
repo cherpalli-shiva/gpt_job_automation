@@ -27,3 +27,24 @@ p { color: #495973; line-height: 1.55; }
 .match-form textarea { width: 100%; padding: .8rem; resize: vertical; font: inherit; border: 1px solid #aebbd0; border-radius: .55rem; }
 .match-form button { grid-column: 1 / -1; justify-self: start; }
 .match-form button:disabled { opacity: .65; cursor: wait; }
+.account-form { max-width: 28rem; display: grid; gap: 1rem; }
+.account-form label { display: grid; gap: .5rem; font-weight: 650; }
+.account-form input { width: 100%; padding: .75rem; border: 1px solid #aebbd0; border-radius: .55rem; font: inherit; }
+.account-form button { justify-self: start; }
+.studio-layout { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 1.25rem; }
+.editor fieldset { min-width: 0; margin: 0 0 .75rem; border: 1px solid #dce3ef; border-radius: .75rem; background: white; }
+.editor label { display: grid; font-weight: 650; gap: .35rem; margin-bottom: .75rem; }
+.editor input, .editor textarea { font: inherit; padding: .6rem; border: 1px solid #aebbd0; border-radius: .45rem; width: 100%; }
+.editor-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.editor-actions button { padding: .55rem .7rem; }
+.resume-preview { min-width: 0; background: white; border-radius: 1rem; border: 1px solid #dce3ef; padding: 1.2rem; overflow-wrap: anywhere; }
+.resume-preview p { white-space: pre-wrap; }
+.text-button { padding: .3rem .45rem; color: #4338ca; background: transparent; text-decoration: underline; }
+button:disabled { opacity: .6; cursor: default; }
+.account-form textarea, select { width: 100%; padding: .7rem; font: inherit; border: 1px solid #aebbd0; border-radius: .5rem; }
+select { width: auto; max-width: 100%; }
+.home-details { padding-top: 2rem; max-width: 44rem; }
+.home-details details { padding: .75rem 0; border-bottom: 1px solid #dce3ef; }
+.home-details summary { cursor: pointer; font-weight: 650; }
+footer { display: flex; flex-wrap: wrap; gap: 1.2rem; padding: 1.5rem max(5vw, calc((100% - 1120px) / 2)); background: white; border-top: 1px solid #dce3ef; }
+header nav { flex-wrap: wrap; align-items: center; justify-content: flex-end; }
