@@ -17,6 +17,8 @@ test('signed-in customer can import, tailor, export and restore a resume', async
   await page.getByLabel('Email').fill('fixture@example.test')
   await page.getByLabel('Password', { exact: true }).fill('fixture-password')
   await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByText('Secure workspace')).toBeVisible()
+  await expect(page.getByText('Signed in', { exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Open service' }).click()
   await page.getByLabel('Resume title').fill(title)
   await page.getByLabel('PDF or DOCX').setInputFiles({
@@ -25,6 +27,7 @@ test('signed-in customer can import, tailor, export and restore a resume', async
     buffer: original,
   })
   await page.getByRole('button', { name: 'Import resume' }).click()
+  await expect(page.getByRole('heading', { name: 'Review extracted sections' })).toBeVisible()
   await expect(page.getByLabel('Content')).toHaveValue('Python\nSQL')
   try {
     await page.getByLabel('Job title').fill('Analyst')
@@ -62,6 +65,10 @@ test('signed-in customer can import, tailor, export and restore a resume', async
       await page.request.delete(resource, { headers: { Origin: 'http://127.0.0.1:3110' } })
     }
   }
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  await page.goto('/dashboard/resume-enhancer')
+  await expect(page).toHaveURL(/\/login$/)
 })
 
 for (const width of [375, 768, 1024, 1440]) {
@@ -71,16 +78,21 @@ for (const width of [375, 768, 1024, 1440]) {
     await page.getByLabel('Email').fill('fixture@example.test')
     await page.getByLabel('Password', { exact: true }).fill('fixture-password')
     await page.getByRole('button', { name: 'Sign in' }).click()
+    const navigation = page.getByRole('navigation', { name: 'Workspace navigation' })
+    const overview = navigation.getByRole('link', { name: 'Overview' })
     if (width <= 768) {
       const menu = page.getByRole('button', { name: 'Workspace menu' })
+      await expect(navigation).toBeHidden()
       await menu.click()
-      await expect(page.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
+      await expect(overview).toHaveAttribute('aria-current', 'page')
       await page.keyboard.press('Escape')
       await expect(menu).toBeFocused()
       await expect(menu).toHaveAttribute('aria-expanded', 'false')
       await menu.click()
       await page.getByRole('heading', { name: 'Your services' }).click()
       await expect(menu).toHaveAttribute('aria-expanded', 'false')
+    } else {
+      await expect(overview).toHaveAttribute('aria-current', 'page')
     }
     await page.getByRole('link', { name: 'Open service' }).click()
     await page.getByLabel('Resume title').fill('Project master')
