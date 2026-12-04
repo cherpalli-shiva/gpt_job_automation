@@ -125,6 +125,8 @@ def test_deep_mode_moves_relevant_project_section_without_losing_lines():
 
 
 def test_worker_recovery_cancellation_and_duplicate_requests(auth):
+    from concurrent.futures import ThreadPoolExecutor
+
     from project_jobs import claim, execute
     from resume_api import database
     from sqlalchemy import text
@@ -141,8 +143,9 @@ def test_worker_recovery_cancellation_and_duplicate_requests(auth):
             response = client.post(path + "/jobs", headers=owner, json={"revision": 2, "mode": mode})
             assert response.status_code == 202
             return response.json()
-        job = queue("targeted")
-        assert queue("targeted")["id"] == job["id"]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            job, duplicate = pool.map(queue, ("targeted", "targeted"))
+        assert duplicate["id"] == job["id"]
         cancelled = queue("deep")
         assert client.post(path + "/jobs/" + cancelled["id"] + "/cancel", headers=owner).json()["status"] == "cancelled"
         orphan = claim()
@@ -155,6 +158,7 @@ def test_worker_recovery_cancellation_and_duplicate_requests(auth):
         jobs = client.get(path + "/jobs", headers=owner).json()
         completed = next(item for item in jobs if item["id"] == job["id"])
         assert completed["status"] == "completed" and completed["attempts"] == 2
+        assert queue("targeted") == completed
         assert client.get(path, headers=owner).json()["revision"] == 3
         assert client.get(path + "/jobs", headers=auth("outsider")).status_code == 404
 

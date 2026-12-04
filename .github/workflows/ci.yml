@@ -56,6 +56,13 @@ jobs:
           .venv/bin/pip install -r requirements.txt
           .venv/bin/alembic upgrade head
           .venv/bin/python -m pytest -q
+          .venv/bin/python export_openapi.py
+          git diff --exit-code -- ../../docs/api/openapi.json
+      - name: Check backend image as its runtime user
+        working-directory: services/resume-enhancer
+        run: |
+          docker build -t applyrix-resume-ci .
+          docker run --rm --network host -e DATABASE_URL applyrix-resume-ci python -c 'from operations import ready; assert ready()["status"] == "ready"'
       - name: Install, build and test web
         working-directory: apps/web
         run: |

@@ -1,0 +1,192 @@
+{
+  "fixture": "Synthetic signed identity and PostgreSQL; deterministic generation; no model calls.",
+  "exchanges": [
+    {
+      "method": "POST",
+      "path": "/api/v1/resumes",
+      "request": {
+        "body": "raw DOCX bytes",
+        "x-resume-title": "Synthetic docx"
+      },
+      "status": 201,
+      "response": {
+        "id": "8e0a80e4-dc46-4771-87cf-c0115fa75a5f",
+        "title": "Synthetic docx",
+        "version": {
+          "number": 1,
+          "created_at": "2026-12-04T14:18:34.284364Z",
+          "sections": [
+            {
+              "heading": "Experience",
+              "text": "Using Excel, I tracked 9 milestones."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/resumes",
+      "request": {
+        "body": "raw PDF bytes",
+        "x-resume-title": "Synthetic pdf"
+      },
+      "status": 201,
+      "response": {
+        "id": "62e5e7ba-d020-41fa-9e74-2f3051deda16",
+        "title": "Synthetic pdf",
+        "version": {
+          "number": 1,
+          "created_at": "2026-12-04T14:18:34.296147Z",
+          "sections": [
+            {
+              "heading": "Experience",
+              "text": "Using Excel, I tracked 9 milestones."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/23617064-93e7-452f-b49c-721c51551532/report",
+      "request": null,
+      "status": 409,
+      "response": {
+        "detail": "Save a job description first."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/23617064-93e7-452f-b49c-721c51551532/target",
+      "request": {
+        "revision": 1
+      },
+      "status": 422,
+      "response": {
+        "detail": "Check the submitted fields and supported size limits."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/23617064-93e7-452f-b49c-721c51551532/versions",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "number": 1,
+          "created_at": "2026-12-04T14:18:34.332595Z"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/23617064-93e7-452f-b49c-721c51551532/versions/1",
+      "request": null,
+      "status": 200,
+      "response": {
+        "number": 1,
+        "created_at": "2026-12-04T14:18:34.332595Z",
+        "sections": [
+          {
+            "heading": "Experience",
+            "text": "Tracked 9 milestones using Excel."
+          }
+        ],
+        "project_id": "23617064-93e7-452f-b49c-721c51551532",
+        "source": {
+          "profile_id": "69f98c30-de48-43c1-8c04-a3f4bb50b660",
+          "resume_id": "62e5e7ba-d020-41fa-9e74-2f3051deda16",
+          "resume_version": 1
+        },
+        "target": {
+          "title": "Project Coordinator",
+          "company": "Example Studio"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/23617064-93e7-452f-b49c-721c51551532/versions/1/pdf",
+      "request": null,
+      "status": 200,
+      "response": {
+        "content_type": "application/pdf",
+        "content_disposition": "attachment; filename=\"tailored-v1.pdf\"",
+        "round_trip_text": "Experience\nTracked 9 milestones using Excel."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/23617064-93e7-452f-b49c-721c51551532/versions/1/docx",
+      "request": null,
+      "status": 200,
+      "response": {
+        "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "content_disposition": "attachment; filename=\"tailored-v1.docx\"",
+        "round_trip_text": "Experience\nTracked 9 milestones using Excel."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/23617064-93e7-452f-b49c-721c51551532/versions/1",
+      "request": null,
+      "status": 401,
+      "response": {
+        "detail": "Sign in to continue."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/23617064-93e7-452f-b49c-721c51551532/versions/1",
+      "request": null,
+      "status": 404,
+      "response": {
+        "detail": "Version not found."
+      },
+      "actor": "different owner"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/23617064-93e7-452f-b49c-721c51551532/versions/1/report",
+      "request": null,
+      "status": 409,
+      "response": {
+        "detail": "This version predates analysis report snapshots."
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/resumes/62e5e7ba-d020-41fa-9e74-2f3051deda16",
+      "request": null,
+      "status": 204,
+      "response": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/23617064-93e7-452f-b49c-721c51551532/versions/1",
+      "request": null,
+      "status": 200,
+      "response": {
+        "number": 1,
+        "created_at": "2026-12-04T14:18:34.332595Z",
+        "sections": [
+          {
+            "heading": "Experience",
+            "text": "Tracked 9 milestones using Excel."
+          }
+        ],
+        "project_id": "23617064-93e7-452f-b49c-721c51551532",
+        "source": {
+          "profile_id": "69f98c30-de48-43c1-8c04-a3f4bb50b660",
+          "resume_id": null,
+          "resume_version": 1
+        },
+        "target": {
+          "title": "Project Coordinator",
+          "company": "Example Studio"
+        }
+      }
+    }
+  ]
+}

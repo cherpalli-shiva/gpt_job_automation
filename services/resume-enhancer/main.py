@@ -3,8 +3,10 @@
 from typing import Annotated
 
 from analysis import contains_phrase
+from operations import configure
 from admin_api import router as admin_router
 from accounts import router as accounts_router
+from customer_api import router as customer_router
 from enhancement import router as enhancement_router
 from job_api import router as job_router
 from resume_api import router as resume_router
@@ -17,6 +19,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, StringConstraints
 
 app = FastAPI(title="Resume Enhancer", version="0.1.0")
+
+configure(app)
 
 ResumeText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30_000)]
 Phrase = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
@@ -63,3 +67,48 @@ app.include_router(project_router)
 app.include_router(jobs_router)
 
 app.include_router(accounts_router)
+app.include_router(customer_router)
+
+
+def api_schema():
+    """Describe the service's actual uniform error envelope and private downloads."""
+    from fastapi.openapi.utils import get_openapi
+
+    if app.openapi_schema is not None:
+        return app.openapi_schema
+    schema = get_openapi(title=app.title, version=app.version, routes=app.routes)
+    error = {"type": "object", "required": ["detail"], "properties": {"detail": {"type": "string"}}}
+    schema["components"]["schemas"]["ApiError"] = error
+    for path, operations in schema["paths"].items():
+        for operation in operations.values():
+            if "responses" not in operation:
+                continue
+            responses = operation["responses"]
+            codes = {"422": "Invalid input"} if "422" in responses else {}
+            if path == "/readyz":
+                codes["503"] = "Database, permissions or configuration unavailable"
+            if operation.get("security"):
+                if path.endswith("/account/delete") or "/admin/" in path:
+                    codes["403"] = "Elevated authorization required"
+                if path.endswith("/enhance"):
+                    codes["502"] = "Invalid provider response"
+                if "{" in path:
+                    codes["404"] = "Resource unavailable or not owned"
+                if path.startswith("/api/v1/projects") or path.endswith(("/restore", "/versions", "/enhance")):
+                    codes["409"] = "Conflicting revision or workflow state"
+                if path.endswith("/enhance") or "/jobs" in path:
+                    codes["429"] = "Usage quota reached"
+                if path == "/api/v1/resumes" and "requestBody" in operation:
+                    codes["413"] = "Upload exceeds byte limit"
+                codes.update({"401": "Invalid or expired session", "503": "Required service unavailable"})
+            for code, label in codes.items():
+                responses[code] = {"description": label, "content": {"application/json": {
+                    "schema": {"$ref": "#/components/schemas/ApiError"}}}}
+            if path.endswith(("/original", "/{file_format}", "/{kind}")):
+                responses["200"]["content"] = {media: {"schema": {"type": "string", "format": "binary"}}
+                    for media in ("application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")}
+    app.openapi_schema = schema
+    return schema
+
+
+app.openapi = api_schema
