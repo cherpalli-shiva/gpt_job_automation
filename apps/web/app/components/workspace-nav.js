@@ -9,7 +9,8 @@ import useMenuDisclosure from './use-menu-disclosure'
 const destinations = [
   ['/dashboard', 'Overview', 'home'],
   ['/services', 'All services', 'grid'],
-  ['/dashboard/resume-enhancer', 'Resume Studio', 'document'],
+  ['/dashboard/resume-enhancer', 'Resume Enhancer', 'spark'],
+  ['/dashboard/resume-enhancer/studio', 'Resume Studio', 'document'],
   ['/dashboard/resume-enhancer/projects', 'Enhancement projects', 'spark'],
 ]
 
