@@ -3,49 +3,77 @@
 import { usePathname } from 'next/navigation'
 import Brand from './brand'
 import useMenuDisclosure from './use-menu-disclosure'
+import '../marketing.css'
 
-const landingLinks = [
+const links = [
   ['/features', 'Features'],
-  ['#product-tour', 'Product tour'],
-  ['/how-it-works', 'How it works'],
+  ['/product-tour', 'Product Tour'],
+  ['/how-it-works', 'How It Works'],
   ['/pricing', 'Pricing'],
 ]
 
-const publicLinks = [
-  ['/services', 'Services'],
-  ['/dashboard', 'Workspace'],
-]
+function isWorkspace(path) {
+  return /^\/(?:dashboard|admin)(?:\/|$)/.test(path)
+}
 
-export default function SiteHeader() {
+export function PublicOnly({ children }) {
+  return isWorkspace(usePathname()) ? null : children
+}
+
+export default function SiteHeader({ resumeEnabled = true, accountEnabled = false }) {
   const path = usePathname()
   const { expanded, setExpanded, wrapper, toggle } = useMenuDisclosure()
-  if (/^\/(?:dashboard|admin)(?:\/|$)/.test(path)) return null
+  const services = useMenuDisclosure()
+  if (isWorkspace(path)) return null
 
   const landing = path === '/'
+  function closeMenus() {
+    setExpanded(false)
+    services.setExpanded(false)
+  }
+
   return <>
+    <a className="mk-skip" href="#main-content">Skip to content</a>
     {landing && <div className="site-announcement">
-      <strong>New V2</strong>
-      <span>Something better is on the way for your career.</span>
-      <a href="#product-tour">Take a first look <span aria-hidden="true">↗</span></a>
+      <strong>Product preview</strong>
+      <a href="/demo">Try the Resume Enhancer demo <span aria-hidden="true">↗</span></a>
     </div>}
-    <header className={`site-header${landing ? ' site-header--landing' : ''}`} ref={wrapper}>
+    <header className="site-header site-header--public" ref={wrapper}>
       <Brand />
       <button type="button" className="site-menu-toggle" ref={toggle} aria-label="Main menu"
         aria-expanded={expanded} aria-controls="site-navigation" onClick={() => setExpanded(!expanded)}>
         <span aria-hidden="true" />
       </button>
       <nav aria-label="Main navigation" id="site-navigation" data-expanded={expanded}
+        onKeyDown={event => {
+          if (event.key === 'Escape' && services.expanded) {
+            event.nativeEvent.stopImmediatePropagation()
+            event.stopPropagation()
+            services.setExpanded(false)
+            services.toggle.current?.focus()
+          }
+        }}
         onClick={event => {
-          if (event.target.closest('a')) setExpanded(false)
+          if (event.target.closest('a')) closeMenus()
         }}>
         <div className="site-nav-links">
-          {(landing ? landingLinks : publicLinks).map(([url, name]) =>
+          <div className="mk-services-nav" ref={services.wrapper}>
+            <button type="button" className="mk-services-toggle" ref={services.toggle}
+              aria-expanded={services.expanded} aria-controls="services-navigation"
+              onClick={() => services.setExpanded(!services.expanded)}>Services <span aria-hidden="true" /></button>
+            <div className="mk-services-menu" id="services-navigation" hidden={!services.expanded}>
+              <a href="/services" aria-current={path === '/services' ? 'page' : undefined}>All services</a>
+              {resumeEnabled && <a href="/services/resume-enhancer" aria-current={path === '/services/resume-enhancer' ? 'page' : undefined}>Resume Enhancer</a>}
+              <p>Job Application and Email Automation are coming soon.</p>
+            </div>
+          </div>
+          {links.map(([url, name]) =>
             <a key={url} href={url} aria-current={path === url ? 'page' : undefined}>{name}</a>
           )}
         </div>
         <div className="site-nav-actions">
-          <a className={landing ? undefined : 'nav-action'} href="/login">Sign in</a>
-          {landing && <a className="nav-action" href="/dashboard">Open workspace <span aria-hidden="true">↗</span></a>}
+          <a href="/login" aria-current={path === '/login' ? 'page' : undefined}>Sign In</a>
+          <a className="nav-action" href={accountEnabled ? '/signup' : '/demo'}>Get Started <span aria-hidden="true">↗</span></a>
         </div>
       </nav>
     </header>

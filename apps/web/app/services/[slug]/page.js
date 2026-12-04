@@ -1,40 +1,110 @@
 import { notFound } from 'next/navigation'
+import { pageMetadata } from '../../../lib/public-metadata'
 import { enabled, services } from '../../../lib/services'
-import '../../dashboard/resume-enhancer/enhancer.css'
+import { ResumeReview } from '../../components/marketing/service-catalog'
+import Icon from '../../components/site-icon'
+
+const stages = [
+  {
+    icon: 'upload',
+    title: 'Import and review',
+    description: 'Bring in a text-readable PDF or DOCX up to 5 MiB. Check the extraction against your original, then edit or reorder sections if needed.',
+  },
+  {
+    icon: 'search',
+    title: 'Compare and tailor',
+    description: 'Add a target role and paste its job description. Review matches and gaps alongside your evidence, then accept or reject suggested edits.',
+  },
+  {
+    icon: 'document',
+    title: 'Save and export',
+    description: 'Save a tailored version for that role and export it as PDF or DOCX. Your original stays separate and unchanged.',
+  },
+]
+
+function getService(slug) {
+  const service = services.find(entry => entry.slug === slug)
+  if (!service || !enabled(service)) notFound()
+  return service
+}
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params
+  const service = getService(slug)
+  return pageMetadata(`/services/${service.slug}`, service.name, service.description)
+}
+
+function ResumeEnhancerPage({ service }) {
+  return <main className="marketing sc-service-page" id="main-content" tabIndex={-1}>
+    <header className="sc-product-hero">
+      <div className="mk-container">
+        <nav className="sc-breadcrumb" aria-label="Breadcrumb">
+          <a href="/services">All services</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{service.name}</span>
+        </nav>
+        <div className="sc-product-grid">
+          <div className="sc-product-copy">
+            <p className="mk-eyebrow"><Icon name="document" /> {service.name} <span className="sc-status">Preview</span></p>
+            <h1>Make your experience stand out. <span>Truthfully.</span></h1>
+            <p>Tailor your resume to a specific role. See how each suggested edit connects to your experience, and choose what makes it into your next version.</p>
+            <div className="mk-actions sc-product-actions">
+              <a className="button" href={service.route}>Open workspace <span aria-hidden="true">↗</span></a>
+              <a className="mk-button-secondary" href="/demo">Try the sample demo</a>
+            </div>
+            <p className="sc-product-note"><Icon name="shield" /> Your original stays unchanged.</p>
+          </div>
+          <ResumeReview headingId="resume-example-title" />
+        </div>
+      </div>
+    </header>
+
+    <section className="mk-section sc-stages" aria-labelledby="resume-stages-title">
+      <div className="mk-container">
+        <div className="mk-heading">
+          <p className="mk-eyebrow">From upload to export</p>
+          <h2 id="resume-stages-title">One resume. Three clear steps.</h2>
+        </div>
+        <ol className="sc-stage-list">
+          {stages.map(({ icon, title, description }, index) => <li key={title}>
+            <div className="sc-stage-meta">
+              <span className="sc-service-icon"><Icon name={icon} /></span>
+              <span aria-hidden="true">0{index + 1}</span>
+            </div>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </li>)}
+        </ol>
+        <p><a className="mk-link" href="/how-it-works">See the complete workflow <span aria-hidden="true">→</span></a></p>
+      </div>
+    </section>
+
+    <section className="mk-section sc-service-next" aria-labelledby="resume-next-title">
+      <div className="mk-container sc-next-layout">
+        <div className="mk-heading">
+          <p className="mk-eyebrow">A draft you control</p>
+          <h2 id="resume-next-title">Start with the resume you have.</h2>
+          <p>Role alignment helps you review your resume. It doesn’t predict how an ATS or employer will evaluate it.</p>
+        </div>
+        <a className="button" href={service.route}>Start in Resume Studio <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+}
 
 export default async function Service({ params }) {
   const { slug } = await params
-  const service = services.find(entry => entry.slug === slug)
-  if (!service || !enabled(service)) notFound()
-  if (service.id === 'resume-enhancer') return <main className="enhancer re-service">
-    <div className="re-overview">
-      <header className="re-heading">
-        <p><a href="/services">All services</a> <span aria-hidden="true">/</span> {service.name}</p>
-        <p className="eyebrow re-service-label">Resume Enhancer</p>
-        <h1>Make your experience stand out. Truthfully.</h1>
+  const service = getService(slug)
+  if (service.id === 'resume-enhancer') return <ResumeEnhancerPage service={service} />
+
+  return <main className="marketing" id="main-content" tabIndex={-1}>
+    <section className="mk-section">
+      <div className="mk-container">
+        <p><a className="mk-link" href="/services">All services</a></p>
+        <h1>{service.name}</h1>
         <p>{service.description}</p>
-        <div className="re-actions re-service-actions">
-          <a className="button" href={service.route}>Open workspace <span aria-hidden="true">↗</span></a>
-          <a href="/how-it-works">See how it works</a>
-        </div>
-      </header>
-      <section className="re-panel re-service-example" aria-label="Illustrative resume review">
-        <span className="re-chip">Illustrative review</span>
-        <h2>Review the wording before you save</h2>
-        <dl>
-          <div data-variant="original"><dt>Original</dt><dd>I developed SQL reports in order to track weekly service requests.</dd></div>
-          <div data-variant="proposed"><dt>Proposed</dt><dd>Developed SQL reports to track weekly service requests.</dd></div>
-          <div><dt>Why it changed</dt><dd>Clearer language, with the original facts intact.</dd></div>
-        </dl>
-      </section>
-    </div>
-    <section className="cards" aria-label="Resume Enhancer workflow">
-      <article><h2>1. Import and review</h2><p>Start with a PDF or DOCX. Check the extracted sections against your original.</p></article>
-      <article><h2>2. Compare and tailor</h2><p>Add a target role, inspect the evidence, and decide which wording changes to keep.</p></article>
-      <article><h2>3. Save and export</h2><p>Save a version and download it as PDF or DOCX. Your original stays separate.</p></article>
+        <a className="button" href={service.route}>Open workspace</a>
+      </div>
     </section>
-  </main>
-  return <main><p><a href="/services">All services</a></p><h1>{service.name}</h1>
-    <p>{service.description}</p><a className="button" href={service.route}>Open workspace</a>
   </main>
 }

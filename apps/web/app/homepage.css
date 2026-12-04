@@ -1,0 +1,64 @@
+.mk-hero {
+  position: relative; isolation: isolate; overflow: clip; padding: clamp(2.85rem, 6vw, 6.4rem) 0;
+  background: linear-gradient(135deg, var(--surface), var(--canvas) 58%, var(--mint-surface));
+  border-bottom: 1px solid var(--border);
+}
+.mk-hero::before {
+  content: ""; position: absolute; z-index: -1; inset: -18% -10%; pointer-events: none;
+  background: radial-gradient(ellipse at 74% 44%, color-mix(in srgb, var(--focus) 42%, transparent), transparent 49%),
+    radial-gradient(ellipse at 15% 100%, var(--mint-surface), transparent 58%);
+}
+.mk-hero-grid { display: grid; align-items: center; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); gap: clamp(1.7rem, 5vw, 5.2rem); }
+.mk-hero h1 { margin: .65rem 0 1.05rem; font-size: clamp(2.65rem, 5vw, 4.65rem); line-height: 1.03; letter-spacing: -.071em; }
+.mk-hero h1 span { color: var(--action); }
+.mk-hero-lead { max-width: 46ch; font-size: clamp(1rem, 1.5vw, 1.2rem); line-height: 1.65; margin: 0 0 1.35rem; }
+.mk-hero-note { margin: .8rem 0 0; font-size: var(--small); }
+.mk-hero .button { box-shadow: var(--shadow-action); }
+.mk-hero .mk-actions > a { min-height: 48px; }
+.mk-hero-product { min-width: 0; }
+.mk-trust { padding-block: 1.5rem; border-bottom: 1px solid var(--border); background: var(--surface); }
+.mk-trust-title { font-size: 1.13rem; margin: 0 0 1rem; text-wrap: balance; }
+.mk-trust ul { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; margin: 0; padding: 0; }
+.mk-trust li { display: flex; align-items: flex-start; gap: .6rem; font-size: var(--small); }
+.mk-trust li p { margin: .15rem 0 0; font-size: .79rem; }
+.mk-trust-icon { display: grid; place-items: center; flex: none; color: var(--teal-text); background: var(--mint-surface); border: 1px solid var(--border); border-radius: .65rem; width: 2rem; height: 2rem; }
+.mk-audience-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.1fr); align-items: start; gap: clamp(1.35rem, 6vw, 5rem); }
+.mk-audiences { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.mk-audiences > li { display: grid; grid-template-columns: 2rem 1fr; gap: .65rem; padding: .9rem 0; border-bottom: 1px solid var(--border); }
+.mk-audiences > li > span { color: var(--teal-text); font-size: .75rem; font-weight: 750; padding-top: .11rem; }
+.mk-audiences h3 { margin: 0; font-size: 1rem; font-weight: 760; }
+.mk-audiences p { margin: .25rem 0 0; color: var(--secondary-text); }
+.mk-coming-next { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; padding: clamp(1.2rem, 4vw, 2.45rem); background: var(--surface); border: 1px solid var(--border); border-radius: var(--card-radius); box-shadow: var(--shadow-card); }
+.mk-coming-next h2 { margin: .35rem 0; }
+.mk-coming-next p:last-child { margin: 0; max-width: 55ch; }
+.mk-coming-next a { min-height: 44px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mk-hero::before { animation: mk-sheen 5s ease-in-out 2 alternate both; }
+  .mk-hero-copy > * { animation: mk-rise var(--mk-enter) var(--mk-ease) both; }
+  .mk-hero h1 { animation-delay: 65ms; }
+  .mk-hero-lead { animation-delay: 125ms; }
+  .mk-hero .mk-actions { animation-delay: 180ms; }
+  .mk-hero-product { animation: mk-float 2.3s ease-in-out 2 alternate; }
+}
+@media (max-width: 900px) {
+  .mk-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 1.45rem; max-width: 44rem; }
+  .mk-hero-copy { text-align: center; }
+  .mk-hero h1 { max-width: 13ch; margin-inline: auto; font-size: clamp(2.55rem, 8.9vw, 4.4rem); }
+  .mk-hero-break { display: none; }
+  .mk-hero-lead { margin-inline: auto; }
+  .mk-hero .mk-actions { justify-content: center; }
+  .mk-trust ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+}
+@media (max-width: 620px) {
+  .mk-hero { padding-block: 2.05rem 1.65rem; }
+  .mk-hero .mk-actions { display: flex; gap: .55rem; }
+  .mk-hero .mk-actions > a { padding-inline: .8rem; }
+  .mk-hero-lead { margin-block-end: 1rem; }
+  .mk-trust-title { text-align: center; }
+  .mk-trust ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mk-trust li { font-size: .82rem; gap: .4rem; }
+  .mk-trust-icon { width: 1.6rem; height: 1.6rem; }
+  .mk-audience-grid { grid-template-columns: minmax(0, 1fr); }
+  .mk-audience-grid .mk-heading { margin: 0; }
+}
