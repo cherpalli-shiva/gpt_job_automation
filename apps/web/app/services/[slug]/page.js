@@ -53,7 +53,7 @@ function ResumeEnhancerPage({ service }) {
             <h1>Make your experience stand out. <span>Truthfully.</span></h1>
             <p>Tailor your resume to a specific role. See how each suggested edit connects to your experience, and choose what makes it into your next version.</p>
             <div className="mk-actions sc-product-actions">
-              <a className="button" href={service.route}>Open workspace <span aria-hidden="true">↗</span></a>
+              <a className="button" href={service.route}>Open workspace <Icon name="outward" /></a>
               <a className="mk-button-secondary" href="/demo">Try the sample demo</a>
             </div>
             <p className="sc-product-note"><Icon name="shield" /> Your original stays unchanged.</p>
@@ -111,7 +111,7 @@ function ResumeEnhancerPage({ service }) {
           <h2 id="resume-next-title">Start with the resume you have.</h2>
           <p>Role alignment helps you review your resume. It doesn’t predict how an ATS or employer will evaluate it.</p>
         </div>
-        <a className="button" href={service.route}>Start in Resume Studio <span aria-hidden="true">↗</span></a>
+        <a className="button" href={service.route}>Start in Resume Studio <Icon name="outward" /></a>
       </div>
     </section>
   </main>

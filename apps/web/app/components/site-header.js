@@ -1,5 +1,6 @@
 'use client'
 
+import Icon from './site-icon'
 import { usePathname } from 'next/navigation'
 import Brand from './brand'
 import useMenuDisclosure from './use-menu-disclosure'
@@ -36,7 +37,7 @@ export default function SiteHeader({ resumeEnabled = true, accountEnabled = fals
     <a className="mk-skip" href="#main-content">Skip to content</a>
     {landing && <div className="site-announcement">
       <strong>Product preview</strong>
-      <a href="/services/application-tracker">Explore the application board <span aria-hidden="true">↗</span></a>
+      <a href="/services/application-tracker">Explore the application board <Icon name="outward" /></a>
     </div>}
     <header className="site-header site-header--public" ref={wrapper}>
       <Brand />
@@ -74,7 +75,7 @@ export default function SiteHeader({ resumeEnabled = true, accountEnabled = fals
         </div>
         <div className="site-nav-actions">
           <a href="/login" aria-current={path === '/login' ? 'page' : undefined}>Sign In</a>
-          <a className="nav-action" href={accountEnabled ? '/signup' : '/demo'}>Get Started <span aria-hidden="true">↗</span></a>
+          <a className="nav-action" href={accountEnabled ? '/signup' : '/demo'}>Get Started <Icon name="outward" /></a>
         </div>
       </nav>
     </header>

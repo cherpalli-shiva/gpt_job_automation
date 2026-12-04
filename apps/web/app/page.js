@@ -1,3 +1,4 @@
+import Icon from './components/site-icon'
 import { pageMetadata } from '../lib/public-metadata'
 import { MarketingBand } from './components/marketing/marketing-frame'
 import { CareerPreview } from './components/marketing/career-preview'
@@ -15,7 +16,7 @@ export default function Home() {
           <h1 id="home-headline">Your next move<br className="mk-hero-break" />{' '}starts with <span>clarity.</span></h1>
           <p className="mk-hero-lead">Find promising roles, understand your fit and prepare each application. Keep the resume, recruiter conversation and next step with the opportunity.</p>
           <div className="mk-actions">
-            <a className="button" href="#services">Explore ApplyRix <span aria-hidden="true">↗</span></a>
+            <a className="button" href="#services">Explore ApplyRix <Icon name="outward" /></a>
             <a className="mk-button-secondary" href="/product-tour">Take the product tour <span aria-hidden="true">→</span></a>
           </div>
           <p className="mk-hero-note">Explore the workflow with a fictional candidate and role.</p>
