@@ -1,16 +1,18 @@
 'use client'
 
-import Icon from './site-icon'
 import { usePathname } from 'next/navigation'
+import { productStatus, servicePath, services } from '../../lib/services'
 import Brand from './brand'
 import useMenuDisclosure from './use-menu-disclosure'
 import '../marketing.css'
+import './public-navigation.css'
 
 const links = [
   ['/features', 'Features'],
   ['/product-tour', 'Product Tour'],
   ['/how-it-works', 'How It Works'],
   ['/pricing', 'Pricing'],
+  ['/resources', 'Resources'],
 ]
 
 function isWorkspace(path) {
@@ -24,20 +26,20 @@ export function PublicOnly({ children }) {
 export default function SiteHeader({ resumeEnabled = true, accountEnabled = false }) {
   const path = usePathname()
   const { expanded, setExpanded, wrapper, toggle } = useMenuDisclosure()
-  const services = useMenuDisclosure()
+  const productsMenu = useMenuDisclosure()
   if (isWorkspace(path)) return null
 
   const landing = path === '/'
   function closeMenus() {
     setExpanded(false)
-    services.setExpanded(false)
+    productsMenu.setExpanded(false)
   }
 
   return <>
     <a className="mk-skip" href="#main-content">Skip to content</a>
     {landing && <div className="site-announcement">
       <strong>Product preview</strong>
-      <a href="/services/application-tracker">Explore the application board <Icon name="outward" /></a>
+      <a href="/services">Explore the ApplyRix platform <span aria-hidden="true">↗</span></a>
     </div>}
     <header className="site-header site-header--public" ref={wrapper}>
       <Brand />
@@ -47,26 +49,33 @@ export default function SiteHeader({ resumeEnabled = true, accountEnabled = fals
       </button>
       <nav aria-label="Main navigation" id="site-navigation" data-expanded={expanded}
         onKeyDown={event => {
-          if (event.key === 'Escape' && services.expanded) {
+          if (event.key === 'Escape' && productsMenu.expanded) {
             event.nativeEvent.stopImmediatePropagation()
             event.stopPropagation()
-            services.setExpanded(false)
-            services.toggle.current?.focus()
+            productsMenu.setExpanded(false)
+            productsMenu.toggle.current?.focus()
           }
         }}
         onClick={event => {
           if (event.target.closest('a')) closeMenus()
         }}>
         <div className="site-nav-links">
-          <div className="mk-services-nav" ref={services.wrapper}>
-            <button type="button" className="mk-services-toggle" ref={services.toggle}
-              aria-expanded={services.expanded} aria-controls="services-navigation"
-              onClick={() => services.setExpanded(!services.expanded)}>Services <span aria-hidden="true" /></button>
-            <div className="mk-services-menu" id="services-navigation" hidden={!services.expanded}>
-              <a href="/services" aria-current={path === '/services' ? 'page' : undefined}>All services</a>
-              {resumeEnabled && <a href="/services/resume-enhancer" aria-current={path === '/services/resume-enhancer' ? 'page' : undefined}>Resume Enhancer</a>}
-              <a href="/services/job-application-automation">Job Application Automation</a>
-              <a href="/services/application-tracker">Application Tracker</a>
+          <div className="mk-services-nav" ref={productsMenu.wrapper}>
+            <button type="button" className="mk-services-toggle" ref={productsMenu.toggle}
+              aria-expanded={productsMenu.expanded} aria-controls="services-navigation"
+              onClick={() => productsMenu.setExpanded(!productsMenu.expanded)}>Services <span aria-hidden="true" /></button>
+            <div className="mk-services-menu pn-menu" id="services-navigation" hidden={!productsMenu.expanded}>
+              <a className="pn-directory" href="/services" aria-current={path === '/services' ? 'page' : undefined}>
+                All services <span aria-hidden="true">→</span>
+              </a>
+              <ul className="pn-product-list" role="list">
+                {services.map(service => <li key={service.id}>
+                  <a href={servicePath(service)} aria-current={path === servicePath(service) ? 'page' : undefined}>
+                    <span>{service.name}</span>
+                    <small>{productStatus(service, Boolean(service.route && resumeEnabled))}</small>
+                  </a>
+                </li>)}
+              </ul>
             </div>
           </div>
           {links.map(([url, name]) =>
@@ -75,7 +84,7 @@ export default function SiteHeader({ resumeEnabled = true, accountEnabled = fals
         </div>
         <div className="site-nav-actions">
           <a href="/login" aria-current={path === '/login' ? 'page' : undefined}>Sign In</a>
-          <a className="nav-action" href={accountEnabled ? '/signup' : '/demo'}>Get Started <Icon name="outward" /></a>
+          <a className="nav-action" href={accountEnabled ? '/signup' : '/demo'}>Get Started <span aria-hidden="true">↗</span></a>
         </div>
       </nav>
     </header>

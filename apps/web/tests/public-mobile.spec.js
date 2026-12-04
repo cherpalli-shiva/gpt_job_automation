@@ -90,7 +90,7 @@ for (const width of [375, 390, 430]) {
       await bullet.tap()
       await expect(page.getByRole('tabpanel', { name: 'Enhanced' }).locator('mark').first()).toBeVisible()
 
-      await page.goto('/product-tour')
+      await page.goto('/demo')
       await setTextScale(page, scale)
       const tour = page.locator('.ar-demo-tour')
       const progress = tour.locator('.ar-demo-tour-progress span')
