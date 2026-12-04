@@ -1,0 +1,34 @@
+{
+  "candidate": "Alex Morgan",
+  "role": "Data Analyst",
+  "employer": "Juniper Supply Co.",
+  "target": "Senior Data Analyst",
+  "targetEmployer": "Harbor & Pine",
+  "job": {
+    "Required skills": ["SQL", "Excel", "PostgreSQL", "Tableau"],
+    "Preferred skills": ["Power BI", "Jira", "Python"],
+    "Responsibilities": ["Publish weekly reports", "Maintain Tableau dashboards", "Brief operations leads"]
+  },
+  "bullets": [
+    {
+      "original": "Used SQL and PostgreSQL to publish weekly reports in order to track service requests.",
+      "proposed": [["Used SQL and PostgreSQL to publish weekly reports ", false], ["to track service requests.", true]],
+      "reason": "Makes the purpose clear without adding a claim.",
+      "keywords": "SQL · PostgreSQL"
+    },
+    {
+      "original": "Created dashboards for weekly operations meetings.",
+      "evidence": "Used Excel to validate inputs and helped maintain Tableau dashboards and a Power BI tracker. Defined KPIs and cut weekly reporting time from 5 to 2 hours.",
+      "proposed": [["Helped maintain ", false], ["Tableau dashboards", true], [" and a ", false], ["Power BI tracker", true], [". Defined KPIs and cut reporting time from ", false], ["5 to 2 hours", true], [".", false]],
+      "reason": "Names the tools and the measured result from Alex’s confirmed notes.",
+      "keywords": "Tableau · Power BI"
+    },
+    {
+      "original": "Shared updates and checked spreadsheet data.",
+      "evidence": "Used Jira to track exceptions and helped brief operations leads on recurring issues.",
+      "proposed": [["Tracked exceptions in ", false], ["Jira", true], [" and helped ", false], ["brief operations leads", true], [" on recurring issues.", false]],
+      "reason": "Makes the tracking tool and audience explicit.",
+      "keywords": "Jira · Operations briefings"
+    }
+  ]
+}
