@@ -92,11 +92,13 @@ export default function Studio() {
       <label>PDF or DOCX, up to 5 MiB<input name="file" type="file" accept=".pdf,.docx" required /></label>
       <button disabled={working || dirty}>Import resume</button>
     </form>
+    <p><a href="/dashboard/resume-enhancer/projects">My enhancement projects →</a></p>
     <h2>Saved resumes</h2>
     {resumes === null ? <p>Resume list is unavailable until it loads.</p> : resumes.length === 0 ? <p>Import a document to start your first resume.</p> :
       <ul>{resumes.map(resume => <li key={resume.id}><button className="text-button" disabled={working || dirty} onClick={() => run(async () => open(await request(`/${resume.id}`)))}>{resume.title}</button></li>)}</ul>}
     {active && <>
       <h2>{active.title}</h2>
+      {!dirty && <p><a href={`/dashboard/resume-enhancer/projects?resume=${active.id}&version=${active.version.number}`}>Tailor this saved version for a job →</a></p>}
       <p>Version {active.version.number}{dirty ? ' · Unsaved changes' : ''}</p>
       <p><a href={`${root}/${active.id}/original`}>Download original</a> · <a href={`${root}/${active.id}/versions/${active.version.number}/export/pdf`}>Export saved PDF</a> · <a href={`${root}/${active.id}/versions/${active.version.number}/export/docx`}>Export saved DOCX</a></p>
       <div className="studio-layout">

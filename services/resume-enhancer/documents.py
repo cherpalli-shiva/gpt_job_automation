@@ -17,7 +17,9 @@ MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 MAX_TEXT_LENGTH = 30_000
 SECTION_LABELS = {
     "summary", "professional summary", "profile", "experience", "work experience",
-    "employment", "education", "skills", "technical skills", "projects",
+    "professional experience", "employment history", "professional background", "career experience",
+    "academic background", "academic qualifications", "volunteer experience", "volunteering",
+    "selected projects", "research", "career summary", "employment", "education", "skills", "technical skills", "projects",
     "certifications", "languages", "links", "awards", "publications",
 }
 
@@ -55,7 +57,14 @@ def parse_document(data: bytes) -> tuple[str, str]:
                     blocks.append(item.text)
                 else:
                     blocks.extend(" | ".join(cell.text for cell in row.cells) for row in item.rows)
-            text = "\n".join(blocks)
+            headers, footers = [], []
+            for section in document.sections:
+                for part, collected in ((section.header, headers), (section.footer, footers)):
+                    for paragraph in part.paragraphs:
+                        value = paragraph.text.strip()
+                        if value and value not in collected:
+                            collected.append(value)
+            text = "\n".join([*headers, *blocks, *footers])
         else:
             raise DocumentError("Only PDF and DOCX file signatures are supported.")
     except (BadZipFile, PdfReadError, PackageNotFoundError, XMLSyntaxError, KeyError) as error:

@@ -63,3 +63,47 @@ test('signed-in customer can import, tailor, export and restore a resume', async
     }
   }
 })
+
+for (const width of [375, 768, 1024, 1440]) {
+  test(`project review, save and reopen at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/dashboard/resume-enhancer/projects')
+    await page.getByLabel('Email').fill('fixture@example.test')
+    await page.getByLabel('Password', { exact: true }).fill('fixture-password')
+    await page.getByRole('button', { name: 'Sign in' }).click()
+    await page.getByRole('link', { name: 'Open service' }).click()
+    await page.getByLabel('Resume title').fill('Project master')
+    await page.getByLabel('PDF or DOCX').setInputFiles({
+      name: 'skills.docx', mimeType: 'application/octet-stream', buffer: sampleDocument(),
+    })
+    await page.getByRole('button', { name: 'Import resume' }).click()
+    const original = await page.getByRole('link', { name: 'Download original' }).getAttribute('href')
+    await page.getByRole('link', { name: 'Tailor this saved version for a job' }).click()
+    await page.getByLabel('Project name').fill('Analyst application')
+    await page.getByRole('checkbox', { name: 'I reviewed version' }).check()
+    await page.getByRole('button', { name: 'Create project' }).click()
+    await page.getByLabel('Job title').fill('Reporting analyst')
+    await page.getByLabel('Company', { exact: true }).fill('Example Company')
+    await page.getByLabel('Job description', { exact: true }).fill('Required: SQL\nPreferred: PostgreSQL')
+    await page.getByRole('button', { name: 'Save and analyze' }).click()
+    await expect(page.getByText('1 of 2 requirements have direct evidence.')).toBeVisible()
+    await page.getByRole('button', { name: 'Generate supported changes' }).click()
+    await expect(page.getByText('Technical focus: SQL.', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Accept', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Summary · accepted' })).toBeVisible()
+    if (process.env.APPLYRIX_SCREENSHOTS) {
+      await page.screenshot({ path: process.env.APPLYRIX_SCREENSHOTS + '/project-compare-' + width + '.png', fullPage: true })
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.getByRole('button', { name: 'Save tailored version' }).click()
+    await expect(page.getByRole('link', { name: 'Download PDF' })).toBeVisible()
+    await page.reload()
+    const file = await page.getByRole('link', { name: 'Download DOCX' }).getAttribute('href')
+    expect((await page.request.get(file)).headers()['content-type']).toContain('wordprocessingml')
+    const projectPath = file.split('/versions/')[0]
+    const saved = await (await page.request.get(projectPath)).json()
+    const headers = { Origin: 'http://127.0.0.1:3110' }
+    expect((await page.request.delete(projectPath + '?revision=' + saved.revision, { headers })).status()).toBe(204)
+    expect((await page.request.delete(original.replace('/original', ''), { headers })).status()).toBe(204)
+  })
+}

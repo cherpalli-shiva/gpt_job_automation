@@ -48,3 +48,7 @@ select { width: auto; max-width: 100%; }
 .home-details summary { cursor: pointer; font-weight: 650; }
 footer { display: flex; flex-wrap: wrap; gap: 1.2rem; padding: 1.5rem max(5vw, calc((100% - 1120px) / 2)); background: white; border-top: 1px solid #dce3ef; }
 header nav { flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.project-controls { border: 0; padding: 0; min-width: 0; overflow-wrap: anywhere; }
+.project-controls summary { cursor: pointer; padding: .65rem 0; }
+.project-controls article { margin: 1rem 0; }
+.project-controls .account-form input[type=checkbox] { width: auto; justify-self: start; }
