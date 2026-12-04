@@ -7,6 +7,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 
+import credits
 from enhancement import reserve_usage
 from ai_transport import structured, InvalidOutput
 from projects import get_project, update
@@ -78,12 +79,14 @@ def execute_rewrite(job):
                 current["workflow"]["step"] = "Compare"
                 update(conn, current)
                 conn.execute(text("UPDATE project_jobs SET status='completed',lease=NULL,updated_at=now() WHERE id=:id"), params)
+                credits.settle(conn, job["id"], True)
                 status = "succeeded"
     except InvalidOutput as error:
         input_tokens, output_tokens = error.input_tokens, error.output_tokens
         raise
     finally:
         with database().begin() as conn:
+            credits.settle(conn, job["id"], False)
             conn.execute(text("UPDATE ai_runs SET status=:status,input_tokens=:input,output_tokens=:output,"
                               "latency_ms=:latency WHERE id=:id"),
                          {"id": job["id"], "status": status, "input": input_tokens, "output": output_tokens,

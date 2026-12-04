@@ -6,6 +6,7 @@ from contract_types import ProcessingJob
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
 
+import credits
 from accounts import erase_pending
 from rewrite_jobs import configured_model, execute_rewrite
 from projects import Generate, Revision, get_project, generate_locked
@@ -82,6 +83,7 @@ def cancel(project_id: UUID, job_id: UUID, owner: Owner):
 
 def claim():
     with database().begin() as conn:
+        credits.release_abandoned(conn)
         conn.execute(text("UPDATE project_jobs SET status='failed', error='Worker retry limit reached.',lease=NULL,"
                           "updated_at=now() WHERE status='running' AND expires_at<now() AND (attempts>=3 OR mode='rewrite')"))
         row = conn.execute(text(

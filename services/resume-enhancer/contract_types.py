@@ -108,13 +108,6 @@ class ProfileView(BaseModel):
     evidence: list[Evidence]
 
 
-class ProjectView(Project):
-    profile: ProfileView
-    parsing_review: dict[str, list[dict]]
-    alignment: dict[str, int]
-    preview: list[SectionView]
-
-
 class ProcessingJob(BaseModel):
     id: UUID
     base_revision: int
@@ -124,3 +117,66 @@ class ProcessingJob(BaseModel):
     error: str | None
     created_at: datetime
     updated_at: datetime
+
+
+class ParsingField(BaseModel):
+    field: str
+    value: str
+    evidence_id: str
+    confidence: str
+
+
+class ParsingWarning(BaseModel):
+    message: str
+    evidence_id: str | None = None
+
+
+class Period(BaseModel):
+    source: str
+    start: str
+    end: str
+    current: bool
+    section: str
+    evidence_id: str
+
+
+class ParsingReview(BaseModel):
+    fields: list[ParsingField]
+    warnings: list[ParsingWarning]
+    periods: list[Period]
+
+
+class PhraseEvidence(BaseModel):
+    section: str
+    text: str
+
+
+class LegacyMatch(BaseModel):
+    phrase: str
+    priority: Literal["required", "preferred"]
+    status: Literal["exact", "transferable", "unsupported"]
+    evidence: PhraseEvidence | None
+
+
+class LegacyAnalysis(BaseModel):
+    version: int
+    matches: list[LegacyMatch]
+    required_alignment: int | None
+    preferred_alignment: int | None
+
+
+class RankingView(BaseModel):
+    original_text: str
+    proposed_text: str
+    evidence_lines: list[int]
+    requires_confirmation: bool
+    reason: str
+    input_tokens: int
+    output_tokens: int
+
+
+class ProjectView(Project):
+    profile: ProfileView
+    parsing_review: ParsingReview
+    alignment: dict[str, int]
+    preview: list[SectionView]

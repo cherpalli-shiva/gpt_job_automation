@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 from sqlalchemy import text
 
+import credits
 from enhancement import owner_daily_limit
 from resume_api import Owner, database
 
@@ -21,6 +22,7 @@ class Usage(BaseModel):
     requests: int
     input_tokens: int
     output_tokens: int
+    remaining_daily_requests: int
     daily_request_limit: int
     estimated_usd: float | None
     unpriced_requests: int
@@ -53,4 +55,5 @@ def usage(owner: Owner):
             FROM ai_runs WHERE owner=:owner AND started_at > now()-interval '24 hours'
         """), {"owner": owner}).mappings().one()
         return {**row, "estimated_usd": None if row["unpriced_requests"] else row["priced_usd"],
-                "daily_request_limit": owner_daily_limit(), "window_hours": 24, "credit_balance": None}
+                "daily_request_limit": owner_daily_limit(), "remaining_daily_requests": max(0, owner_daily_limit() - row["requests"]),
+                "window_hours": 24, "credit_balance": credits.balance(conn, owner) if credits.units_per_request() is not None else None}

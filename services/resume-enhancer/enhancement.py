@@ -10,6 +10,8 @@ from uuid import UUID, uuid4
 import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
+import credits
+from contract_types import RankingView
 from ai_transport import structured, InvalidOutput
 from sqlalchemy import text
 
@@ -90,6 +92,7 @@ def reserve_usage(connection, run_id, resume_id, owner, model):
     ), {"owner": owner}).scalar_one()
     if recent_runs >= owner_daily_limit():
         raise HTTPException(429, "The daily AI request limit has been reached.")
+    credits.reserve(connection, owner, run_id)
     connection.execute(text(
         "INSERT INTO ai_runs (id, resume_id, owner, model, status, input_usd_per_million, output_usd_per_million) "
         "VALUES (:id, :resume, :owner, :model, 'started', :input_rate, :output_rate)"
@@ -97,7 +100,7 @@ def reserve_usage(connection, run_id, resume_id, owner, model):
         "input_rate": model_rate("AI_INPUT_USD_PER_MILLION"), "output_rate": model_rate("AI_OUTPUT_USD_PER_MILLION")})
 
 
-@router.post("/enhance")
+@router.post("/enhance", response_model=RankingView)
 def enhance(resume_id: UUID, owner: Owner, payload: EnhanceRequest):
     api_key, model = os.getenv("OPENAI_API_KEY"), os.getenv("OPENAI_MODEL")
     if os.getenv("ENABLE_PAID_AI") != "true" or not api_key or not model:
@@ -138,6 +141,7 @@ def enhance(resume_id: UUID, owner: Owner, payload: EnhanceRequest):
         raise HTTPException(502, "The AI provider could not return a valid suggestion.") from error
     finally:
         with database().begin() as connection:
+            credits.settle(connection, run_id, status == "succeeded")
             connection.execute(text(
                 "UPDATE ai_runs SET status=:status, input_tokens=:input, output_tokens=:output, "
                 "latency_ms=:latency WHERE id=:id"
