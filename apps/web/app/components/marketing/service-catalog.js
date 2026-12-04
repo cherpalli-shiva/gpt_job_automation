@@ -15,19 +15,27 @@ export function ServiceCatalog({
   title,
   description,
 } = {}) {
-  const index = <ol className="sc-index" aria-label="ApplyRix products" role="list" data-mk-reveal>
-    {services.map((service, i) => <li key={service.id} data-available={enabled(service)} data-mk-stagger>
-      <a href={servicePath(service)} aria-label={`${service.name}: ${productStatus(service)}`}>
-        <div className="sc-index-top">
-          <span className="sc-index-stage"><ServiceIcon name={service.icon} /> {`0${i + 1} / ${service.stage}`}</span>
-          <span className="sc-status">{productStatus(service)}</span>
+  const cards = <ul className="sc-cards" aria-label="ApplyRix products" role="list" data-mk-reveal>
+    {services.map(service => {
+      const available = enabled(service)
+      const action = available ? 'Explore' : 'Preview'
+      return <li className="sc-card" key={service.id} data-available={available} data-mk-stagger>
+        <div className="sc-card-content">
+          <div className="sc-card-meta">
+            <span className="sc-service-icon"><ServiceIcon name={service.icon} /></span>
+            <span className="sc-status">{productStatus(service, available)}</span>
+          </div>
+          <h3>{service.name}</h3>
+          <p className="sc-card-description">{service.description}</p>
+          <a className={`sc-card-cta ${available ? 'button' : 'mk-link'}`} href={servicePath(service)}
+            aria-label={`${action} ${service.name}`}>
+            {action} <span aria-hidden="true">→</span>
+          </a>
         </div>
-        <h3>{service.name} <span aria-hidden="true">↗</span></h3>
-        <p>{service.description}</p>
-      </a>
-    </li>)}
-  </ol>
-  if (!title) return index
+      </li>
+    })}
+  </ul>
+  if (!title) return cards
 
   return <section className="mk-section sc-catalog" id={id} tabIndex={-1} aria-labelledby={`${id}-title`}>
     <div className="mk-container">
@@ -38,7 +46,7 @@ export function ServiceCatalog({
         </div>
         {description && <p>{description}</p>}
       </div>
-      {index}
+      {cards}
     </div>
   </section>
 }
