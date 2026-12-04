@@ -10,3 +10,5 @@
 | Privacy or retention failures | Private database, original attachment, no-store responses | Publish retention, backup erasure and account deletion policy |
 
 The current development configuration is unsuitable for public customer documents until these launch controls and provider settings are verified.
+
+See [independent tailoring projects](PROJECT_INCREMENT.md) for the project workflow, new data ownership and versioning rules, worker operations, and account erasure requirements.

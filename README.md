@@ -43,3 +43,16 @@ With a disposable migrated database and `DATABASE_URL` set, run `.venv/bin/pytho
 See [implementation status](docs/IMPLEMENTATION_STATUS.md), [deployment notes](docs/DEPLOYMENT.md) and the [service integration guide](docs/SERVICE_INTEGRATION_GUIDE.md).
 
 To test the authenticated browser workflow using the loopback identity and AI fixtures, run `npx playwright test -c playwright.auth.config.js` from `apps/web` with a disposable migrated test database. This exercises the actual Studio, API and PostgreSQL. It makes no external identity or AI requests.
+
+## Independent enhancement projects
+
+From a saved Studio resume, choose **Tailor this saved version for a job**, review the source, confirm the version and name the project. Access saved projects at `/dashboard/resume-enhancer/projects`. A project keeps its own target, responses, change decisions and downloadable versions.
+
+After applying migrations, run the processing worker in a third terminal with the same database configuration as the API:
+
+```sh
+cd services/resume-enhancer
+.venv/bin/python -m project_jobs
+```
+
+Immediate **Generate supported changes** runs local rules. The background processing panel can queue the same operation. **Regenerate with configured OpenAI model** uses a separate, credential-gated worker operation. See [project delivery notes](docs/PROJECT_INCREMENT.md) for scope, endpoints, verification and rollout requirements.

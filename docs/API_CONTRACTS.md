@@ -10,3 +10,5 @@ FastAPI exposes current schemas at `/docs` and `/openapi.json`. The sample `POST
 - Enhancement requires a saved target and a supported section. The response is a suggestion, so saving it requires a separate version write.
 
 Errors include 401 for invalid sessions, 404 for absent or inaccessible documents, 409 for stale versions, 413 for oversized uploads, 422 for invalid input, 429 for AI limits, and 502/503 for service availability.
+
+See [independent tailoring projects](PROJECT_INCREMENT.md) for the project workflow, new data ownership and versioning rules, worker operations, and account erasure requirements.
