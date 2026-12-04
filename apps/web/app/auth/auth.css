@@ -1,0 +1,110 @@
+.auth-panel {
+  position: relative;
+  width: min(calc(100% - 2rem), 29rem);
+  margin-block: clamp(2rem, 7vw, 5rem) 4rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border-block-start: 4px solid transparent;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--brand-gradient) border-box;
+}
+
+.auth-panel .auth-heading {
+  margin-block-end: 1.5rem;
+}
+
+.auth-panel .eyebrow {
+  margin: 0 0 .45rem;
+}
+
+.auth-panel h1 {
+  margin: 0 0 .65rem;
+  font-size: clamp(1.85rem, 4vw, 2.45rem);
+}
+
+.auth-panel .auth-heading p:not(.eyebrow) {
+  margin: 0;
+  color: var(--secondary-text);
+}
+
+.auth-panel .account-form {
+  max-width: none;
+  gap: 1.1rem;
+}
+
+.auth-panel .account-form label {
+  gap: .35rem;
+}
+
+.auth-panel .account-form input,
+.auth-panel .account-form button {
+  min-height: 44px;
+}
+
+.auth-panel .account-form button {
+  width: 100%;
+}
+
+.auth-panel .auth-password-field p {
+  margin: .35rem 0 0;
+  font-size: var(--small);
+}
+
+.auth-panel .auth-feedback:not(:empty),
+.auth-panel .auth-next {
+  margin: 1rem 0 0;
+  padding: .75rem .85rem;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--control-radius);
+  background: var(--selection);
+  color: var(--ink);
+  font-size: var(--small);
+}
+
+.auth-panel .auth-feedback:empty {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.auth-panel .mk-skeleton {
+  margin-block-start: .75rem;
+  gap: .5rem;
+}
+
+.auth-panel .mk-skeleton > span:first-child {
+  min-height: 1.05rem;
+}
+
+.auth-panel .auth-next {
+  border-color: var(--border);
+  background: var(--canvas);
+}
+
+.auth-panel .auth-next p,
+.auth-panel .auth-links p {
+  margin: 0;
+}
+
+.auth-panel .auth-next p + p {
+  margin-block-start: .2rem;
+}
+
+.auth-panel .auth-next strong {
+  color: var(--ink);
+}
+
+.auth-panel .auth-links {
+  display: grid;
+  gap: .55rem;
+  margin-block-start: 1.25rem;
+  padding-block-start: 1.05rem;
+  border-block-start: 1px solid var(--border);
+  font-size: var(--small);
+}
+
+.auth-panel .auth-links a {
+  font-weight: 650;
+}

@@ -36,6 +36,17 @@ Resume Studio is at `/dashboard/resume-enhancer`. It supports local editing, his
 
 AI is disabled by default. See [AI architecture](docs/AI_ARCHITECTURE.md) before enabling it. No billing integration is active.
 
+## Public website indexing
+
+Leave `APPLYRIX_ALLOW_INDEXING` unset on local, staging, and preview deployments. By default pages emit `noindex, nofollow`, `/robots.txt` disallows all crawlers, and `/sitemap.xml` is empty. Canonical and social sharing tags are also omitted in this mode.
+
+On the public production build only, set both server-side environment variables:
+
+- `APPLYRIX_PUBLIC_ORIGIN`: the canonical HTTPS origin, for example `https://applyrix.example.com`. Use a public DNS name, no credentials, path (an optional trailing slash is fine), query, fragment, or non-default port. Missing or invalid input leaves indexing disabled and uses a local metadata fallback that is not advertised.
+- `APPLYRIX_ALLOW_INDEXING=true`: exact lowercase value to opt in. Use the same settings for the build and runtime, since Next.js can prerender metadata and crawler routes. Rebuild when changing them. These settings are separate from `APP_ORIGIN`, which controls account callbacks.
+
+In an indexable deployment, the sitemap lists public marketing pages marked for indexing and enabled public service pages. It excludes provisional, preview-only, auth, and workspace routes. Public server pages opt in with `pageMetadata('/path', 'Plain title', 'Description')` from `apps/web/lib/public-metadata.js`; pass `{ noindex: true }` for a non-indexable page and keep it out of the sitemap. The helper adds `| ApplyRix` to the title. The root layout defaults other pages to `noindex`.
+
 ## Test
 
 With a disposable migrated database and `DATABASE_URL` set, run `.venv/bin/python -m pytest -q` from the API directory. From `apps/web`, run `npm run build`, `npx playwright install chromium`, then `npx playwright test`. Set `CHROMIUM_PATH` to use a compatible installed Chromium.

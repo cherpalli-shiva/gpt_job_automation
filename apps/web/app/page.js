@@ -1,61 +1,74 @@
-import { enabled, services } from '../lib/services'
-import WorkspacePreview from './components/workspace-preview'
-import './landing.css'
+import { pageMetadata } from '../lib/public-metadata'
+import { ConversionSection, PricingSection } from './components/marketing/content-sections'
+import PlatformFAQ from './components/marketing/platform-faq'
+import { Audiences, ComingNext, TrustStrip } from './components/marketing/home-story'
+import { MarketingBand } from './components/marketing/marketing-frame'
+import Motion from './components/marketing/motion'
+import { PlatformDashboard, PlatformTour, PlatformWorkflow } from './components/marketing/platform-overview'
+import { AutomationPreview, DiscoveryPreview, RecruiterPreview, TrackerPreview } from './components/marketing/platform-previews'
+import { FeaturedResume, ServiceCatalog } from './components/marketing/service-catalog'
+import './homepage.css'
+import './components/marketing/platform-overview.css'
+import './components/marketing/platform-previews.css'
+
+export const metadata = pageMetadata('/', 'Your entire job search. One intelligent workspace.', 'ApplyRix connects job discovery, matching, resume tailoring, application prep and tracking. Resume Enhancer is available today; explore the platform tour and sample demos.')
 
 export default function Home() {
-  return (
-    <>
-      <main className="landing-main">
-        <section className="landing-hero">
-          <div className="landing-frame">
-            <div className="landing-copy">
-              <p className="eyebrow landing-eyebrow"><span aria-hidden="true">✦</span> Your career, uncomplicated</p>
-              <h1>Your next move<br />{' '}starts with <span className="landing-accent">clarity</span><span className="landing-period">.</span></h1>
-              <p className="landing-lead">One workspace to improve your resume, prepare for the right opportunities, and feel ready for what’s next.</p>
-              <div className="landing-actions">
-                <a className="button" href="#services">Explore ApplyRix <span aria-hidden="true">↗</span></a>
-                <a className="landing-secondary" href="/how-it-works"><span aria-hidden="true">▶</span>See how it works</a>
-              </div>
-              <div className="landing-markets">
-                <span className="market-badges" aria-hidden="true"><b>US</b><b>IN</b><b>✦</b></span>
-                <p>Designed for ambitious job seekers <strong>across the US and India</strong></p>
-              </div>
-            </div>
-            <WorkspacePreview />
+  return <main className="marketing" id="main-content" tabIndex={-1}>
+    <section className="mk-hero" aria-labelledby="home-headline">
+      <div className="mk-container mk-hero-grid">
+        <div className="mk-hero-copy">
+          <p className="mk-eyebrow">Your entire job search. One intelligent workspace.</p>
+          <h1 id="home-headline">Your next move<br className="mk-hero-break" />{' '}starts with <span>clarity.</span></h1>
+          <p className="mk-hero-lead">Discover relevant opportunities, tailor your resume, streamline job applications and track your entire job search in one intelligent workspace.</p>
+          <div className="mk-actions">
+            <a className="button" href="#services">Explore ApplyRix</a>
+            <a className="mk-button-secondary" href="/product-tour">Take the product tour <span aria-hidden="true">→</span></a>
           </div>
-          <div className="landing-rule" aria-hidden="true">
-            <span>Built with your next chapter in mind</span><span>Resumes <b>·</b> Opportunities <b>·</b> Momentum</span>
-          </div>
-        </section>
-        <div className="landing-content">
-          <section id="services" tabIndex={-1}>
-            <h2>Explore our services</h2>
-            <div className="cards">
-              {services.map(service => <article key={service.id}>
-                <h3>{service.name}</h3><p>{service.description}</p>
-                {enabled(service) ? <a href={`/services/${service.slug}`}>Explore service →</a> : <p>Coming soon</p>}
-              </article>)}
-            </div>
-          </section>
-          <section className="home-details">
-            <h2>From original to tailored</h2>
-            <p>Review your imported resume, compare it with the role, and export your saved version.</p>
-            <div className="comparison" aria-label="Example resume comparison">
-              <h3>Resume comparison</h3>
-              <div className="papers">
-                <article><small>ORIGINAL</small><p>Managed weekly reports for the operations team.</p></article>
-                <article><small>TAILORED</small><p>Prepared weekly operations reports to track team performance.</p></article>
-              </div>
-            </div>
-            <h2>Frequently asked questions</h2>
-            <details><summary>Does ApplyRix change my original resume?</summary><p>Original uploads are kept separately from edited versions.</p></details>
-            <details><summary>Which documents can I import?</summary><p>Text-readable PDF and DOCX documents up to 5 MiB.</p></details>
-            <h2>Start with your own experience</h2>
-            <a className="button" href="/signup">Get started</a>
-          </section>
+          <p className="mk-hero-note">Resume Enhancer is available today.</p>
         </div>
-      </main>
-      <footer><a href="/services">Services</a><a href="/about">About</a><a href="/features">Features</a><a href="/pricing">Pricing</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
-    </>
-  )
+        <div className="mk-hero-product"><PlatformDashboard /></div>
+      </div>
+    </section>
+    <TrustStrip />
+    <Motion>
+      <section id="services" className="mk-section" tabIndex={-1} aria-labelledby="home-services-title">
+        <div className="mk-container" data-mk-reveal>
+          <header className="mk-heading">
+            <p className="mk-eyebrow">The complete ecosystem</p>
+            <h2 id="home-services-title">Six products. One workspace.</h2>
+            <p>Discovery, matching, tailoring, applications and follow-up now live together. Products marked “Planned” are interactive previews, not live services.</p>
+          </header>
+          <ServiceCatalog />
+        </div>
+      </section>
+      <PlatformWorkflow />
+      <MarketingBand id="discovery-matching" label="Job Discovery & Matching" title="Find it. Check the fit."
+        description="Search fictional listings, save a role, and see how it stacks up against sample skills, experience and preferences. Preview data only.">
+        <DiscoveryPreview />
+      </MarketingBand>
+      <FeaturedResume />
+      <MarketingBand id="automation" label="Job Application Automation · Planned" title="Prepare it. Review it. Send it with confidence."
+        description="Walk a planned eight-step workflow where you always review the packet before any supported submission.">
+        <AutomationPreview />
+      </MarketingBand>
+      <MarketingBand id="tracker" label="Application Tracker · Planned" title="Keep every application moving."
+        description="Move a fictional application through Saved, Preparing, Ready to Apply, Applied, Interview, Offer and closed stages.">
+        <TrackerPreview />
+      </MarketingBand>
+      <MarketingBand id="platform-tour" label="Unified workspace" title="One flow, start to finish."
+        description="Follow a fictional application from discovery to tracking, or open the detailed Resume Enhancer walkthrough.">
+        <PlatformTour />
+      </MarketingBand>
+      <MarketingBand id="recruiter" label="Recruiter Communication Assistant · Planned" title="Reply in context."
+        description="Preview how recruiter threads, suggested drafts and follow-up reminders could stay tied to an application.">
+        <RecruiterPreview />
+      </MarketingBand>
+      <Audiences />
+      <PricingSection />
+      <ComingNext />
+      <PlatformFAQ />
+      <ConversionSection eyebrow="Start today" heading="Your entire job search starts here." intro="Explore Resume Enhancer today. See the full platform in the tour." actions={[{href:'/services/resume-enhancer',label:'Try Resume Enhancer'},{href:'/demo',label:'Explore the demo'}]} />
+    </Motion>
+  </main>
 }

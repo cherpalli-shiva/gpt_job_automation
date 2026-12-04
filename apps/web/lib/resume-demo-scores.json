@@ -1,0 +1,275 @@
+{
+  "methodology": "document-alignment-v1",
+  "skills": [
+    "Excel",
+    "Jira",
+    "PostgreSQL",
+    "Power BI",
+    "Python",
+    "SQL",
+    "Tableau"
+  ],
+  "responsibilities": [
+    "Publish weekly reports",
+    "Maintain Tableau dashboards",
+    "Brief operations leads"
+  ],
+  "unconfirmed": {
+    "original": {
+      "total": 45,
+      "categories": {
+        "skills": {
+          "points": 13,
+          "maximum": 30,
+          "matched": 3,
+          "possible": 7
+        },
+        "experience": {
+          "points": 8,
+          "maximum": 25,
+          "matched": 1,
+          "possible": 3
+        },
+        "keywords": {
+          "points": 6,
+          "maximum": 15,
+          "matched": 4,
+          "possible": 10
+        },
+        "tools": {
+          "points": 4,
+          "maximum": 10,
+          "matched": 2,
+          "possible": 5
+        },
+        "summary": {
+          "points": 1,
+          "maximum": 5,
+          "matched": 2,
+          "possible": 10
+        },
+        "structure": {
+          "points": 10,
+          "maximum": 10,
+          "matched": 4,
+          "possible": 4
+        },
+        "completeness": {
+          "points": 3,
+          "maximum": 5,
+          "matched": 3,
+          "possible": 5
+        }
+      },
+      "keyword_hits": [
+        "Excel",
+        "PostgreSQL",
+        "Publish weekly reports",
+        "SQL"
+      ],
+      "responsibility_hits": [
+        "Publish weekly reports"
+      ],
+      "present_skills": [
+        "Excel",
+        "PostgreSQL",
+        "SQL"
+      ]
+    },
+    "proposed": {
+      "total": 45,
+      "categories": {
+        "skills": {
+          "points": 13,
+          "maximum": 30,
+          "matched": 3,
+          "possible": 7
+        },
+        "experience": {
+          "points": 8,
+          "maximum": 25,
+          "matched": 1,
+          "possible": 3
+        },
+        "keywords": {
+          "points": 6,
+          "maximum": 15,
+          "matched": 4,
+          "possible": 10
+        },
+        "tools": {
+          "points": 4,
+          "maximum": 10,
+          "matched": 2,
+          "possible": 5
+        },
+        "summary": {
+          "points": 1,
+          "maximum": 5,
+          "matched": 2,
+          "possible": 10
+        },
+        "structure": {
+          "points": 10,
+          "maximum": 10,
+          "matched": 4,
+          "possible": 4
+        },
+        "completeness": {
+          "points": 3,
+          "maximum": 5,
+          "matched": 3,
+          "possible": 5
+        }
+      },
+      "keyword_hits": [
+        "Excel",
+        "PostgreSQL",
+        "Publish weekly reports",
+        "SQL"
+      ],
+      "responsibility_hits": [
+        "Publish weekly reports"
+      ],
+      "present_skills": [
+        "Excel",
+        "PostgreSQL",
+        "SQL"
+      ]
+    }
+  },
+  "confirmed": {
+    "original": {
+      "total": 45,
+      "categories": {
+        "skills": {
+          "points": 13,
+          "maximum": 30,
+          "matched": 3,
+          "possible": 7
+        },
+        "experience": {
+          "points": 8,
+          "maximum": 25,
+          "matched": 1,
+          "possible": 3
+        },
+        "keywords": {
+          "points": 6,
+          "maximum": 15,
+          "matched": 4,
+          "possible": 10
+        },
+        "tools": {
+          "points": 4,
+          "maximum": 10,
+          "matched": 2,
+          "possible": 5
+        },
+        "summary": {
+          "points": 1,
+          "maximum": 5,
+          "matched": 2,
+          "possible": 10
+        },
+        "structure": {
+          "points": 10,
+          "maximum": 10,
+          "matched": 4,
+          "possible": 4
+        },
+        "completeness": {
+          "points": 3,
+          "maximum": 5,
+          "matched": 3,
+          "possible": 5
+        }
+      },
+      "keyword_hits": [
+        "Excel",
+        "PostgreSQL",
+        "Publish weekly reports",
+        "SQL"
+      ],
+      "responsibility_hits": [
+        "Publish weekly reports"
+      ],
+      "present_skills": [
+        "Excel",
+        "PostgreSQL",
+        "SQL"
+      ]
+    },
+    "proposed": {
+      "total": 89,
+      "categories": {
+        "skills": {
+          "points": 26,
+          "maximum": 30,
+          "matched": 6,
+          "possible": 7
+        },
+        "experience": {
+          "points": 25,
+          "maximum": 25,
+          "matched": 3,
+          "possible": 3
+        },
+        "keywords": {
+          "points": 14,
+          "maximum": 15,
+          "matched": 9,
+          "possible": 10
+        },
+        "tools": {
+          "points": 10,
+          "maximum": 10,
+          "matched": 5,
+          "possible": 5
+        },
+        "summary": {
+          "points": 1,
+          "maximum": 5,
+          "matched": 2,
+          "possible": 10
+        },
+        "structure": {
+          "points": 10,
+          "maximum": 10,
+          "matched": 4,
+          "possible": 4
+        },
+        "completeness": {
+          "points": 3,
+          "maximum": 5,
+          "matched": 3,
+          "possible": 5
+        }
+      },
+      "keyword_hits": [
+        "Brief operations leads",
+        "Excel",
+        "Jira",
+        "Maintain Tableau dashboards",
+        "PostgreSQL",
+        "Power BI",
+        "Publish weekly reports",
+        "SQL",
+        "Tableau"
+      ],
+      "responsibility_hits": [
+        "Brief operations leads",
+        "Maintain Tableau dashboards",
+        "Publish weekly reports"
+      ],
+      "present_skills": [
+        "Excel",
+        "Jira",
+        "PostgreSQL",
+        "Power BI",
+        "SQL",
+        "Tableau"
+      ]
+    }
+  }
+}

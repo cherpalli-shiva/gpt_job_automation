@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: '**/workspace.spec.js',
+  testMatch: '**/{workspace,public-marketing}.spec.js',
   use: {
     baseURL: 'http://127.0.0.1:3100',
     launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },

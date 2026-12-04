@@ -8,9 +8,17 @@ export default async function Settings() {
   if (!client) return <main><h1>Settings</h1><p>Account access is unavailable.</p><a href="/dashboard">Workspace</a></main>
   const { data } = await client.auth.getUser()
   if (!data.user) redirect('/login')
-  return <main><p><a href="/dashboard">Workspace</a></p><h1>Account settings</h1><p>{data.user.email}</p>
-    <Profile displayName={data.user.user_metadata?.display_name ?? ''} />
-    <DeleteAccount />
-    <p><a href="/forgot-password">Reset password</a></p>
+  return <main><p><a href="/dashboard">Workspace</a></p><h1>Account settings</h1>
+    <div className="settings-panels">
+      <section className="account-panel" aria-labelledby="profile-heading">
+        <h2 id="profile-heading">Profile</h2><p>{data.user.email}</p>
+        <Profile displayName={data.user.user_metadata?.display_name ?? ''} />
+      </section>
+      <section className="account-panel" aria-labelledby="account-access-heading">
+        <h2 id="account-access-heading">Account access</h2>
+        <p><a href="/forgot-password">Reset password</a></p>
+        <DeleteAccount />
+      </section>
+    </div>
   </main>
 }
