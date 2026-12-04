@@ -1,3 +1,5 @@
 # Interface
 
-The catalog reads service metadata from a single registry. Typography follows system fonts. Links, form controls, focus and disabled states share styles across public pages and the workspace. The Studio uses a two-column editor and preview when there is room, with a single-column layout on mobile. Each saved version has its own download links. Launch design still needs an authenticated accessibility and responsive review.
+[Design system](DESIGN_SYSTEM.md) records ApplyRix branding, source provenance, type, color, shared components, interaction patterns and responsive rules.
+
+The service registry supplies catalog and dashboard entries. The project workspace shows the persisted workflow stage, alignment by requirement group, evidence and proposed edits. Resume Studio pairs editable sections with a live preview. Saved versions link to document downloads. Billing and a standalone identity-profile screen remain outside the current UI.

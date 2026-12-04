@@ -18,5 +18,5 @@ export default async function Information({ params }) {
   const { information } = await params
   if (!Object.hasOwn(pages, information)) notFound()
   const [heading, content] = pages[information]
-  return <><header><a className="brand" href="/">◈ ApplyRix</a><nav><a href="/services">Services</a><a href="/login">Sign in</a></nav></header><main><h1>{heading}</h1><p>{content}</p></main></>
+  return <main><h1>{heading}</h1><p>{content}</p></main>
 }

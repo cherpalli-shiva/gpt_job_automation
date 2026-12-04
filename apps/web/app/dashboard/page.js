@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation'
 import { authClient } from '../../lib/auth'
 import { enabled, services } from '../../lib/services'
-import { signOut } from '../auth/actions'
 
 export default async function Dashboard() {
   const client = await authClient({ readOnly: true })
@@ -9,7 +8,6 @@ export default async function Dashboard() {
   if (client && !user) redirect('/login')
   return (
     <>
-      <header><a className="brand" href="/">◈ ApplyRix</a><nav><a href="/services">All services</a>{user && <><a href="/dashboard/settings">Settings</a>{user.app_metadata?.platform_role === "administrator" && <a href="/admin">Admin</a>}<form action={signOut}><button>Sign out</button></form></>}</nav></header>
       <main>
         <p className="eyebrow">WORKSPACE</p>
         <h1>Your services</h1>

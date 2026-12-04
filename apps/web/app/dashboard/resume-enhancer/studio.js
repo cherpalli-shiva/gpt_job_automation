@@ -86,7 +86,7 @@ export default function Studio() {
   }
 
   return <>
-    <div role="status"><p>{working ? 'Working…' : status}</p></div>
+    <p role="status">{working ? 'Working…' : status}</p>
     <form className="account-form" onSubmit={upload}>
       <label>Resume title<input name="title" maxLength={120} required /></label>
       <label>PDF or DOCX, up to 5 MiB<input name="file" type="file" accept=".pdf,.docx" required /></label>
@@ -94,7 +94,7 @@ export default function Studio() {
     </form>
     <p><a href="/dashboard/resume-enhancer/projects">My enhancement projects →</a></p>
     <h2>Saved resumes</h2>
-    {resumes === null ? <p>Resume list is unavailable until it loads.</p> : resumes.length === 0 ? <p>Import a document to start your first resume.</p> :
+    {resumes === null ? <p>Resume list is unavailable until it loads.</p> : resumes.length === 0 ? <p className="empty-state">Import a document to start your first resume.</p> :
       <ul>{resumes.map(resume => <li key={resume.id}><button className="text-button" disabled={working || dirty} onClick={() => run(async () => open(await request(`/${resume.id}`)))}>{resume.title}</button></li>)}</ul>}
     {active && <>
       <h2>{active.title}</h2>

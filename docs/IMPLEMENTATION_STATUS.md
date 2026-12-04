@@ -12,3 +12,5 @@
 | Operations | Bounded AI usage recorded. Administrator-only aggregate usage and storage metrics added. Billing, entitlement enforcement and broader operations remain |
 | Quality | Fresh PostgreSQL migration, baseline passed nine Python tests and five Chromium tests; current project results are recorded in TESTING.md. The authenticated browser test uses synthetic identity and AI adapters. Accessibility, load, security review and recovery checks remain |
 | Delivery | Local instructions and deployment notes added. Production deployment is pending |
+
+The V2 branding increment centralizes the owner-supplied tokens and self-hosted Inter, unifies public, customer and admin navigation, and adds project progress, alignment cards and comparison styling. Visual review covered nine views at four widths. Original-asset recovery and a broader accessibility review remain open. See DESIGN_SYSTEM.md for provenance and component rules.

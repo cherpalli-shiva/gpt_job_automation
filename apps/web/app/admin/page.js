@@ -23,6 +23,6 @@ export default async function Admin() {
   const metrics = response?.ok ? await response.json() : null
   return <main><p><a href="/dashboard">Workspace</a></p><h1>Service operations</h1>
     {metrics ? <dl className="cards">{Object.entries(labels).map(([key, label]) =>
-      <article key={key}><dt>{label}</dt><dd>{metrics[key]}</dd></article>)}</dl> : <p>Service metrics are unavailable.</p>}
+      <div key={key}><dt>{label}</dt><dd>{metrics[key]}</dd></div>)}</dl> : <p>Service metrics are unavailable.</p>}
   </main>
 }

@@ -5,8 +5,8 @@ import { accountAction } from './actions'
 
 export default function AccountForm({ mode, title }) {
   const [state, submit, pending] = useActionState(accountAction.bind(null, mode), {})
-  return <main>
-    <p><a href="/">ApplyRix</a></p>
+  return <main className="auth-panel">
+
     <h1>{title}</h1>
     <form action={submit} className="account-form">
       {mode !== 'reset-password' && <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>}

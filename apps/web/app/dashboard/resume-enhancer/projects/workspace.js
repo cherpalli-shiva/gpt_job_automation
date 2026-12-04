@@ -1,5 +1,7 @@
 'use client'
 
+import Workflow from '../../../components/workflow'
+
 import { useEffect, useState } from 'react'
 import JobStatus from './job-status'
 
@@ -54,7 +56,7 @@ export default function Workspace({ resume, version, projectId }) {
 
   const workflow = project?.workflow
   return <><p role="alert">{error}</p>
-    <fieldset className="project-controls" disabled={busy}>
+    <fieldset className="project-controls" disabled={busy} aria-busy={busy}>
     {resume && Number.isInteger(version) && !project && <form className="account-form" onSubmit={event => {
       event.preventDefault()
       const name = new FormData(event.currentTarget).get('name')
@@ -71,7 +73,7 @@ export default function Workspace({ resume, version, projectId }) {
       {!rows.length && <p>No matching projects. Select a saved resume in Studio to start one.</p>}
     </details>
     {project && <section key={project.id}>
-      <h2>{project.name}</h2><p>Current step · {workflow.step}</p>
+      <h2>{project.name}</h2><Workflow current={workflow.step} />
       <details><summary>Manage project</summary>
         <form onSubmit={event => {
           event.preventDefault()
@@ -110,10 +112,11 @@ export default function Workspace({ resume, version, projectId }) {
       </form>
       {workflow.target && <>
         <h3>Alignment and clarifications</h3>
-        <ul>{Object.entries(project.alignment).map(([group, score]) => <li key={group}>{group} alignment · {score}%</li>)}</ul>
+        <dl className="alignment-metrics">{Object.entries(project.alignment).map(([group, score]) =>
+          <div key={group}><dt>{group} alignment</dt><dd>{score}%</dd></div>)}</dl>
         <details><summary>How alignment is estimated</summary><p>Each requirement has equal weight within its group. Direct evidence earns one point, partial evidence half a point, and transferable evidence a quarter point. Missing or unconfirmed evidence earns zero.</p></details>
         <p>{workflow.matches.filter(m => m.classification === 'direct').length} of {workflow.matches.length} requirements have direct evidence.</p>
-        {workflow.matches.map(m => <article key={m.id}><strong>{m.phrase}</strong> · {m.priority} · {m.classification}
+        {workflow.matches.map(m => <article className="evidence-card" key={m.id}><strong>{m.phrase}</strong> · {m.priority} · {m.classification}
           <p>{m.reason} {m.recommended_action}</p>
           {m.evidence_ids.map(id => <blockquote key={id}>{project.profile.evidence.find(item => item.id === id)?.text}</blockquote>)}
           {(m.classification !== 'direct' || workflow.answers[m.id]) && <details><summary>Clarify your experience with {m.phrase}</summary>
@@ -142,8 +145,8 @@ export default function Workspace({ resume, version, projectId }) {
         {workflow.suggestions.length > 0 && <div className="editor-actions"><label>Filter changes <select value={filter} onChange={e => setFilter(e.target.value)}>
           {Array.from(new Set(['all','accepted','rejected','pending','review', ...workflow.suggestions.map(s => s.section)])).map(key => <option key={key}>{key}</option>)}</select></label>
           <button onClick={() => run(() => change('bulk-accept', {}))}>Accept pending low-risk changes</button></div>}
-        {workflow.suggestions.filter(s => filter === 'all' || [s.section,s.risk,s.decision].includes(filter)).map(s => <article key={s.id}>
-          <h4>{s.section} · {s.decision}</h4><div className="studio-layout">
+        {workflow.suggestions.filter(s => filter === 'all' || [s.section,s.risk,s.decision].includes(filter)).map(s => <article className="suggestion-card" key={s.id}>
+          <h4>{s.section} · {s.decision}</h4><div className="studio-layout comparison-pair">
             <section className="resume-preview"><strong>Original</strong><p>{s.original || 'New summary line'}</p></section>
             <section className="resume-preview"><strong>Proposed</strong><p>{s.proposed}</p></section></div>
           <details><summary>Reason and supporting evidence</summary><p>{s.reason}</p>

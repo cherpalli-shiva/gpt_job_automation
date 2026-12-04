@@ -39,7 +39,6 @@ export default function ResumeMatching() {
 
   return (
     <>
-      <header><a className="brand" href="/">◈ ApplyRix</a><nav><a href="/dashboard">Workspace</a></nav></header>
       <main>
         <h1>Resume Enhancer</h1>
         <p>Check whether your resume contains key phrases from a job description. Use sample text in this local tool.</p>

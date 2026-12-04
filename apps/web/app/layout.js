@@ -1,4 +1,7 @@
+import '@fontsource-variable/inter/wght.css'
+import './theme.css'
 import './styles.css'
+import SiteHeader from './components/site-header'
 
 export const metadata = {
   title: 'ApplyRix | Career workspace',
@@ -6,5 +9,5 @@ export const metadata = {
 }
 
 export default function RootLayout({ children }) {
-  return <html lang="en"><body>{children}</body></html>
+  return <html lang="en"><body><SiteHeader />{children}</body></html>
 }

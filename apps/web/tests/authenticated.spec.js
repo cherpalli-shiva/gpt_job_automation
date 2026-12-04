@@ -71,6 +71,17 @@ for (const width of [375, 768, 1024, 1440]) {
     await page.getByLabel('Email').fill('fixture@example.test')
     await page.getByLabel('Password', { exact: true }).fill('fixture-password')
     await page.getByRole('button', { name: 'Sign in' }).click()
+    if (width <= 768) {
+      const menu = page.getByRole('button', { name: 'Workspace menu' })
+      await menu.click()
+      await expect(page.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
+      await page.keyboard.press('Escape')
+      await expect(menu).toBeFocused()
+      await expect(menu).toHaveAttribute('aria-expanded', 'false')
+      await menu.click()
+      await page.getByRole('heading', { name: 'Your services' }).click()
+      await expect(menu).toHaveAttribute('aria-expanded', 'false')
+    }
     await page.getByRole('link', { name: 'Open service' }).click()
     await page.getByLabel('Resume title').fill('Project master')
     await page.getByLabel('PDF or DOCX').setInputFiles({
@@ -88,6 +99,7 @@ for (const width of [375, 768, 1024, 1440]) {
     await page.getByRole('button', { name: 'Save and analyze' }).click()
     await expect(page.getByText('1 of 2 requirements have direct evidence.')).toBeVisible()
     await page.getByRole('button', { name: 'Generate supported changes' }).click()
+    await expect(page.locator('.workflow [aria-current="step"]')).toContainText('Compare')
     await expect(page.getByText('Technical focus: SQL.', { exact: true })).toBeVisible()
     await page.locator('article').filter({ has: page.getByRole('heading', { name: 'Summary · pending' }) })
       .getByRole('button', { name: 'Accept', exact: true }).click()

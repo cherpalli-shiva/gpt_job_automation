@@ -3,7 +3,6 @@ import { enabled, services } from '../lib/services'
 export default function Home() {
   return (
     <>
-      <header><a className="brand" href="/">◈ ApplyRix</a><nav><a href="/services">Services</a><a href="/dashboard">Workspace</a><a href="/login">Sign in</a></nav></header>
       <main>
         <section className="hero">
           <div>

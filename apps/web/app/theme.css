@@ -1,0 +1,31 @@
+:root {
+  color-scheme: light;
+  --primary: #6558F5;
+  --ink: #192039;
+  --muted: #72809A;
+  --canvas: #F5F7FB;
+  --surface: #FFFFFF;
+  --border: #E4E8F1;
+  --success: #18845A;
+  --warning: #9F641A;
+  /* Accessible foregrounds and states derived from the owner-supplied palette. */
+  --secondary-text: color-mix(in srgb, var(--muted) 70%, var(--ink));
+  --action: var(--primary);
+  --action-hover: color-mix(in srgb, var(--primary) 72%, var(--ink));
+  --control-border: color-mix(in srgb, var(--muted) 92%, var(--ink));
+  --selection: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  --positive-surface: color-mix(in srgb, var(--success) 8%, var(--surface));
+  --attention-surface: color-mix(in srgb, var(--warning) 8%, var(--surface));
+  --font: 'Inter Variable', Inter, system-ui, sans-serif;
+  --display: clamp(2.4rem, 6vw, 4.6rem);
+  --page-title: clamp(2rem, 4vw, 3rem);
+  --small: .875rem;
+  --space-1: .5rem;
+  --space-2: .75rem;
+  --space-3: 1rem;
+  --space-4: 1.25rem;
+  --space-5: 2rem;
+  --control-radius: 10px;
+  --card-radius: 16px;
+  --content-width: 1120px;
+}
