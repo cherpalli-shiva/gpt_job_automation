@@ -10,6 +10,12 @@ const catalog = {
 
 }
 
+const categoryPreviews = {
+  'job-discovery': ['Sample shortlist', 'A search for hybrid analytics roles returns Analytics Engineer at Alder Works and BI Developer at Finch Harbor in this fictional shortlist.'],
+  'job-matching': ['Sample match', 'The fictional analyst’s SQL reporting supports the Finch Harbor role. Snowflake is a gap to discuss before applying.'],
+  'recruiter-communication': ['Sample recruiter draft', 'Hi Morgan, thank you for arranging the technical screen. I can meet on May 19 and would be happy to discuss my reporting work at Alder Works.'],
+}
+
 const serviceIconPaths = {
   briefcase: 'M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2 M5 7h14a2 2 0 0 1 2 2v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a2 2 0 0 1 2-2z M3 12c6 3 12 3 18 0 M12 13v3',
   mail: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M3 7l9 6 9-6',
@@ -73,6 +79,9 @@ function ServiceCard({ service }) {
           <li key={item}><Icon name="check" />{item}</li>
         )}</ul>
       )}
+      {categoryPreviews[service.id] && <details className="sc-planned">
+        <summary>{categoryPreviews[service.id][0]}</summary><p>{categoryPreviews[service.id][1]}</p>
+      </details>}
       {service.preview && <a className="mk-link" href={`/services/${service.slug}`}>Explore preview →</a>}
       {available && <a className="button sc-card-cta" href={`/services/${service.slug}`}>View service <span aria-hidden="true">→</span></a>}
       {!available && service.status !== 'coming-soon' && <p className="sc-unavailable">The preview isn’t open right now.</p>}

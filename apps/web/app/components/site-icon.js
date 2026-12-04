@@ -1,4 +1,5 @@
 const paths = {
+  outward: 'M6 18 18 6 M6 6h12v12',
   home: 'm3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z',
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   document: 'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h8',
