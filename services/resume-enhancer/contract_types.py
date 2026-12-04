@@ -130,6 +130,7 @@ class ProcessingJob(BaseModel):
     mode: str
     status: Literal["pending", "running", "completed", "failed", "cancelled"]
     attempts: int
+    retried: bool
     error: str | None
     created_at: datetime
     updated_at: datetime

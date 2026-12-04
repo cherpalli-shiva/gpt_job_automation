@@ -36,6 +36,7 @@ def ready() -> dict[str, Literal["ready"]]:
             conn.execute(text("SELECT report FROM project_versions LIMIT 0"))
             conn.execute(text("SELECT output_usd_per_million FROM ai_runs LIMIT 0"))
             conn.execute(text("SELECT units FROM usage_credits LIMIT 0"))
+            conn.execute(text("SELECT retried FROM project_jobs LIMIT 0"))
             if hosted:
                 exposed = conn.execute(text("""
                     SELECT EXISTS (

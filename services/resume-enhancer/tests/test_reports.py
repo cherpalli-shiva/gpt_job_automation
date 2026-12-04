@@ -53,6 +53,7 @@ def test_role_journey_against_postgres(auth, case):
     ready = post(root+"/generate", {"revision": 2})
     report = client.get(root+"/report", headers=own).json()
     assert report["original"] == report["final"]
+    assert report["changed_bullets"] == {"proposed": 2, "approved": 0}
     for snapshot in ["original","proposed","final"]:
         scores = report[snapshot]
         assert sum(x["points"] for x in scores["categories"].values()) == scores["total"]
@@ -73,6 +74,7 @@ def test_role_journey_against_postgres(auth, case):
     post(root+"/suggestions/"+experience["id"], {"revision":3, "decision":"accepted"})
     post(root+"/suggestions/"+summary["id"], {"revision":4, "decision":"rejected"})
     final = client.get(root+"/report",headers=own).json()
+    assert final["changed_bullets"] == {"proposed": 2, "approved": 1}
     assert final["final"]["categories"]["summary"]["points"] == 0
     assert final["proposed"]["categories"]["summary"]["points"] > 0
     assert final["final"]["total"] == final["original"]["total"]
@@ -86,6 +88,7 @@ def test_role_journey_against_postgres(auth, case):
     assert client.get(root+"/versions/1",headers=other).status_code == 404
     snapshot = client.get(root+"/versions/1/report",headers=own).json()
     assert snapshot["final"] == final["final"]
+    assert snapshot["changed_bullets"] == final["changed_bullets"]
     post(root+"/target", {"revision":6, "title":"Different role","description":case["missing"]})
     assert client.get(root+"/versions/1/report",headers=own).json() == snapshot
     assert client.get(root+"/versions/1",headers=own).json() == saved

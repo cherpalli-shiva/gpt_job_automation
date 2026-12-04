@@ -13,7 +13,7 @@ from projects import Generate, Revision, get_project, generate_locked
 from resume_api import Owner, database
 
 router = APIRouter(prefix="/api/v1/projects/{project_id}/jobs", tags=["project processing"])
-PUBLIC = "id,base_revision,mode,status,attempts,error,created_at,updated_at"
+PUBLIC = "id,base_revision,mode,status,attempts,retried,error,created_at,updated_at"
 
 
 @router.post("", status_code=202, response_model=ProcessingJob, response_model_exclude_unset=True)
@@ -89,6 +89,32 @@ def cancel(project_id: UUID, job_id: UUID, owner: Owner):
             raise HTTPException(409, "This job is unavailable for cancellation.")
         return dict(row)
 
+@router.post("/{job_id}/retry", status_code=202, response_model=ProcessingJob,
+             responses={404: {"description": "Project or job unavailable"},
+                        409: {"description": "Job or project state prevents retry"}})
+def retry_job(project_id: UUID, job_id: UUID, owner: Owner):
+    """Requeue a failed or cancelled rules-based job once, preserving its ID."""
+    params = {"project": project_id, "id": job_id}
+    with database().begin() as conn:
+        project = get_project(conn, project_id, owner, lock=True)
+        job = conn.execute(text(f"SELECT {PUBLIC} FROM project_jobs WHERE project_id=:project AND id=:id"),
+                           params).mappings().one_or_none()
+        if job is None:
+            raise HTTPException(404, "Job not found.")
+        if job["retried"]:
+            return dict(job)
+        if job["mode"] == "rewrite" or job["status"] not in {"failed", "cancelled"}:
+            raise HTTPException(409, "Only failed or cancelled rules-based jobs can be retried.")
+        if project["revision"] != job["base_revision"]:
+            raise HTTPException(409, "This project changed. Reopen it and start a new job.")
+        return dict(conn.execute(text(
+            "UPDATE project_jobs SET status='pending',attempts=0,retried=true,"
+            "lease=NULL,expires_at=NULL,error=NULL,updated_at=now() "
+            "WHERE project_id=:project AND id=:id "
+            f"RETURNING {PUBLIC}"
+        ), params).mappings().one())
+
+
 
 def claim():
     with database().begin() as conn:
@@ -98,7 +124,7 @@ def claim():
         row = conn.execute(text(
             "WITH ready AS (SELECT id FROM project_jobs WHERE status='pending' OR "
             "(status='running' AND expires_at<now() AND attempts<3 AND mode<>'rewrite') ORDER BY created_at "
-            "FOR UPDATE SKIP LOCKED LIMIT 1) UPDATE project_jobs j SET lease=:lease, status='running', "
+            "FOR UPDATE SKIP LOCKED LIMIT 1) UPDATE project_jobs j SET lease=:lease, status='running',error=NULL, "
             "attempts=attempts+1, expires_at=now()+interval '60 seconds',updated_at=now() "
             "FROM ready WHERE j.id=ready.id RETURNING j.*"
         ), {"lease": uuid4()}).mappings().one_or_none()
@@ -121,7 +147,7 @@ def execute(job):
                                  {"id": job["project_id"]}).scalar_one()
             project = get_project(conn, job["project_id"], owner, job["base_revision"])
             generate_locked(conn, project, job["mode"])
-            conn.execute(text("UPDATE project_jobs SET status='completed',lease=NULL,updated_at=now() WHERE id=:id"), params)
+            conn.execute(text("UPDATE project_jobs SET status='completed',error=NULL,lease=NULL,updated_at=now() WHERE id=:id"), params)
     except Exception as exc:
         stale = isinstance(exc, HTTPException) and exc.status_code == 409
         retry = not stale and job["mode"] != "rewrite" and job["attempts"] < 3

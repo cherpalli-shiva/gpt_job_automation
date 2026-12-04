@@ -5,7 +5,7 @@ import re
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 from contract_types import Evidence, Match, SectionView
 from profile_review import EDUCATION, EXPERIENCE, PATTERNS, timeline
@@ -41,6 +41,11 @@ class EmployerAnalysis(BaseModel):
     direct_requirement_ids: list[str]
 
 
+class ChangedBullets(BaseModel):
+    proposed: int
+    approved: int
+
+
 class AnalysisReport(BaseModel):
     methodology: Literal["document-alignment-v1"]
     project_id: UUID
@@ -58,6 +63,18 @@ class AnalysisReport(BaseModel):
     employers: list[EmployerAnalysis]
     evidence: list[Evidence] = Field(default_factory=list)
     changes: list[Suggestion]
+
+    @computed_field
+    @property
+    def changed_bullets(self) -> ChangedBullets:
+        """Count distinct rewritten work lines for each review state."""
+        rewritten = [change for change in self.changes
+                     if change.change_type == "clarity" and change.section.casefold() in WORK
+                     and change.original != change.proposed]
+        return ChangedBullets(
+            proposed=len({change.target_id for change in rewritten}),
+            approved=len({change.target_id for change in rewritten if change.decision == "accepted"}),
+        )
 
 
 def direct_phrases(requirements, evidence):

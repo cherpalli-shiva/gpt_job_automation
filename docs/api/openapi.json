@@ -3,6 +3,11 @@
     "schemas": {
       "AnalysisReport": {
         "properties": {
+          "changed_bullets": {
+            "$ref": "#/components/schemas/ChangedBullets",
+            "description": "Count distinct rewritten work lines for each review state.",
+            "readOnly": true
+          },
           "changes": {
             "items": {
               "$ref": "#/components/schemas/Suggestion"
@@ -115,7 +120,8 @@
           "responsibilities",
           "keywords",
           "employers",
-          "changes"
+          "changes",
+          "changed_bullets"
         ],
         "title": "AnalysisReport",
         "type": "object"
@@ -228,6 +234,24 @@
           "possible"
         ],
         "title": "CategoryScore",
+        "type": "object"
+      },
+      "ChangedBullets": {
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "integer"
+          },
+          "proposed": {
+            "title": "Proposed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "proposed",
+          "approved"
+        ],
+        "title": "ChangedBullets",
         "type": "object"
       },
       "CreateProject": {
@@ -1003,6 +1027,10 @@
             "title": "Mode",
             "type": "string"
           },
+          "retried": {
+            "title": "Retried",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "pending",
@@ -1026,6 +1054,7 @@
           "mode",
           "status",
           "attempts",
+          "retried",
           "error",
           "created_at",
           "updated_at"
@@ -3453,6 +3482,115 @@
           }
         ],
         "summary": "Cancel",
+        "tags": [
+          "project processing"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/jobs/{job_id}/retry": {
+      "post": {
+        "description": "Requeue a failed or cancelled rules-based job once, preserving its ID.",
+        "operationId": "retry_job_api_v1_projects__project_id__jobs__job_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessingJob"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Usage quota reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Retry Job",
         "tags": [
           "project processing"
         ]
