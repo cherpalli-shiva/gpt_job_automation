@@ -30,9 +30,6 @@ export default function AnalysisReport({ project, result }) {
   if (report?.project_id === project.id && report.revision > project.revision) return <p role="status">This project changed in another session. <a href={'?project=' + project.id}>Reload project</a> to see its latest report.</p>
   if (!report || report.project_id !== project.id || report.revision !== project.revision) return <p role="status">Loading current alignment report…</p>
   const delta = report.proposed.total - report.original.total
-  const changedExperience = report.changes.filter(change =>
-    change.change_type === 'clarity' && ['experience', 'professional experience', 'work experience'].includes(change.section.toLowerCase())
-  )
   const reviewed = ['Compare', 'Export'].includes(project.workflow.step)
   const scores = reviewed ? versions : ['original']
   return <section className="re-panel re-report"><h3>Document alignment</h3>
@@ -50,7 +47,7 @@ export default function AnalysisReport({ project, result }) {
     <details><summary>Employer experience</summary>{!report.employers.length && <p>No employer records identified.</p>}
       {report.employers.map((row,i) => <section key={i}><h4>{row.employer || 'Employer unspecified'}</h4><p>Direct requirements · {row.direct_requirement_ids.map(id => report.requirements.find(r => r.id === id)?.phrase || id).join(', ') || 'None'}</p>
         {row.evidence_ids.map(id => <p key={id}>{report.evidence.find(e => e.id === id)?.text || id}</p>)}</section>)}</details>
-    {reviewed && <><h4>Enhancement summary</h4><p>{report.changes.length} suggested changes · {changedExperience.length} changed experience bullets · {report.changes.filter(s => s.decision === 'accepted').length} accepted</p>
+    {reviewed && <><h4>Enhancement summary</h4><p>{report.changes.length} suggested changes · {report.changed_bullets.proposed} changed bullets proposed · {report.changed_bullets.approved} approved bullets · {report.changes.filter(s => s.decision === 'accepted').length} accepted</p>
     <details><summary>Compare complete resumes</summary><div className="studio-layout">{['original','proposed'].map(key => <article className="resume-preview" key={key}><h3>{key} resume</h3><ResumeSections sections={report.sections[key]} /></article>)}</div></details>
     <details><summary>Final approved resume</summary><div className="resume-preview"><ResumeSections sections={report.sections.final}/></div></details></>}
     <p className="re-help">ApplyRix document alignment estimate · {report.methodology}</p>

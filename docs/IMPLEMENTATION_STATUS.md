@@ -1,5 +1,9 @@
 # Implementation status
 
+## Integrated staging
+
+Staging combines the approved platform UI, Resume Enhancer UI and backend. Migration 0011 is required. The workspace uses the backend for terminal-job retry, proposed and approved changed-bullet counts, and saved-version history. CI runs browser tests against the backend in the same checkout. The private Cloud preview uses an isolated PostgreSQL database and a fictional sample. Hosted staging deployment, live private-bucket cutover and paid model verification remain separate launch steps.
+
 ### Cursor frontend handover
 
 Recovered the public UI at 78775fe and the Resume Enhancer UI at 188dce2. The public sequence includes the V2 shell (9415819), responsive coverage (c08c2f9), approved branding and icon (49fac70, 80a33e9), marketing pages (1aa4238), progressive enhancement and auth styling (1361c80), mobile/report corrections (43d2987) and contrast (78775fe). The enhancer includes 4ee1d5d, 4ad759f and 5c7e96c, plus the public UI integrations through 188dce2. Cursor's local interrupted task and unpublished edits could not be inspected.

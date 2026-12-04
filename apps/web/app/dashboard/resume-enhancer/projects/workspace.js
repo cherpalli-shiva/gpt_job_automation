@@ -7,6 +7,7 @@ import JobStatus from './job-status'
 
 import { projectRequest as api } from '../project-request'
 import Processing from './processing'
+import VersionHistory from './version-history'
 import AnalysisReport, { ResumeSections, useAnalysisReport } from './analysis-report'
 
 function groupSuggestions(suggestions, employers) {
@@ -231,15 +232,7 @@ export default function Workspace({ resume, version, projectId, jobId }) {
         <details><summary>Preview tailored resume</summary><div className="resume-preview"><ResumeSections sections={project.preview} /></div></details>
         {workflow.step === 'Compare' && <p><button onClick={() => run(() => change('versions', {}))}>Save tailored version</button></p>}
       </section>}
-      {workflow.version > 0 && <section className="re-panel re-project-stage re-export" id="project-downloads" tabIndex={-1}>
-        <span className="re-icon"><Icon name="download" /></span><h3>Saved project versions</h3>
-        <p>Download a saved version. New edits won’t replace an earlier export.</p>
-        <ol className="re-list" reversed>{Array.from({length: workflow.version}, (_, index) => {
-          const number = workflow.version - index
-          return <li key={number}><strong>Version {number}</strong><div className="re-actions">{['pdf','docx'].map(kind =>
-            <a key={kind} href={`/api/projects/${project.id}/versions/${number}/${kind}`}>Download {kind.toUpperCase()}</a>)}<a download={`applyrix-report-v${number}.json`} href={`/api/projects/${project.id}/versions/${number}/report`}>Download analysis report</a></div></li>
-        })}</ol>
-      </section>}
+      {workflow.version > 0 && <VersionHistory key={project.id} projectId={project.id} version={workflow.version} />}
       {workflow.suggestions.some(s => s.decision === 'accepted') && <div className="re-panel"><details><summary>Interview preparation</summary>
         {workflow.suggestions.filter(s => s.decision === 'accepted').map(s => <p key={s.id}>What did you personally contribute, and how would you explain the evidence behind “{s.proposed}”?</p>)}</details></div>}
     </section>}

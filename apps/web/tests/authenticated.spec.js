@@ -10,6 +10,27 @@ function sampleDocument(sections = [{ heading: 'Skills', text: 'Python\nSQL' }],
   ], { cwd: service })
 }
 
+function seedCancelledJob(projectId, { revision, mode }) {
+  const service = process.env.APPLYRIX_TEST_SERVICE_DIR || '../../services/resume-enhancer'
+  const program = `
+import sys
+from sqlalchemy import text
+from storage import database
+
+with database().begin() as conn:
+    conn.execute(text("""INSERT INTO project_jobs (id, project_id, base_revision, mode, status)
+                         VALUES (gen_random_uuid(), :project, :revision, :mode, 'cancelled')"""),
+                 {"project": sys.argv[1], "revision": int(sys.argv[2]), "mode": sys.argv[3]})
+`
+  execFileSync('.venv/bin/python', ['-c', program, projectId, String(revision), mode], {
+    cwd: service,
+    env: {
+      ...process.env,
+      DATABASE_URL: process.env.APPLYRIX_BROWSER_DATABASE_URL || process.env.DATABASE_URL,
+    },
+  })
+}
+
 test('signed-in customer can import, tailor, export and restore a resume', async ({ page }) => {
   const original = sampleDocument()
   const title = 'Analyst fixture ' + Date.now()
@@ -228,17 +249,31 @@ for (const [width, format] of [[390, 'docx'], [1440, 'pdf']]) {
       if (shots) await page.screenshot({path:shots + '/intake-' + width + '.png',fullPage:true})
       if (format === 'docx') {
         await page.route(/\/api\/projects\/[^/]+\/jobs\/[^/]+$/, route => route.abort(), { times: 1 })
+        // Seed a terminal job before the worker can claim it. The retry and its result use real APIs.
+        await page.route(/\/api\/projects\/[^/]+\/jobs$/, async route => {
+          const projectId = new URL(route.request().url()).pathname.split('/').at(-2)
+          seedCancelledJob(projectId, route.request().postDataJSON())
+          await route.continue()
+        }, { times: 1 })
       }
       await page.getByRole('button', {name:'Analyze & Enhance Resume'}).click()
       await page.waitForURL(/projects\?project=.+&job=/)
       projectPath = '/api/projects/' + new URL(page.url()).searchParams.get('project')
-      if (format === 'docx') await page.getByRole('button', {name:'Retry status check'}).click()
+      if (format === 'docx') {
+        const jobPath = projectPath + '/jobs/' + new URL(page.url()).searchParams.get('job')
+        await page.getByRole('button', { name:'Retry status check' }).click()
+        await expect(page.getByRole('region', { name:'Enhancement processing' })).toContainText('cancelled')
+        await page.getByRole('button', { name:'Retry enhancement' }).click()
+        await expect.poll(async () => (await (await page.request.get(jobPath)).json()).retried).toBe(true)
+      }
       await expect(page.getByRole('region', {name:'Enhancement processing'})).toContainText('completed', {timeout:20000})
       const report = await (await page.request.get(projectPath + '/report')).json()
       const panel = page.locator('.re-report')
       await expect(panel.getByRole('row')).toHaveCount(8)
       await expect(panel).toContainText(report.proposed.total + '/100')
       await expect(panel).toContainText('Kubernetes')
+      expect(report.changed_bullets).toEqual({ proposed: 1, approved: 0 })
+      await expect(panel).toContainText('1 changed bullets proposed · 0 approved bullets')
       await expect(panel.locator('.re-score-ring')).toHaveCount(3)
       await expect(page.getByRole('heading', {name:/Alder Works · Experience/})).toBeVisible()
       if (shots) await panel.screenshot({path:shots + '/results-' + width + '.png'})
@@ -259,6 +294,13 @@ for (const [width, format] of [[390, 'docx'], [1440, 'pdf']]) {
       await page.getByRole('link', {name:'Download analysis report'}).click()
       const frozen = JSON.parse(await readFile(await (await request).path(),'utf8'))
       expect(frozen.changes.some(s => s.decision === 'accepted')).toBe(true)
+      expect(frozen.changed_bullets).toEqual({ proposed: 1, approved: 1 })
+      expect(Object.values(frozen.final.categories).reduce((sum, item) => sum + item.points, 0)).toBe(frozen.final.total)
+      const history = await (await page.request.get(projectPath + '/versions')).json()
+      expect(history.map(item => item.number)).toEqual([1])
+      await expect(page.locator('#project-downloads time')).toHaveAttribute('datetime', history[0].created_at)
+      const version = await (await page.request.get(projectPath + '/versions/1')).json()
+      expect(version.sections).toEqual(frozen.sections.final)
       expect(frozen.final.total).toBe((await (await page.request.get(projectPath + '/report')).json()).final.total)
       for (const [name, signature] of [['PDF','%PDF-'],['DOCX','PK']]) {
         const href = await page.getByRole('link',{name:'Download ' + name,exact:true}).getAttribute('href')
