@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import sampleScores from '../lib/resume-demo-scores.json' with { type: 'json' }
 import robots from '../app/robots'
 import sitemap from '../app/sitemap'
 import { pageMetadata } from '../lib/public-metadata'
@@ -105,7 +106,8 @@ test.describe('without JavaScript', () => {
       const panels = page.locator('.ar-demo-tour-panel')
       await expect(panels).toHaveCount(6)
       for (const panel of await panels.all()) await expect(panel).toBeVisible()
-      await expect(page.getByRole('link', { name: /download sample/i })).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Download sample PDF' })).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Download sample DOCX' })).toBeVisible()
     }
   })
 })
@@ -143,9 +145,19 @@ test('sample comparisons and role projects are interactive and keyboard accessib
   await steps.getByRole('tab', { name: /Input/ }).focus()
   await page.keyboard.press('End')
   await expect(steps.getByRole('tab', { name: /Export/ })).toHaveAttribute('aria-selected', 'true')
-  const download = page.waitForEvent('download')
-  await page.getByRole('link', { name: /download sample/i }).click()
-  expect((await download).suggestedFilename()).toMatch(/applyrix.*\.(txt|pdf|docx)$/i)
+  for (const [format, signature, contentType] of [
+    ['PDF', '%PDF-', 'application/pdf'],
+    ['DOCX', 'PK', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+  ]) {
+    const link = page.getByRole('link', { name: `Download sample ${format}` })
+    const response = await page.request.get(await link.getAttribute('href'))
+    expect(response.ok()).toBe(true)
+    expect(response.headers()['content-type']).toContain(contentType)
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature)
+    const download = page.waitForEvent('download')
+    await link.click()
+    expect((await download).suggestedFilename()).toBe(`applyrix-sample-resume.${format.toLowerCase()}`)
+  }
 })
 
 test('mobile FAQ, disclosure, and reduced motion preserve all content', async ({ page }) => {
@@ -167,14 +179,35 @@ test('mobile FAQ, disclosure, and reduced motion preserve all content', async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
 })
 
-test('sample scores animate on entry and evidence confirmation updates coverage', async ({ page }) => {
+test('sample scores animate and evidence confirmation updates the full analysis report', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/demo')
   const score = page.locator('.ar-demo-score')
   await expect(score).not.toHaveAttribute('data-score-entered', '')
   await score.scrollIntoViewIfNeeded()
   await expect(score).toHaveAttribute('data-score-entered', '')
-  await expect(score.getByText('Dashboard ownership and KPI definition need more context.', { exact: false })).toBeVisible()
-  await score.getByRole('checkbox', { name: /include confirmed sample notes/i }).check()
-  await expect(score.getByText(/dashboard ownership, KPI definition, and stakeholder briefings/i)).toBeVisible()
+  await expect(score.locator('.ar-demo-ring-arc').first()).toHaveCSS('animation-name', 'ar-demo-ring-in')
+  const control = score.getByRole('checkbox', { name: /include confirmed sample notes/i })
+  expect(sampleScores.methodology).toBe('document-alignment-v1')
+  const maxima = { skills: 30, experience: 25, keywords: 15, tools: 10, summary: 5, structure: 10, completeness: 5 }
+  for (const confirmed of [false, true, false]) {
+    await control.setChecked(confirmed)
+    const { original, proposed } = sampleScores[confirmed ? 'confirmed' : 'unconfirmed']
+    await expect(score.getByRole('status')).toContainText(`Proposed score ${confirmed ? 89 : 45} out of 100`)
+    await expect(score.locator('.ar-demo-ring-number')).toHaveText(['45 out of 100', `${confirmed ? 89 : 45} out of 100`])
+    await expect(score.locator('.ar-demo-metrics dt')).toHaveCount(Object.keys(maxima).length)
+    for (const [key, maximum] of Object.entries(maxima)) {
+      expect(proposed.categories[key].maximum).toBe(maximum)
+      await expect(score.locator(`[data-category="${key}"] .ar-demo-metric-value`)).toHaveText(
+        `Original: ${original.categories[key].points} → , proposed: ${proposed.categories[key].points}/${maximum} out of ${maximum}`,
+      )
+    }
+    await expect(score.locator('.ar-demo-skills section').first().getByRole('listitem')).toHaveText(proposed.present_skills)
+    await expect(score.locator('.ar-demo-skills section').last().getByRole('listitem')).toHaveText(
+      sampleScores.skills.filter(skill => !proposed.present_skills.includes(skill)),
+    )
+    await expect(score.locator('.ar-demo-responsibilities li').filter({ hasText: 'Maintain Tableau dashboards' })).toContainText(confirmed ? /Supported$/ : /Not supported$/)
+    await expect(score.locator('.ar-demo-suggestions li')).toHaveCount(confirmed ? 3 : 1)
+    await expect(score.locator('.ar-demo-suggestions').getByText('Power BI tracker', { exact: true })).toHaveCount(confirmed ? 1 : 0)
+  }
 })

@@ -1,52 +1,25 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
+import sample from '../../../lib/resume-demo.json'
+import sampleScores from '../../../lib/resume-demo-scores.json'
 import SiteIcon from '../site-icon'
 import './product-demos.css'
 
-const sample = {
-  candidate: 'Alex Morgan',
-  role: 'Data Analyst',
-  employer: 'Juniper Supply Co.',
-  target: 'Senior Data Analyst',
-  targetEmployer: 'Harbor & Pine',
-  original: 48,
-  enhanced: 86,
-  skills: ['SQL', 'Excel', 'Dashboards', 'Data quality'],
-  clarified: ['Tableau', 'KPI definition', 'Stakeholder communication'],
-  missing: ['Python'],
-  evidence: 'Built Tableau dashboards, defined the KPIs, and cut weekly reporting from 5 to 2 hours. Validated Excel data before publishing and briefed three operations leads on exceptions.',
-  bullets: [
-    {
-      original: 'Created reports and dashboards for weekly operations meetings.',
-      enhanced: [
-        ['Built ', false], ['Tableau dashboards', true], [' and ', false], ['defined KPIs', true],
-        [' for weekly operations reviews, cutting reporting time from ', false], ['5 to 2 hours', true], ['.', false],
-      ],
-      reason: 'Names the tool and the work, then quantifies the result using the sample’s own notes.',
-      keywords: 'Tableau · KPI definition',
-    },
-    {
-      original: 'Shared updates and checked spreadsheet data.',
-      enhanced: [
-        ['Validated Excel source data', true], [' before publishing weekly reports and ', false],
-        ['briefed three operations leads', true], [' on exceptions.', false],
-      ],
-      reason: 'Explains what the analyst checked and who used the findings.',
-      keywords: 'Data quality · Stakeholder communication',
-    },
-  ],
+const categoryLabels = {
+  skills: 'Skills',
+  experience: 'Experience',
+  keywords: 'Keywords',
+  tools: 'Tools',
+  summary: 'Summary',
+  structure: 'Structure',
+  completeness: 'Completeness',
 }
-
-const skillCount = sample.skills.length + sample.clarified.length + sample.missing.length
-const matchedCount = sample.skills.length + sample.clarified.length
-const scoreGain = sample.enhanced - sample.original
-const breakdown = [
-  { label: 'Skills & keywords', before: 20, after: 34, max: 40 },
-  { label: 'Experience relevance', before: 14, after: 23, max: 25 },
-  { label: 'Impact & evidence', before: 8, after: 16, max: 20 },
-  { label: 'Clarity & structure', before: 6, after: 13, max: 15 },
-]
+const originalSkills = sampleScores.unconfirmed.original.present_skills
+const confirmedSkills = sampleScores.confirmed.proposed.present_skills
+const addedSkills = confirmedSkills.filter(skill => !originalSkills.includes(skill))
+const sampleNotes = sample.bullets.flatMap(bullet => bullet.evidence ? [bullet.evidence] : [])
+const baselineChanges = sample.bullets.filter(bullet => !bullet.evidence)
 
 const projects = [
   { label: 'Data Analyst', company: sample.targetEmployer, focus: 'Show how you built dashboards, defined KPIs, and made reporting faster.', tags: ['SQL', 'Tableau', 'KPI definition'] },
@@ -63,22 +36,8 @@ const stages = [
   { label: 'Export', title: 'Download the tailored sample', icon: 'document' },
 ]
 
-const exportText = [
-  'APPLYRIX · FICTIONAL RESUME SAMPLE',
-  `Tailored for ${sample.target} at ${sample.targetEmployer}`,
-  '',
-  sample.candidate,
-  `${sample.role} | ${sample.employer}`,
-  '',
-  'EXPERIENCE',
-  ...sample.bullets.map(({ enhanced }) => `- ${enhanced.map(([text]) => text).join('')}`),
-  '',
-  `SKILLS: ${[...sample.skills, ...sample.clarified].join(', ')}`,
-].join('\n')
-const exportUrl = `data:text/plain;charset=utf-8,${encodeURIComponent(exportText)}`
-
 const fallbackStyles = `
-  .ar-demo .ar-demo-tablist, .ar-demo .ar-demo-branch, .ar-demo .ar-demo-tour-actions { display: none; }
+  .ar-demo .ar-demo-tablist, .ar-demo .ar-demo-branch, .ar-demo .ar-demo-tour-actions, .ar-demo .ar-demo-tour-progress, .ar-demo .ar-demo-confirm { display: none; }
   .ar-demo .ar-demo-tabpanel[data-active] { display: grid !important; }
 `
 
@@ -120,23 +79,22 @@ function Ring({ label, value, enhanced = false }) {
   </div>
 }
 
-function ScorePair() {
+function ScorePair({ scores = sampleScores.confirmed }) {
+  const delta = scores.proposed.total - scores.original.total
   return <div className="ar-demo-score-pair">
-    <Ring label="Original" value={sample.original} />
+    <Ring label="Original" value={scores.original.total} />
     <div className="ar-demo-score-delta">
       <span className="ar-demo-score-arrow"><Arrow /></span>
-      <span className="ar-demo-chip ar-demo-chip--good">+{scoreGain} points</span>
+      <span className={`ar-demo-chip ar-demo-chip--${delta > 0 ? 'good' : 'brand'}`}>{delta > 0 ? '+' : ''}{delta} points</span>
     </div>
-    <Ring label="Enhanced" value={sample.enhanced} enhanced />
+    <Ring label="Proposed" value={scores.proposed.total} enhanced />
   </div>
 }
 
-function MatchStats() {
+function MatchStats({ proposed, changeCount }) {
   return <dl className="ar-demo-stats">
-    <div><dt>Keyword coverage</dt><dd>
-      <span>{sample.skills.length}/{skillCount}</span><Arrow /><span className="ar-demo-sr"> to </span><span>{matchedCount}/{skillCount}</span>
-    </dd></div>
-    <div><dt>Bullets revised</dt><dd>{sample.bullets.length}</dd></div>
+    <div><dt>Skills matched</dt><dd>{proposed.present_skills.length}/{sampleScores.skills.length}</dd></div>
+    <div><dt>Suggested edits</dt><dd>{changeCount}</dd></div>
   </dl>
 }
 
@@ -158,13 +116,13 @@ function useScoreEntrance() {
 }
 
 function Tags({ items, tone = 'brand' }) {
-  return <ul className="ar-demo-tags">
+  return <ul className="ar-demo-tags" role="list">
     {items.map(item => <li className={`ar-demo-chip ar-demo-chip--${tone}`} key={item}>{item}</li>)}
   </ul>
 }
 
 function EnhancedBullet({ bullet }) {
-  return bullet.enhanced.map(([text, marked], index) => marked ? <mark key={index}>{text}</mark> : text)
+  return bullet.proposed.map(([text, marked], index) => marked ? <mark key={index}>{text}</mark> : text)
 }
 
 function useTabs(count) {
@@ -233,7 +191,7 @@ export function HeroDemo() {
     <div className="ar-demo-hero-context">
       <div className="ar-demo-context-card">
         <p className="ar-demo-kicker"><SiteIcon name="document" /> Original experience</p>
-        <p>{sample.bullets[0].original}</p>
+        <p>{sample.bullets[1].original}</p>
       </div>
       <div className="ar-demo-context-card ar-demo-context-card--target">
         <p className="ar-demo-kicker"><SiteIcon name="search" /> Target role</p>
@@ -247,9 +205,9 @@ const bulletVersions = [{ label: 'Original', icon: 'document' }, { label: 'Enhan
 
 export function BulletDemo() {
   const tabs = useTabs(bulletVersions.length)
-  const [bullet] = sample.bullets
+  const bullet = sample.bullets[1]
   return <div className="ar-demo ar-demo-frame ar-demo-bullet">
-    <FrameHeader icon="document" title="Resume bullet comparison" />
+    <FrameHeader icon="document" title="Resume bullet comparison" badge="Confirmed example" />
     <TabList tabs={tabs} items={bulletVersions} label="Resume bullet versions" className="ar-demo-segmented" />
     <TabPanel tabs={tabs} index={0} className="ar-demo-paper ar-demo-bullet-panel">
       <p className="ar-demo-kicker">Original bullet</p>
@@ -265,55 +223,105 @@ export function BulletDemo() {
   </div>
 }
 
-function ScoreBreakdown() {
+function ScoreBreakdown({ original, proposed }) {
   return <div className="ar-demo-paper ar-demo-breakdown">
     <div className="ar-demo-breakdown-head">
       <p className="ar-demo-kicker">Score breakdown</p>
-      <div className="ar-demo-legend"><span>Original</span><span>Enhanced</span></div>
+      <div className="ar-demo-legend"><span>Original</span><span>Proposed</span></div>
     </div>
     <dl className="ar-demo-metrics">
-      {breakdown.map(({ label, before, after, max }) => <div key={label}>
-        <dt>{label}</dt>
-        <dd>
-          <div className="ar-demo-meter" aria-hidden="true">
-            <span style={{ '--ar-demo-progress': `${before / max * 100}%` }} />
-            <span style={{ '--ar-demo-progress': `${after / max * 100}%` }} />
-          </div>
-          <span className="ar-demo-metric-value"><span className="ar-demo-sr">Original </span>{before}<span aria-hidden="true"> → </span><span className="ar-demo-sr">, enhanced </span>{after}<span aria-hidden="true">/{max}</span><span className="ar-demo-sr"> out of {max}</span></span>
-        </dd>
-      </div>)}
+      {Object.entries(categoryLabels).map(([category, label]) => {
+        const { points: before } = original.categories[category]
+        const { points: after, maximum } = proposed.categories[category]
+        return <div key={category} data-category={category}>
+          <dt>{label}</dt>
+          <dd>
+            <div className="ar-demo-meter" aria-hidden="true">
+              <span style={{ '--ar-demo-progress': `${before / maximum * 100}%` }} />
+              <span style={{ '--ar-demo-progress': `${after / maximum * 100}%` }} />
+            </div>
+            <span className="ar-demo-metric-value"><span className="ar-demo-sr">Original: </span>{before}<span aria-hidden="true"> → </span><span className="ar-demo-sr">, proposed: </span>{after}<span aria-hidden="true">/{maximum}</span><span className="ar-demo-sr"> out of {maximum}</span></span>
+          </dd>
+        </div>
+      })}
     </dl>
   </div>
+}
+
+function ScoreOverview({ scores, changeCount }) {
+  return <div className="ar-demo-score-layout">
+    <div className="ar-demo-score-summary">
+      <ScorePair scores={scores} />
+      <MatchStats proposed={scores.proposed} changeCount={changeCount} />
+    </div>
+    <ScoreBreakdown {...scores} />
+  </div>
+}
+
+function SkillsCoverage({ proposed, confirmed = false }) {
+  const matched = proposed.present_skills
+  const unsupported = sampleScores.skills.filter(skill => !matched.includes(skill))
+  return <div className="ar-demo-skills">
+    <section className="ar-demo-paper">
+      <h3 className="ar-demo-kicker"><SiteIcon name="check" /> Matched skills</h3>
+      <Tags items={matched} tone="good" />
+    </section>
+    <section className="ar-demo-paper">
+      <h3 className="ar-demo-kicker"><SiteIcon name="search" /> {confirmed ? 'Still missing' : 'Not yet supported'}</h3>
+      <Tags items={unsupported} tone="warn" />
+    </section>
+  </div>
+}
+
+function ResponsibilityCoverage({ proposed }) {
+  return <div className="ar-demo-paper ar-demo-responsibilities">
+    <h3 className="ar-demo-kicker">Responsibility coverage</h3>
+    <ul role="list">
+      {sampleScores.responsibilities.map(responsibility => {
+        const supported = proposed.responsibility_hits.includes(responsibility)
+        return <li key={responsibility}>
+          <span><SiteIcon name={supported ? 'check' : 'search'} />{responsibility}</span>
+          <span className={`ar-demo-chip ar-demo-chip--${supported ? 'good' : 'warn'}`}>{supported ? 'Supported' : 'Not supported'}</span>
+        </li>
+      })}
+    </ul>
+  </div>
+}
+
+function SuggestedChanges({ bullets, compact = false }) {
+  return <ol className="ar-demo-change-list">
+    {bullets.map(bullet => <li className="ar-demo-paper" key={bullet.original}>
+      <div className="ar-demo-tour-grid">
+        {!compact && <div><p className="ar-demo-kicker">Original</p><p>{bullet.original}</p></div>}
+        <div><p className="ar-demo-kicker">{compact ? bullet.keywords : 'Proposed'}</p><p><EnhancedBullet bullet={bullet} /></p></div>
+      </div>
+      {!compact && <p className="ar-demo-reason">{bullet.reason}</p>}
+    </li>)}
+  </ol>
 }
 
 export function ScoreDemo() {
   const ref = useScoreEntrance()
   const [includeNotes, setIncludeNotes] = useState(false)
-  const missing = includeNotes ? sample.missing : [...sample.clarified, ...sample.missing]
+  const scores = sampleScores[includeNotes ? 'confirmed' : 'unconfirmed']
+  const changes = includeNotes ? sample.bullets : baselineChanges
   return <div className="ar-demo ar-demo-frame ar-demo-score" ref={ref}>
     <FrameHeader icon="grid" title="Role match analysis" badge="Sample score" />
-    <div className="ar-demo-score-layout">
-      <div className="ar-demo-score-summary">
-        <ScorePair />
-        <MatchStats />
-      </div>
-      <ScoreBreakdown />
-    </div>
     <div className="ar-demo-paper ar-demo-evidence-control">
-      <label><input type="checkbox" checked={includeNotes} onChange={event => setIncludeNotes(event.target.checked)} />
-        Include confirmed sample notes in the evidence review
+      <label className="ar-demo-confirm"><input type="checkbox" checked={includeNotes} onChange={event => setIncludeNotes(event.target.checked)} />
+        Include confirmed sample notes
       </label>
-      <p>{sample.evidence}</p>
+      <details>
+        <summary>Read Alex’s sample evidence</summary>
+        <ul className="ar-demo-copy-list">{sampleNotes.map(note => <li key={note}>{note}</li>)}</ul>
+      </details>
     </div>
-    <div className="ar-demo-skills">
-      <div><p className="ar-demo-kicker">Matched skills</p><Tags items={includeNotes ? [...sample.skills, ...sample.clarified] : sample.skills} tone="good" /></div>
-      <div><p className="ar-demo-kicker">{includeNotes ? 'Still missing' : 'Not yet supported'}</p><Tags items={missing} tone="warn" /></div>
-    </div>
-    <div className="ar-demo-paper">
-      <p className="ar-demo-kicker">Responsibility coverage</p>
-      <p>{includeNotes ? 'Dashboard ownership, KPI definition, and stakeholder briefings have evidence in the sample notes.' : 'Weekly reporting has evidence. Dashboard ownership and KPI definition need more context.'}</p>
-    </div>
-    <p className="ar-demo-disclaimer">Illustrative scores only. The sample breakdown is not the live scoring model, an employer ATS result, or a predicted outcome.</p>
+    <p role="status" className="ar-demo-sr">{`Proposed score ${scores.proposed.total} out of 100. ${scores.proposed.present_skills.length} of ${sampleScores.skills.length} skills matched. ${changes.length} suggested ${changes.length === 1 ? 'edit' : 'edits'}.`}</p>
+    <ScoreOverview scores={scores} changeCount={changes.length} />
+    <SkillsCoverage proposed={scores.proposed} confirmed={includeNotes} />
+    <ResponsibilityCoverage proposed={scores.proposed} />
+    <div className="ar-demo-suggestions"><h3 className="ar-demo-kicker">Suggested changes</h3><SuggestedChanges bullets={changes} compact /></div>
+    <p className="ar-demo-disclaimer">Fictional example scored using the ApplyRix report categories. This is not an employer ATS score or an outcome prediction.</p>
   </div>
 }
 
@@ -337,76 +345,55 @@ export function ProjectsDemo() {
 function TourStage({ index }) {
   switch (index) {
     case 0:
-      return <>
-        <p>The tour starts with a fictional resume and notes that support the edits.</p>
-        <div className="ar-demo-tour-grid">
-          <div className="ar-demo-paper">
-            <p className="ar-demo-kicker"><SiteIcon name="document" /> Original resume</p>
-            <p className="ar-demo-project-title"><strong>{sample.candidate}</strong><br /><span>{sample.role} · {sample.employer}</span></p>
-            <ul className="ar-demo-copy-list">{sample.bullets.map(bullet => <li key={bullet.original}>{bullet.original}</li>)}</ul>
-          </div>
-          <div className="ar-demo-paper ar-demo-paper--enhanced">
-            <p className="ar-demo-kicker">Experience notes</p>
-            <p>{sample.evidence}</p>
-            <Tags items={sample.skills} />
-          </div>
-        </div>
-      </>
-    case 1:
-      return <>
-        <p>The job description gives the comparison a specific role to work against.</p>
+      return <div className="ar-demo-tour-grid">
         <div className="ar-demo-paper">
-          <p className="ar-demo-kicker"><SiteIcon name="search" /> Target posting</p>
-          <p className="ar-demo-project-title"><strong>{sample.target}</strong> <span>· {sample.targetEmployer}</span></p>
-          <p>Build Tableau dashboards with SQL and Excel, define KPIs, and communicate findings to stakeholders. The team also looks for data quality and Python skills.</p>
-          <Tags items={[...sample.skills, ...sample.clarified, ...sample.missing]} />
+          <p className="ar-demo-kicker"><SiteIcon name="document" /> Original resume</p>
+          <p className="ar-demo-project-title"><strong>{sample.candidate}</strong><br /><span>{sample.role} · {sample.employer}</span></p>
+          <Tags items={originalSkills} />
         </div>
-      </>
+        <div className="ar-demo-paper ar-demo-paper--enhanced">
+          <p className="ar-demo-kicker"><SiteIcon name="shield" /> Source preserved</p>
+          <p>{sample.bullets[1].original}</p>
+          <p>This wording stays in the original.</p>
+        </div>
+      </div>
+    case 1:
+      return <div className="ar-demo-paper">
+        <p className="ar-demo-project-title"><strong>{sample.target}</strong> <span>· {sample.targetEmployer}</span></p>
+        <div className="ar-demo-tour-grid">
+          {Object.entries(sample.job).slice(0, 2).map(([group, skills]) => <div className="ar-demo-job-group" key={group}>
+            <p className="ar-demo-kicker"><SiteIcon name="search" /> {group}</p>
+            <Tags items={skills} />
+          </div>)}
+        </div>
+      </div>
     case 2:
       return <>
-        <p>The original resume names {sample.skills.length} of the {skillCount} target skills. The sample notes support three more; Python has no supporting evidence.</p>
-        <div className="ar-demo-tour-grid">
-          <div className="ar-demo-paper">
-            <p className="ar-demo-kicker"><SiteIcon name="check" /> Already in the resume</p>
-            <Tags items={sample.skills} tone="good" />
-          </div>
-          <div className="ar-demo-paper ar-demo-paper--enhanced">
-            <p className="ar-demo-kicker"><SiteIcon name="spark" /> Can be made explicit</p>
-            <Tags items={sample.clarified} />
-            <p className="ar-demo-keyword"><strong>Unmatched:</strong> <span className="ar-demo-chip ar-demo-chip--warn">{sample.missing.join(', ')}</span></p>
-          </div>
+        <SkillsCoverage proposed={sampleScores.unconfirmed.original} />
+        <div className="ar-demo-paper ar-demo-paper--enhanced">
+          <p className="ar-demo-kicker"><SiteIcon name="spark" /> Additional skills supported by Alex’s notes</p>
+          <Tags items={addedSkills} />
         </div>
       </>
     case 3:
       return <>
-        <p>Two revised bullets increase the sample match by {scoreGain} points. The unsupported skill stays out.</p>
-        <div className="ar-demo-tour-grid">
-          <div className="ar-demo-score-summary"><ScorePair /><MatchStats /></div>
-          <ScoreBreakdown />
-        </div>
+        <p className="ar-demo-caption"><SiteIcon name="check" /> After sample evidence is confirmed</p>
+        <ScoreOverview scores={sampleScores.confirmed} changeCount={sample.bullets.length} />
       </>
     case 4:
-      return <>
-        <p>Compare the original and the suggested wording. Highlights show where the supported details were added or clarified.</p>
-        <ol className="ar-demo-change-list">
-          {sample.bullets.map(bullet => <li className="ar-demo-paper" key={bullet.original}>
-            <div className="ar-demo-tour-grid">
-              <div><p className="ar-demo-kicker">Original</p><p>{bullet.original}</p></div>
-              <div><p className="ar-demo-kicker">Enhanced</p><p><EnhancedBullet bullet={bullet} /></p></div>
-            </div>
-            <p className="ar-demo-reason"><strong>Why it changed:</strong> {bullet.reason}</p>
-          </li>)}
-        </ol>
-      </>
+      return <SuggestedChanges bullets={sample.bullets.slice(1, 2)} />
     case 5:
-      return <>
-        <p>The tailored sample includes both revised bullets. The original resume stays unchanged.</p>
-        <div className="ar-demo-paper ar-demo-export">
-          <span className="ar-demo-icon"><SiteIcon name="document" /></span>
-          <div><p className="ar-demo-project-title"><strong>{sample.candidate} · Tailored resume</strong></p><p>{sample.target} · Plain text (.txt)</p></div>
-          <a className="ar-demo-primary" href={exportUrl} download="applyrix-sample-resume.txt">Download sample <Arrow /></a>
+      return <div className="ar-demo-paper ar-demo-export">
+        <span className="ar-demo-icon"><SiteIcon name="document" /></span>
+        <div><p className="ar-demo-project-title"><strong>{sample.candidate} · Tailored resume</strong></p><p>Fictional example with confirmed edits</p></div>
+        <div className="ar-demo-export-actions">
+          {['pdf', 'docx'].map((format, index) => {
+            const filename = `applyrix-sample-resume.${format}`
+            return <a key={format} className={index === 0 ? 'ar-demo-primary' : 'ar-demo-secondary'}
+              href={`/samples/${filename}`} download={filename}><SiteIcon name="download" /> Download sample {format.toUpperCase()}</a>
+          })}
         </div>
-      </>
+      </div>
     default: return null
   }
 }
@@ -417,6 +404,7 @@ export function ProductTour() {
   return <div className="ar-demo ar-demo-frame ar-demo-tour">
     <FrameHeader icon="spark" title="Resume Enhancer walkthrough" badge="Sample data" />
     <TabList tabs={tabs} items={stages} label="Product tour stages" className="ar-demo-tour-tabs" number />
+    <div className="ar-demo-tour-progress" aria-hidden="true"><span style={{ '--ar-tour-progress': (tabs.index + 1) / stages.length }} /></div>
     {stages.map(({ title, icon }, index) => <TabPanel tabs={tabs} index={index} className="ar-demo-tour-panel" key={title}>
       <p className="ar-demo-kicker"><SiteIcon name={icon} /> Step {index + 1} of {stages.length}</p>
       <h3>{title}</h3>

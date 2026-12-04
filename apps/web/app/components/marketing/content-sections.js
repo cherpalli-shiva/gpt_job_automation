@@ -289,7 +289,7 @@ function TourContent() {
     <section className="mk-section mc-interactive" id="tour" aria-labelledby="tour-heading">
       <div className="mk-container">
         <Heading id="tour-heading" eyebrow="Sample workspace" heading="Walk through the project."
-          intro="Use the steps to see what the project shows you before and after you make a decision." />
+          intro="Follow Alex’s sample resume from import to export." />
         <ProductTour />
       </div>
     </section>
@@ -304,21 +304,21 @@ function DemoContent() {
     <section className="mk-section mc-interactive" id="alignment-demo" aria-labelledby="alignment-demo-heading">
       <div className="mk-container">
         <Heading id="alignment-demo-heading" eyebrow="01 · Match the role" heading="What changes when the evidence changes?"
-          intro="Compare the original and revised versions side by side. The sample shows which details the candidate’s notes support and which skills still lack evidence. It is not an official ATS score." />
+          intro="Confirm Alex’s fictional notes to see the score, coverage and suggested edits update together." />
         <ScoreDemo />
       </div>
     </section>
     <section className="mk-section mc-interactive mc-interactive-mint" id="bullet-demo" aria-labelledby="bullet-demo-heading">
       <div className="mk-container">
         <Heading id="bullet-demo-heading" eyebrow="02 · Review the wording" heading="Which version would you send?"
-          intro="Compare an original bullet with a sample rewrite. Look for clearer wording and the same underlying facts." />
+          intro="Switch between the original and a rewrite backed by confirmed sample evidence." />
         <BulletDemo />
       </div>
     </section>
     <section className="mk-section mc-interactive" id="demo-walkthrough" aria-labelledby="demo-walkthrough-heading">
       <div className="mk-container">
         <Heading id="demo-walkthrough-heading" eyebrow="03 · Follow the whole process" heading="Walk the sample from input to export."
-          intro="Explore each step, then download a plain-text copy of the fictional result." />
+          intro="Explore each step, then download the fictional result as a PDF or DOCX." />
         <ProductTour />
       </div>
     </section>
