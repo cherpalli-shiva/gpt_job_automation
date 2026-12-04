@@ -89,6 +89,7 @@ def cancel(project_id: UUID, job_id: UUID, owner: Owner):
             raise HTTPException(409, "This job is unavailable for cancellation.")
         return dict(row)
 
+
 @router.post("/{job_id}/retry", status_code=202, response_model=ProcessingJob,
              responses={404: {"description": "Project or job unavailable"},
                         409: {"description": "Job or project state prevents retry"}})
@@ -113,7 +114,6 @@ def retry_job(project_id: UUID, job_id: UUID, owner: Owner):
             "WHERE project_id=:project AND id=:id "
             f"RETURNING {PUBLIC}"
         ), params).mappings().one())
-
 
 
 def claim():

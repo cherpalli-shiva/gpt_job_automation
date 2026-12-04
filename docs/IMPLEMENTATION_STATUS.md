@@ -1,5 +1,9 @@
 # Implementation status
 
+## Backend completion batch
+
+Verified the authenticated Resume Enhancer workflow against PostgreSQL. The API now reports proposed and approved changed-bullet counts and permits one explicit retry of a failed or cancelled rules-based job. Migration 0011 must precede the API and worker rollout. DOCX table extraction, job description headings and evidence line indexing have regression coverage. The Render Blueprint is ready for a reviewed staging setup. See [backend readiness](BACKEND_READINESS.md#backend-completion-batch) for test results and hosting blockers.
+
 | Area | Status |
 | --- | --- |
 | Discovery, shared shell and catalog | Implemented on the existing branch baseline |

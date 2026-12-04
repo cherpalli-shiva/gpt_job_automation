@@ -1,0 +1,34 @@
+# Import only after approving an isolated staging deployment and its plan.
+services:
+  - type: web
+    name: applyrix-resume-api
+    runtime: docker
+    dockerContext: services/resume-enhancer
+    dockerfilePath: services/resume-enhancer/Dockerfile
+    autoDeployTrigger: "off"
+    healthCheckPath: /readyz
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: ENABLE_PAID_AI
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_ISSUER
+        sync: false
+  - type: worker
+    name: applyrix-resume-worker
+    runtime: docker
+    dockerContext: services/resume-enhancer
+    dockerfilePath: services/resume-enhancer/Dockerfile
+    dockerCommand: python -m project_jobs
+    autoDeployTrigger: "off"
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: ENABLE_PAID_AI
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_ISSUER
+        sync: false

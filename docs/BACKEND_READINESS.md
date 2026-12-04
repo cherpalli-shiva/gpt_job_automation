@@ -1,5 +1,13 @@
 # Backend integration readiness
 
+## Backend completion batch
+
+Migration 0011 was applied to fresh PostgreSQL databases. All 55 backend tests passed, including 10 synthetic role journeys, cross-user isolation, unsupported wording rejection, immutable exports, concurrent retries, and worker lease recovery. The ES256 test exercises JWT verification with synthetic JWKS. A separate local smoke test used the running Supabase Auth instance to issue a real token, then ran an authenticated PDF project through a non-root API and worker container with paid inference disabled.
+
+The parser now preserves merged and sparse DOCX table rows, recognizes numbered and typographic job description lists, and keeps line references aligned across newline formats. These fixes are for readable text and common heading patterns. OCR, arbitrary PDF reading order and unlabeled employer attribution remain limited. Employer groups only attach explicit labels from the evidence. Rule-based tailoring keeps claims grounded in the source. Provider success, failures, billing controls and unsupported claims are covered with transport doubles. Real model quality still needs an authorized evaluation.
+
+The container passed readiness and the [Render Blueprint](../render.yaml) has automatic deploys and paid inference disabled. Hosted Auth lifecycle verification, live private bucket policy and object cutover, and hosted deployment and recovery still require staging access and provisioning approval. PostgreSQL remains the private source of truth for originals.
+
 ## Authenticated workflow audit
 
 `POST /match` is a public stateless phrase comparison. The private document/project workflow is separate. The [Cursor integration contract](FRONTEND_API_CONTRACT.md) maps the audited Next.js pages and gateway paths to the FastAPI endpoints.

@@ -28,6 +28,21 @@ class DocumentError(ValueError):
     pass
 
 
+def table_lines(table):
+    """Keep populated cells in reading order and include merged cells once."""
+    seen = set()
+    for row in table.rows:
+        cells = []
+        for cell in row.cells:
+            if cell._tc in seen:
+                continue
+            seen.add(cell._tc)
+            if value := cell.text.strip():
+                cells.append(value)
+        if cells:
+            yield " | ".join(cells)
+
+
 def parse_document(data: bytes) -> tuple[str, str]:
     if not data or len(data) > MAX_UPLOAD_BYTES:
         raise DocumentError("Upload a PDF or DOCX of up to 5 MiB.")
@@ -56,7 +71,7 @@ def parse_document(data: bytes) -> tuple[str, str]:
                 if hasattr(item, "text"):
                     blocks.append(item.text)
                 else:
-                    blocks.extend(" | ".join(cell.text for cell in row.cells) for row in item.rows)
+                    blocks.extend(table_lines(item))
             headers, footers = [], []
             for section in document.sections:
                 for part, collected in ((section.header, headers), (section.footer, footers)):

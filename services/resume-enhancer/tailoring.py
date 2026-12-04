@@ -7,6 +7,11 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from analysis import TRANSFERABLE, contains_phrase
+from profile_review import EXPERIENCE
+
+PROJECT_HEADINGS = {"projects", "selected projects"}
+SUMMARY_HEADINGS = {"summary", "professional summary", "career summary", "profile"}
+REWRITABLE_HEADINGS = EXPERIENCE | PROJECT_HEADINGS | SUMMARY_HEADINGS
 
 SKILLS = {
     "Power BI": ("Microsoft Power BI",), "PostgreSQL": ("Postgres",),
@@ -68,12 +73,13 @@ def terms(line):
 JD_HEADINGS = {
     "required": ("required qualifications", "minimum qualifications", "required skills", "must have",
                  "requirements", "required"),
-    "preferred": ("preferred qualifications", "preferred skills", "nice to have", "preferred"),
-    "responsibilities": ("key responsibilities", "responsibilities", "what you will do", "what you’ll do"),
+    "preferred": ("preferred qualifications", "preferred skills", "nice to have", "nice-to-haves", "preferred"),
+    "responsibilities": ("key responsibilities", "responsibilities", "what you will do", "what you’ll do", "what you'll do", "your responsibilities"),
     "context": ("about the role", "about us", "context"),
 }
 JD_PREFIX = re.compile(r"^(" + "|".join(re.escape(h) for group in JD_HEADINGS.values() for h in group)
-                       + r")\b\s*:?", re.I)
+                       + r")\s*(?:[:：]\s*|$)", re.I)
+JD_BULLET = re.compile(r"^\s*(?:[•▪◦*–—-]|\d{1,3}[.)])\s*")
 PRIORITY = {heading: group for group, headings in JD_HEADINGS.items() for heading in headings}
 
 
@@ -82,7 +88,7 @@ def extract_requirements(description):
     seen = set()
     priority = "required"
     for line in description.splitlines():
-        line = line.strip(" \t•-")
+        line = JD_BULLET.sub("", line.strip(), count=1)
         if not line:
             continue
         heading = JD_PREFIX.match(line)
@@ -109,7 +115,7 @@ def extract_requirements(description):
 NON_FACTUAL = re.compile(
     r"\b(no|not|never|without|learning|studying|unfamiliar|aspiring|lack|lacks|lacking|"
     r"hope to|plan to|want to|interested in|seeking|job requires|would like to)\b|n[’']t\b", re.I)
-IDENTITY_ONLY = re.compile(r"^(?:name|employer|client|location|phone|email|website|portfolio|linkedin|github):"
+IDENTITY_ONLY = re.compile(r"^(?:name|employer|client|location|phone|email|website|portfolio|linkedin|github|job title|headline|employment dates|dates)\s*:"
                            r"|^\S+@\S+$|^https?://", re.I)
 
 
@@ -201,7 +207,7 @@ def propose(project_id, profile, matches, mode):
     proposals = []
     for claim in profile["evidence"]:
         heading = claim["section"].casefold()
-        if heading not in {"experience", "professional experience", "work experience", "projects", "summary", "professional summary"}:
+        if heading not in REWRITABLE_HEADINGS or IDENTITY_ONLY.search(claim["text"].strip()):
             continue
         requirements = [row["id"] for row in matches if row["classification"] == "direct"
                         and claim["id"] in row["evidence_ids"]]
@@ -246,7 +252,7 @@ def propose(project_id, profile, matches, mode):
             })
         else:
             work = next((c for c in profile["evidence"] if c["id"] in relevant and
-                         c["section"].casefold() in {"experience", "projects", "work experience", "professional experience"}
+                         c["section"].casefold() in EXPERIENCE | PROJECT_HEADINGS
                          and action_first(c["text"])), None)
             if work:
                 proposals.append({
@@ -292,7 +298,7 @@ def propose(project_id, profile, matches, mode):
         headings = [section["heading"] for section in profile["sections"]]
         relevant = {ref for row in matches if row["classification"] == "direct" for ref in row["evidence_ids"]}
         supporting = [claim for claim in profile["evidence"] if claim["id"] in relevant
-                      and claim["section"].casefold() in {"projects", "selected projects"}]
+                      and claim["section"].casefold() in PROJECT_HEADINGS]
         if supporting:
             heading = supporting[0]["section"]
             position = next((i for i, h in enumerate(headings) if h.casefold() not in
@@ -347,9 +353,11 @@ def render_sections(profile, suggestions):
         if suggestion["proposed"] not in wording_options(source["text"]) or suggestion["evidence_ids"] != [source["id"]]:
             raise ValueError("Suggestion no longer matches its confirmed evidence.")
         section = sections[source["section_index"]]
-        lines = section["text"].split("\n")
-        lines[source["line_index"]] = suggestion["proposed"]
-        section["text"] = "\n".join(lines)
+        lines = section["text"].splitlines(keepends=True)
+        index = source["line_index"]
+        # Preserve the original separator and use the same indexing as evidence_for.
+        lines[index] = suggestion["proposed"] + lines[index][len(source["text"]):]
+        section["text"] = "".join(lines)
     for item in suggestions:
         if item["decision"] != "accepted":
             continue
@@ -367,8 +375,7 @@ def render_sections(profile, suggestions):
             sections.append({"heading": "Additional experience", "text": source["text"]})
     for suggestion in suggestions:
         if suggestion["decision"] == "accepted" and suggestion["change_type"] == "summary_addition":
-            summary = next((part for part in sections if part["heading"].casefold() in
-                            {"summary", "professional summary"}), None)
+            summary = next((part for part in sections if part["heading"].casefold() in SUMMARY_HEADINGS), None)
             if summary:
                 summary["text"] += "\n" + suggestion["proposed"]
             else:

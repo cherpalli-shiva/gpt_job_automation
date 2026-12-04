@@ -293,3 +293,37 @@ def test_professional_wording_retains_quantities_and_tool_identity():
     assert polish("Performed analysis of 14 SQL Server reports on a daily basis.") == "Analyzed 14 SQL Server reports daily."
     assert organized_skills("Python; Microsoft Power BI; Power BI", {"Power BI"}) == "Power BI\nPython"
     assert organized_skills("Python; no AWS experience", {"AWS"}) is None
+
+
+def test_jd_lists_preserve_context_and_compound_qualifications():
+    rows = extract_requirements("Minimum qualifications:\n1. SQL, Python\n"
+                                "2) Required experience leading 6 projects\n"
+                                "Nice-to-haves:\n– Terraform\n"
+                                "What you'll do：\n▪ Track delivery risks")
+    assert [(row["id"], row["priority"], row["phrase"]) for row in rows] == [
+        ("R1", "required", "SQL"),
+        ("R2", "required", "Python"),
+        ("R3", "required", "Required experience leading 6 projects"),
+        ("R4", "preferred", "Terraform"),
+        ("R5", "responsibilities", "Track delivery risks"),
+    ]
+
+
+def test_rewrites_use_exact_line_positions_and_preserve_employer_labels():
+    sections = [{"heading": "Employment History", "text":
+                 "Employer: In Order To Analytics\r\nI developed SQL reports in order to review 8 cases."
+                 "\u2028Using SQL, I tracked 9 milestones.\n"}]
+    evidence = evidence_for(sections, "resume", 3)
+    assert [line["id"] for line in evidence] == [f"resume:v3:s1:l{i}" for i in (1, 2, 3)]
+    profile = {"sections": sections, "evidence": evidence}
+    rows = match_requirements(extract_requirements("Required: SQL"), evidence)
+    changes = propose("position-fixture", profile, rows, "targeted")
+    bullets = [change for change in changes if change["change_type"] == "clarity"]
+    assert [change["target_id"] for change in bullets] == ["resume:v3:s1:l2", "resume:v3:s1:l3"]
+    accepted = [{**change, "decision": "accepted"} for change in bullets]
+    assert render_sections(profile, accepted)[0]["text"] == (
+        "Employer: In Order To Analytics\r\nDeveloped SQL reports to review 8 cases."
+        "\u2028Tracked 9 milestones using SQL.\n"
+    )
+    assert all(change["target_id"] != "resume:v3:s1:l1"
+               for change in propose("position-fixture", profile, rows, "conservative"))
