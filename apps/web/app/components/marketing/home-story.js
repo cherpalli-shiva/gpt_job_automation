@@ -2,10 +2,10 @@ import Icon from '../site-icon'
 
 const trust = [
   ['document', 'Original preserved', 'Edits are saved as separate versions.'],
-  ['check', 'You approve changes', 'Review the wording before you save.'],
+  ['check', 'You approve changes', 'Review the wording before you save or apply.'],
   ['search', 'Evidence first', 'Compare against documented experience.'],
   ['download', 'PDF and DOCX', 'Import readable files and export saved versions.'],
-  ['shield', 'Private workspace', 'Saved resumes require an account.'],
+  ['shield', 'Private workspace', 'Saved work requires an account.'],
 ]
 
 const audiences = [
@@ -19,7 +19,7 @@ const audiences = [
 export function TrustStrip() {
   return <section className="mk-trust" aria-labelledby="trust-title">
     <div className="mk-container">
-      <h2 id="trust-title" className="mk-trust-title">Your experience. Your control.</h2>
+      <h2 id="trust-title" className="mk-trust-title">Your work. Your control.</h2>
       <ul>{trust.map(([icon, title, caption]) =>
         <li key={title}><span className="mk-trust-icon"><Icon name={icon} /></span>
           <div><strong>{title}</strong><p>{caption}</p></div></li>)}</ul>
@@ -50,8 +50,8 @@ export function ComingNext() {
     <div className="mk-container mk-coming-next" data-mk-reveal>
       <div>
         <p className="mk-eyebrow">Where ApplyRix is headed</p>
-        <h2 id="coming-title">A better resume is the first step.</h2>
-        <p>Resume Enhancer is our focus today. Job Application Automation and Email Automation are planned to help organize the work that comes next.</p>
+        <h2 id="coming-title">A complete search workspace.</h2>
+        <p>Resume Enhancer is available today. Discovery, matching, tracking, automation and recruiter assistance are being built as connected products.</p>
       </div>
       <a className="mk-button-secondary" href="/services">See the service roadmap <span aria-hidden="true">→</span></a>
     </div>

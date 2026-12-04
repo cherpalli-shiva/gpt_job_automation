@@ -1,34 +1,24 @@
 import { notFound } from 'next/navigation'
 import { pageMetadata } from '../../../lib/public-metadata'
-import { enabled, services } from '../../../lib/services'
-import { ResumeReview } from '../../components/marketing/service-catalog'
-import { MarketingBand } from '../../components/marketing/marketing-frame'
-import { BulletDemo, ProductTour, ProjectsDemo, ScoreDemo } from '../../components/marketing/product-demos'
-import { AutomationPreview, TrackerPreview } from '../../components/marketing/career-preview'
-import '../../homepage.css'
-import Icon from '../../components/site-icon'
+import { enabled, productStatus, services } from '../../../lib/services'
+import { AutomationPreview, DiscoveryPreview, RecruiterPreview, TrackerPreview } from '../../components/marketing/platform-previews'
+import { PlatformTour } from '../../components/marketing/platform-overview'
+import ResumeProduct from '../resume-product'
+import { ProductBreadcrumb, ProductLabel } from '../product-frame'
+import '../../components/marketing/platform-previews.css'
+import '../../components/marketing/platform-overview.css'
 
-const stages = [
-  {
-    icon: 'upload',
-    title: 'Import and review',
-    description: 'Bring in a text-readable PDF or DOCX up to 5 MiB. Check the extraction against your original, then edit or reorder sections if needed.',
-  },
-  {
-    icon: 'search',
-    title: 'Compare and tailor',
-    description: 'Add a target role and paste its job description. Review matches and gaps alongside your evidence, then accept or reject suggested edits.',
-  },
-  {
-    icon: 'document',
-    title: 'Save and export',
-    description: 'Save a tailored version for that role and export it as PDF or DOCX. Your original stays separate and unchanged.',
-  },
-]
+const guides = {
+  'job-discovery': { headline: 'Find a role worth a closer look.', preview: <DiscoveryPreview />, steps: ['Search by title, company and keyword.', 'Filter by location and Remote / Hybrid / On-site.', 'Save a role and view it in full.', 'Open the match analysis.'] },
+  'job-matching': { headline: 'See the fit behind a title.', preview: <DiscoveryPreview />, steps: ['Open a saved job.', 'Compare skills, experience and preferences.', 'Read the gaps.', 'Pick the recommended resume version.'] },
+  'job-application-automation': { headline: 'Prepare it. Review it.', preview: <AutomationPreview />, steps: ['Choose a discovered job and resume.', 'Request a tailored version.', 'Review truthful answers.', 'Approve a supported submission.', 'Save the result in Tracker.'] },
+  'application-tracker': { headline: 'Every application, one board.', preview: <TrackerPreview />, steps: ['Move a record to Saved or Preparing.', 'Track Applied → Interview → Offer.', 'Close in Rejected or Withdrawn with history.'] },
+  'recruiter-communication-assistant': { headline: 'Reply with the thread in view.', preview: <RecruiterPreview />, steps: ['Classify messages by job and stage.', 'Draft a reply in your words.', 'Set a follow-up reminder.'] },
+}
 
 function getService(slug) {
-  const service = services.find(entry => entry.slug === slug)
-  if (!service || (!enabled(service) && !service.preview)) notFound()
+  const service = services.find(entry => entry.slug === slug || entry.aliases?.includes(slug))
+  if (!service) notFound()
   return service
 }
 
@@ -38,98 +28,44 @@ export async function generateMetadata({ params }) {
   return pageMetadata(`/services/${service.slug}`, service.name, service.description)
 }
 
-function ResumeEnhancerPage({ service }) {
-  return <main className="marketing sc-service-page" id="main-content" tabIndex={-1}>
-    <header className="sc-product-hero">
-      <div className="mk-container">
-        <nav className="sc-breadcrumb" aria-label="Breadcrumb">
-          <a href="/services">All services</a>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{service.name}</span>
-        </nav>
-        <div className="sc-product-grid">
-          <div className="sc-product-copy">
-            <p className="mk-eyebrow"><Icon name="document" /> {service.name} <span className="sc-status">Preview</span></p>
-            <h1>Make your experience stand out. <span>Truthfully.</span></h1>
-            <p>Tailor your resume to a specific role. See how each suggested edit connects to your experience, and choose what makes it into your next version.</p>
-            <div className="mk-actions sc-product-actions">
-              <a className="button" href={service.route}>Open workspace <Icon name="outward" /></a>
-              <a className="mk-button-secondary" href="/demo">Try the sample demo</a>
-            </div>
-            <p className="sc-product-note"><Icon name="shield" /> Your original stays unchanged.</p>
-          </div>
-          <ResumeReview headingId="resume-example-title" />
-        </div>
-      </div>
-    </header>
-
-    <section className="mk-section sc-stages" aria-labelledby="resume-stages-title">
-      <div className="mk-container">
-        <div className="mk-heading">
-          <p className="mk-eyebrow">From upload to export</p>
-          <h2 id="resume-stages-title">One resume. Three clear steps.</h2>
-        </div>
-        <ol className="sc-stage-list">
-          {stages.map(({ icon, title, description }, index) => <li key={title}>
-            <div className="sc-stage-meta">
-              <span className="sc-service-icon"><Icon name={icon} /></span>
-              <span aria-hidden="true">0{index + 1}</span>
-            </div>
-            <h3>{title}</h3>
-            <p>{description}</p>
-          </li>)}
-        </ol>
-        <p><a className="mk-link" href="/how-it-works">See the complete workflow <span aria-hidden="true">→</span></a></p>
-      </div>
-    </section>
-
-      <MarketingBand id="before-after" label="See the difference" title="A stronger bullet, backed by the same facts."
-        description="Switch between versions to see exactly what changed and why the wording is more useful." tone="mint">
-        <BulletDemo />
-      </MarketingBand>
-      <MarketingBand id="alignment-demo" label="Alignment dashboard" title="Know what fits. Know what needs a closer look."
-        description="A single number isn’t the whole story. Explore the evidence, skills, and responsibilities behind this sample result.">
-        <ScoreDemo />
-      </MarketingBand>
-
-
-      <MarketingBand id="independent-projects" label="Independent projects" title="One resume, multiple opportunities."
-        description="Use a saved resume as the starting point for different roles. Each project keeps its own target, decisions, and exports. The original stays unchanged." tone="mint">
-        <ProjectsDemo />
-      </MarketingBand>
-
-      <MarketingBand id="product-tour" label="Interactive walkthrough" title="Take it for a test drive."
-        description="Follow a fictional analyst from import to export. The tour never asks you to provide a document." tone="tint">
-        <ProductTour />
-        <p><a className="mk-link" href="/demo">Open the standalone demo <span aria-hidden="true">→</span></a></p>
-      </MarketingBand>
-    <p className="mk-container"><a href="/product-tour">Take the product tour</a></p>
-    <section className="mk-section sc-service-next" aria-labelledby="resume-next-title">
-      <div className="mk-container sc-next-layout">
-        <div className="mk-heading">
-          <p className="mk-eyebrow">A draft you control</p>
-          <h2 id="resume-next-title">Start with the resume you have.</h2>
-          <p>Role alignment helps you review your resume. It doesn’t predict how an ATS or employer will evaluate it.</p>
-        </div>
-        <a className="button" href={service.route}>Start in Resume Studio <Icon name="outward" /></a>
-      </div>
-    </section>
-  </main>
-}
-
 export default async function Service({ params }) {
   const { slug } = await params
   const service = getService(slug)
-  if (service.id === 'resume-enhancer') return <ResumeEnhancerPage service={service} />
-
-  return <main className="marketing" id="main-content" tabIndex={-1}>
-    <section className="mk-section"><div className="mk-container"><a className="mk-link" href="/services">← All services</a>
-      <header className="mk-heading"><p className="mk-eyebrow">Planned service · Interactive preview</p>
-        <h1>{service.name}</h1><p>{service.description}</p>
-        <p>{service.id === 'application-tracker' ? 'Move the fictional applications between stages. Changes last until you leave the page.' :
-          'Walk through a fictional application. This preview sends no applications or messages to employers.'}</p>
-      </header>
-      {service.id === 'application-tracker' ? <TrackerPreview /> : <AutomationPreview />}
-    </div></section>
+  if (service.id === 'resume-enhancer') return <ResumeProduct service={service} />
+  const guide = guides[service.id]
+  const workspace = enabled(service)
+  return <main className="marketing sc-service-page" id="main-content" tabIndex={-1}>
+    <header className="sc-product-hero">
+      <div className="mk-container">
+        <ProductBreadcrumb service={service} />
+        <div className="sc-product-grid">
+          <div className="sc-product-copy">
+            <ProductLabel service={service} />
+            <h1>{guide.headline}</h1>
+            <p>{service.description} This page is a guided preview with fictional data.</p>
+            <div className="mk-actions sc-product-actions">
+              <a className="button" href="/product-tour">Take the platform tour →</a>
+              {workspace ? <a className="mk-button-secondary" href={service.route}>Open workspace</a> : <a className="mk-button-secondary" href="/demo">Try the sample demo</a>}
+            </div>
+            <p className="sc-product-note">{productStatus(service)} · {workspace ? 'Workspace available when accounts are configured.' : 'Not yet available as a live service.'}</p>
+          </div>
+        </div>
+      </div>
+    </header>
+    <section className="mk-section" aria-labelledby="preview-title">
+      <div className="mk-container">
+        <div className="mk-heading"><p className="mk-eyebrow">Interactive preview</p><h2 id="preview-title">Try the workflow with sample data.</h2><p>Nothing here connects to an employer, submits an application, or sends a message.</p></div>
+        {guide.preview}
+        <ol className="sc-stage-list">
+          {guide.steps.map((step, i) => <li key={step}><p><strong>Step {i + 1}:</strong> {step}</p></li>)}
+        </ol>
+      </div>
+    </section>
+    <section className="mk-section mk-section--white" aria-labelledby="tour-title">
+      <div className="mk-container">
+        <div className="mk-heading"><p className="mk-eyebrow">End to end</p><h2 id="tour-title">See it in the full journey.</h2></div>
+        <PlatformTour />
+      </div>
+    </section>
   </main>
 }

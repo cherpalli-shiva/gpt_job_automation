@@ -47,8 +47,8 @@ test('all public routes and document links resolve, without allowing preview ind
   expect(failure).toEqual([])
   expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /')
   expect(await (await request.get('/sitemap.xml')).text()).not.toContain('<loc>')
-  expect((await request.get('/services/job-automation')).status()).toBe(404)
-  expect((await request.get('/services/email-automation')).status()).toBe(404)
+  expect((await request.get('/services/job-automation')).status()).toBe(200)
+  expect((await request.get('/services/email-automation')).status()).toBe(200)
 })
 
 for (const width of [375, 390, 430, 768, 1024, 1440, 1920]) {
@@ -101,7 +101,12 @@ test.describe('without JavaScript', () => {
       await expect(page.getByRole('main').getByRole('heading', { level: 1 }), route).toBeVisible()
     }
 
-    for (const route of ['/services/resume-enhancer', '/product-tour', '/demo']) {
+    await page.goto('/')
+    const platformStages = page.locator('.po-stage')
+    await expect(platformStages).toHaveCount(6)
+    for (const stage of await platformStages.all()) await expect(stage).toBeVisible()
+
+    for (const route of ['/product-tour', '/demo']) {
       await page.goto(route)
       const panels = page.locator('.ar-demo-tour-panel')
       await expect(panels).toHaveCount(6)
@@ -139,7 +144,7 @@ test('sample comparisons and role projects are interactive and keyboard accessib
   await roles.getByRole('tab', { name: 'Software Engineer' }).click()
   await expect(page.getByRole('tabpanel', { name: 'Software Engineer' })).toContainText('transfers')
 
-  await page.getByRole('link', { name: 'Take the product tour', exact: true }).first().click()
+  await page.goto('/demo')
   const steps = page.getByRole('tablist', { name: 'Product tour stages' })
   await expect(steps.getByRole('tab')).toHaveCount(6)
   await steps.getByRole('tab', { name: /Input/ }).focus()
@@ -214,15 +219,13 @@ test('sample scores animate and evidence confirmation updates the full analysis 
 })
 
 test('explore a fictional application from discovery through tracking', async ({ page }) => {
-  await page.goto('/')
-  const workspace = page.getByRole('region', { name: 'Job search dashboard preview' })
-  await workspace.getByRole('button', { name: 'Track', exact: true }).click()
-  await expect(workspace).toContainText('Plan the follow-up')
   await page.goto('/services/job-application-automation')
-  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Continue' }).click()
-  await page.getByRole('button', { name: 'Approve simulated submission' }).click()
-  await expect(page.getByRole('button', { name: 'Restart preview' })).toBeVisible()
+  for (const action of ['Use this opportunity', 'Use this version', 'Preview enhancement', 'Review application', 'Continue to approval', 'Approve sample', 'Simulate submission', 'Save sample status']) {
+    await page.getByRole('button', { name: new RegExp(action) }).click()
+  }
+  await expect(page.getByRole('button', { name: /Restart preview/ })).toBeVisible()
   await page.goto('/services/application-tracker')
-  await page.getByLabel('Move Analytics Engineer').selectOption('Offer')
-  await expect(page.locator('.career-board section').filter({ has: page.getByRole('heading', { name: 'Offer', exact: true }) })).toContainText('Analytics Engineer')
+  await page.getByLabel('Move to stage').selectOption('Offer')
+  await expect(page.getByRole('status')).toContainText('Reed & Finch moved to Offer in this preview.')
+  await expect(page.locator('.pp-lane', { has: page.getByText('Offer', { exact: true }) })).toContainText('Reed & Finch')
 })

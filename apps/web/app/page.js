@@ -1,11 +1,17 @@
-import Icon from './components/site-icon'
 import { pageMetadata } from '../lib/public-metadata'
+import { ConversionSection, PricingSection } from './components/marketing/content-sections'
+import PlatformFAQ from './components/marketing/platform-faq'
+import { Audiences, ComingNext, TrustStrip } from './components/marketing/home-story'
 import { MarketingBand } from './components/marketing/marketing-frame'
-import { CareerPreview } from './components/marketing/career-preview'
-import { ServiceCatalog } from './components/marketing/service-catalog'
+import Motion from './components/marketing/motion'
+import { PlatformDashboard, PlatformTour, PlatformWorkflow } from './components/marketing/platform-overview'
+import { AutomationPreview, DiscoveryPreview, RecruiterPreview, TrackerPreview } from './components/marketing/platform-previews'
+import { FeaturedResume, ServiceCatalog } from './components/marketing/service-catalog'
 import './homepage.css'
+import './components/marketing/platform-overview.css'
+import './components/marketing/platform-previews.css'
 
-export const metadata = pageMetadata('/', 'Your job search workspace', 'Discover, match, tailor, review, apply and track your opportunities with ApplyRix.')
+export const metadata = pageMetadata('/', 'Your entire job search. One intelligent workspace.', 'ApplyRix connects job discovery, matching, resume tailoring, application prep and tracking. Resume Enhancer is available today; explore the platform tour and sample demos.')
 
 export default function Home() {
   return <main className="marketing" id="main-content" tabIndex={-1}>
@@ -14,31 +20,55 @@ export default function Home() {
         <div className="mk-hero-copy">
           <p className="mk-eyebrow">Your entire job search. One intelligent workspace.</p>
           <h1 id="home-headline">Your next move<br className="mk-hero-break" />{' '}starts with <span>clarity.</span></h1>
-          <p className="mk-hero-lead">Find promising roles, understand your fit and prepare each application. Keep the resume, recruiter conversation and next step with the opportunity.</p>
+          <p className="mk-hero-lead">Discover relevant opportunities, tailor your resume, streamline job applications and track your entire job search in one intelligent workspace.</p>
           <div className="mk-actions">
-            <a className="button" href="#services">Explore ApplyRix <Icon name="outward" /></a>
+            <a className="button" href="#services">Explore ApplyRix</a>
             <a className="mk-button-secondary" href="/product-tour">Take the product tour <span aria-hidden="true">→</span></a>
           </div>
-          <p className="mk-hero-note">Explore the workflow with a fictional candidate and role.</p>
+          <p className="mk-hero-note">Resume Enhancer is available today.</p>
         </div>
-        <div className="mk-hero-product"><CareerPreview /></div>
+        <div className="mk-hero-product"><PlatformDashboard /></div>
       </div>
     </section>
-    <ServiceCatalog title="Your job search, from discovery to follow-up." description="Explore the workspace and see which tools are available today." />
-    <MarketingBand id="candidates" title="Where are you in your search?" tone="tint">
-      <div className="platform-use"><article><h3>Exploring a career change</h3><p>Compare transferable experience with a target role before investing time in an application.</p></article>
-        <article><h3>Preparing to apply</h3><p>Review the language in a tailored resume and keep a separate version for each employer.</p></article>
-        <article><h3>Managing interviews</h3><p>Explore how a tracker can keep upcoming conversations and follow-ups visible.</p></article></div>
-    </MarketingBand>
-    <MarketingBand id="availability" title="Availability and pricing">
-      <p>Try the public samples for free. Resume Enhancer uses a configured account workspace. The other services are planned. Paid plans and prices have yet to be announced.</p>
-      <a className="mk-link" href="/pricing">View pricing information →</a>
-    </MarketingBand>
-    <MarketingBand id="faq" title="Common questions" tone="mint">
-      <details><summary>Which tools can I use today?</summary><p>Resume Enhancer supports reviewing a resume, tailoring it to a role and exporting an approved version. Discovery, matching, automation, tracking and recruiter communication are planned.</p></details>
-      <details><summary>Who approves an application?</summary><p>You review the resume and answers. The automation preview shows where a supported integration would ask for your approval.</p></details>
-      <details><summary>Can I explore without uploading a resume?</summary><p>Yes. The public previews use fictional roles and candidate records.</p></details>
-    </MarketingBand>
-    <MarketingBand id="start" title="Pick your next step."><a className="button" href="/services">Explore the service catalog →</a></MarketingBand>
+    <TrustStrip />
+    <Motion>
+      <section id="services" className="mk-section" tabIndex={-1} aria-labelledby="home-services-title">
+        <div className="mk-container" data-mk-reveal>
+          <header className="mk-heading">
+            <p className="mk-eyebrow">The complete ecosystem</p>
+            <h2 id="home-services-title">Six products. One workspace.</h2>
+            <p>Discovery, matching, tailoring, applications and follow-up now live together. Products marked “Planned” are interactive previews, not live services.</p>
+          </header>
+          <ServiceCatalog />
+        </div>
+      </section>
+      <PlatformWorkflow />
+      <MarketingBand id="discovery-matching" label="Job Discovery & Matching" title="Find it. Check the fit."
+        description="Search fictional listings, save a role, and see how it stacks up against sample skills, experience and preferences. Preview data only.">
+        <DiscoveryPreview />
+      </MarketingBand>
+      <FeaturedResume />
+      <MarketingBand id="automation" label="Job Application Automation · Planned" title="Prepare it. Review it. Send it with confidence."
+        description="Walk a planned eight-step workflow where you always review the packet before any supported submission.">
+        <AutomationPreview />
+      </MarketingBand>
+      <MarketingBand id="tracker" label="Application Tracker · Planned" title="Keep every application moving."
+        description="Move a fictional application through Saved, Preparing, Ready to Apply, Applied, Interview, Offer and closed stages.">
+        <TrackerPreview />
+      </MarketingBand>
+      <MarketingBand id="platform-tour" label="Unified workspace" title="One flow, start to finish."
+        description="Follow a fictional application from discovery to tracking, or open the detailed Resume Enhancer walkthrough.">
+        <PlatformTour />
+      </MarketingBand>
+      <MarketingBand id="recruiter" label="Recruiter Communication Assistant · Planned" title="Reply in context."
+        description="Preview how recruiter threads, suggested drafts and follow-up reminders could stay tied to an application.">
+        <RecruiterPreview />
+      </MarketingBand>
+      <Audiences />
+      <PricingSection />
+      <ComingNext />
+      <PlatformFAQ />
+      <ConversionSection eyebrow="Start today" heading="Your entire job search starts here." intro="Explore Resume Enhancer today. See the full platform in the tour." actions={[{href:'/services/resume-enhancer',label:'Try Resume Enhancer'},{href:'/demo',label:'Explore the demo'}]} />
+    </Motion>
   </main>
 }

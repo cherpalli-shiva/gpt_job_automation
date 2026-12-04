@@ -1,0 +1,66 @@
+.site-header--public .pn-menu {
+  width: min(30rem, 80vw);
+  padding: .55rem;
+}
+.site-header--public .pn-directory {
+  justify-content: space-between;
+  background: var(--selection);
+  color: var(--action-hover);
+}
+.pn-product-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .15rem;
+  margin: .4rem 0 0;
+  padding: 0;
+}
+.site-header--public .pn-product-list a {
+  display: grid;
+  align-content: center;
+  gap: .2rem;
+  height: 100%;
+  padding: .65rem .55rem;
+  line-height: 1.3;
+}
+.pn-product-list small { font-size: .73rem; font-weight: 550; color: var(--secondary-text); }
+.pn-footer .mk-footer-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 2.45fr); }
+.pn-footer nav { grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr)); }
+.pn-footer nav a { padding-block: .3rem; line-height: 1.4; }
+.pn-footer .pn-sign-in {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  color: var(--surface);
+  font-size: var(--small);
+  font-weight: 650;
+}
+@media (min-width: 961px) {
+  .site-header--public nav { flex-wrap: nowrap; }
+  .site-header--public .site-nav-links,
+  .site-header--public .site-nav-actions { flex-wrap: nowrap; }
+}
+@media (max-width: 960px) {
+  .site-header--public .pn-menu { width: auto; margin-inline: 0; }
+  /* The shared mobile navigation starts above the base toggle's 920px breakpoint. */
+  .site-header--public .site-menu-toggle {
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    color: var(--ink); background: var(--surface); border: 1px solid var(--control-border);
+  }
+  .site-header--public .site-menu-toggle span {
+    width: 1.2rem; height: 2px; background: currentColor;
+    box-shadow: 0 -6px currentColor, 0 6px currentColor;
+  }
+  .pn-footer .mk-footer-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .pn-footer nav { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+}
+@media (max-width: 580px) {
+  .pn-product-list { grid-template-columns: minmax(0, 1fr); }
+  .site-header--public .pn-product-list a {
+    display: flex; justify-content: space-between; gap: .6rem;
+  }
+  .pn-product-list small { text-align: end; }
+}
