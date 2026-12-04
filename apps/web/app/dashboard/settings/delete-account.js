@@ -10,7 +10,7 @@ export default function DeleteAccount() {
     <form action={submit} className="account-form">
       <label>Current password<input name="password" type="password" autoComplete="current-password" required /></label>
       <label>Type DELETE MY ACCOUNT to confirm<input name="confirmation" required autoComplete="off" /></label>
-      <button disabled={pending}>Permanently delete account</button>
+      <button className="button-danger" disabled={pending}>Permanently delete account</button>
       <p role="status">{state.message}</p>
     </form>
   </details>

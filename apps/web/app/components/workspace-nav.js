@@ -3,20 +3,21 @@
 import { usePathname } from 'next/navigation'
 import { signOut } from '../auth/actions'
 import Brand from './brand'
+import Icon from './icon'
 import useMenuDisclosure from './use-menu-disclosure'
 
 const destinations = [
-  ['/dashboard', 'Overview', '⌂'],
-  ['/services', 'All services', '▦'],
-  ['/dashboard/resume-enhancer', 'Resume Studio', '▤'],
-  ['/dashboard/resume-enhancer/projects', 'Enhancement projects', '✦'],
+  ['/dashboard', 'Overview', 'home'],
+  ['/services', 'All services', 'grid'],
+  ['/dashboard/resume-enhancer', 'Resume Studio', 'document'],
+  ['/dashboard/resume-enhancer/projects', 'Enhancement projects', 'spark'],
 ]
 
 export default function WorkspaceNav({ signedIn, administrator }) {
   const path = usePathname()
   const { expanded, setExpanded, wrapper, toggle } = useMenuDisclosure()
-  const links = signedIn ? [...destinations, ['/dashboard/settings', 'Settings', '⚙']] : destinations.slice(0, 2)
-  if (administrator) links.push(['/admin', 'Admin', '◇'])
+  const links = signedIn ? [...destinations, ['/dashboard/settings', 'Settings', 'settings']] : destinations.slice(0, 2)
+  if (administrator) links.push(['/admin', 'Admin', 'shield'])
   const currentLabel = links.find(([url]) => path === url)?.[1] ?? (path === '/dashboard/resume' ? 'Resume comparison' : null)
 
   return <>
@@ -30,7 +31,7 @@ export default function WorkspaceNav({ signedIn, administrator }) {
         <nav aria-label="Workspace navigation" id="workspace-navigation" data-expanded={expanded}>
           <p className="workspace-menu-label">Your workspace</p>
           {links.map(([url, name, icon]) => <a key={url} href={url} aria-current={path === url ? 'page' : undefined}>
-            <span aria-hidden="true">{icon}</span>{name}
+            <Icon name={icon} />{name}
           </a>)}
           {signedIn && <form action={signOut}><button className="text-button">Sign out</button></form>}
         </nav>
