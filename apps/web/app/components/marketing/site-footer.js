@@ -4,7 +4,7 @@ import { enabled, services } from '../../../lib/services'
 const groups = [
   ['Product', [
     ['/services', 'Services'], ['/services/resume-enhancer', 'Resume Enhancer'],
-    ['/features', 'Features'], ['/product-tour', 'Product Tour'], ['/pricing', 'Pricing'],
+    ['/services/job-application-automation', 'Application Automation'], ['/services/application-tracker', 'Application Tracker'], ['/features', 'Features'], ['/product-tour', 'Product Tour'], ['/pricing', 'Pricing'],
   ]],
   ['Company', [['/about', 'About'], ['/contact', 'Contact']]],
   ['Resources', [['/help', 'Help Center'], ['/faq', 'FAQ'], ['/resources', 'Resources'], ['/blog', 'Blog']]],

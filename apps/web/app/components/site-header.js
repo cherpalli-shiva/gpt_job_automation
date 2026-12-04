@@ -36,7 +36,7 @@ export default function SiteHeader({ resumeEnabled = true, accountEnabled = fals
     <a className="mk-skip" href="#main-content">Skip to content</a>
     {landing && <div className="site-announcement">
       <strong>Product preview</strong>
-      <a href="/demo">Try the Resume Enhancer demo <span aria-hidden="true">↗</span></a>
+      <a href="/services/application-tracker">Explore the application board <span aria-hidden="true">↗</span></a>
     </div>}
     <header className="site-header site-header--public" ref={wrapper}>
       <Brand />
@@ -64,7 +64,8 @@ export default function SiteHeader({ resumeEnabled = true, accountEnabled = fals
             <div className="mk-services-menu" id="services-navigation" hidden={!services.expanded}>
               <a href="/services" aria-current={path === '/services' ? 'page' : undefined}>All services</a>
               {resumeEnabled && <a href="/services/resume-enhancer" aria-current={path === '/services/resume-enhancer' ? 'page' : undefined}>Resume Enhancer</a>}
-              <p>Job Application and Email Automation are coming soon.</p>
+              <a href="/services/job-application-automation">Job Application Automation</a>
+              <a href="/services/application-tracker">Application Tracker</a>
             </div>
           </div>
           {links.map(([url, name]) =>

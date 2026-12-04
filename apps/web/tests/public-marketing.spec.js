@@ -5,7 +5,7 @@ import sitemap from '../app/sitemap'
 import { pageMetadata } from '../lib/public-metadata'
 
 const publicPaths = [
-  '/', '/services', '/services/resume-enhancer', '/features', '/how-it-works', '/product-tour',
+  '/', '/services', '/services/resume-enhancer', '/services/application-tracker', '/services/job-application-automation', '/features', '/how-it-works', '/product-tour',
   '/demo', '/pricing', '/about', '/contact', '/faq', '/help', '/resources', '/blog',
   '/privacy', '/terms', '/login', '/signup', '/forgot-password',
 ]
@@ -101,7 +101,7 @@ test.describe('without JavaScript', () => {
       await expect(page.getByRole('main').getByRole('heading', { level: 1 }), route).toBeVisible()
     }
 
-    for (const route of ['/', '/product-tour', '/demo']) {
+    for (const route of ['/services/resume-enhancer', '/product-tour', '/demo']) {
       await page.goto(route)
       const panels = page.locator('.ar-demo-tour-panel')
       await expect(panels).toHaveCount(6)
@@ -123,7 +123,7 @@ test('all account forms load the branded layout and touch-sized controls', async
 })
 
 test('sample comparisons and role projects are interactive and keyboard accessible', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/services/resume-enhancer')
   const comparison = page.getByRole('tablist', { name: 'Resume bullet versions' })
   const original = comparison.getByRole('tab', { name: 'Original' })
   const enhanced = comparison.getByRole('tab', { name: 'Enhanced' })
@@ -167,6 +167,7 @@ test('mobile FAQ, disclosure, and reduced motion preserve all content', async ({
   await expect(page.locator('#home-headline')).toBeVisible()
   const heroAnimations = await page.locator('#home-headline').evaluate(el => el.getAnimations().length)
   expect(heroAnimations).toBe(0)
+  await page.goto('/services/resume-enhancer')
   await page.locator('#alignment-demo').scrollIntoViewIfNeeded()
   await expect(page.locator('#alignment-demo')).toBeVisible()
   await expect(page.locator('#alignment-demo [data-score-entered]')).toHaveCount(0)
@@ -210,4 +211,18 @@ test('sample scores animate and evidence confirmation updates the full analysis 
     await expect(score.locator('.ar-demo-suggestions li')).toHaveCount(confirmed ? 3 : 1)
     await expect(score.locator('.ar-demo-suggestions').getByText('Power BI tracker', { exact: true })).toHaveCount(confirmed ? 1 : 0)
   }
+})
+
+test('explore a fictional application from discovery through tracking', async ({ page }) => {
+  await page.goto('/')
+  const workspace = page.getByRole('region', { name: 'Job search dashboard preview' })
+  await workspace.getByRole('button', { name: 'Track', exact: true }).click()
+  await expect(workspace).toContainText('Plan the follow-up')
+  await page.goto('/services/job-application-automation')
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Approve simulated submission' }).click()
+  await expect(page.getByRole('button', { name: 'Restart preview' })).toBeVisible()
+  await page.goto('/services/application-tracker')
+  await page.getByLabel('Move Analytics Engineer').selectOption('Offer')
+  await expect(page.locator('.career-board section').filter({ has: page.getByRole('heading', { name: 'Offer', exact: true }) })).toContainText('Analytics Engineer')
 })

@@ -11,10 +11,10 @@ export default async function Dashboard() {
       <main>
         <p className="eyebrow">WORKSPACE</p>
         <h1>Your services</h1>
-        {!client && <p>Account access is unavailable here. Use the comparison tool with sample text.</p>}
+        {!client && <p>Account access is unavailable here. Explore the fictional Resume Enhancer walkthrough.</p>}
         <section className="cards" aria-label="Services">
           {services.filter(enabled).map(service => <article key={service.id}><h2>{service.name}</h2><p>{service.description}</p>
-            <a href={user ? service.route : '/dashboard/resume'}>{user ? 'Open service' : 'Compare phrases with sample text'} →</a>
+            <a href={user ? service.route : '/demo'}>{user ? 'Open service' : 'Explore the sample walkthrough'} →</a>
           </article>)}
         </section>
       </main>

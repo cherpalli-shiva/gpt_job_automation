@@ -8,8 +8,8 @@ export default async function ResumeEnhancer() {
   if (!client) return <main className="enhancer">
     <header className="re-heading"><p className="eyebrow">Resume Enhancer</p><h1>Resume Studio</h1></header>
     <section className="re-panel" aria-label="Sample comparison">
-      <p>Account access is unavailable in this environment. Try the comparison tool without uploading a document.</p>
-      <a className="button" href="/dashboard/resume">Compare phrases with sample text</a>
+      <p>Account access is unavailable in this environment. Explore the fictional walkthrough without uploading a document.</p>
+      <a className="button" href="/demo">Explore the sample walkthrough</a>
     </section>
   </main>
   const { data } = await client.auth.getUser()
