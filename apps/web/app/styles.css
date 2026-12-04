@@ -22,3 +22,8 @@ p { color: #495973; line-height: 1.55; }
 .papers small { font-weight: 750; }
 .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); }
 @media (max-width: 680px) { .hero { grid-template-columns: 1fr; gap: 2rem; padding-top: 0; } }
+.match-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
+.match-form label { display: grid; gap: .5rem; font-weight: 650; }
+.match-form textarea { width: 100%; padding: .8rem; resize: vertical; font: inherit; border: 1px solid #aebbd0; border-radius: .55rem; }
+.match-form button { grid-column: 1 / -1; justify-self: start; }
+.match-form button:disabled { opacity: .65; cursor: wait; }
