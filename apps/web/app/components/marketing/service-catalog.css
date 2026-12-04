@@ -42,7 +42,10 @@
 
 .sc-cards {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
   gap: clamp(.85rem, 2vw, 1.5rem);
   align-items: stretch;
 }
@@ -57,15 +60,12 @@
   background: var(--surface);
   transition: border-color .2s ease, box-shadow .2s ease;
 }
-.sc-card[data-service="job-automation"] {
+.sc-card[data-available="true"] {
   --sc-art-accent: var(--teal-text);
   --sc-art-surface: var(--mint-surface);
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-card);
 }
-.sc-card[data-service="email-automation"] {
-  --sc-art-accent: var(--action-hover);
-  --sc-art-surface: color-mix(in srgb, var(--secondary-blue) 6%, var(--canvas));
-}
-.sc-card[data-available="true"] { border-color: var(--accent-border); box-shadow: var(--shadow-card); }
 .sc-card:focus-within { border-color: var(--control-edge); }
 
 .sc-illustration {
@@ -412,6 +412,10 @@
   .sc-planned summary:hover { color: var(--action-hover); }
 }
 
+@media (max-width: 900px) {
+  .sc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 850px) {
   .sc-product-grid,
   .sc-feature-layout { grid-template-columns: minmax(0, 1fr); }
@@ -421,10 +425,13 @@
 
 @media (max-width: 700px) {
   .sc-catalog-heading,
-  .sc-cards,
   .sc-stage-list { grid-template-columns: minmax(0, 1fr); }
   .sc-catalog-heading > p { justify-self: start; }
   .sc-stage-list > li { padding: 1rem 1.1rem; }
+}
+
+@media (max-width: 600px) {
+  .sc-cards { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 420px) {
