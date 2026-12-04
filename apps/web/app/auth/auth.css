@@ -69,6 +69,15 @@
   clip-path: inset(50%);
 }
 
+.auth-panel .mk-skeleton {
+  margin-block-start: .75rem;
+  gap: .5rem;
+}
+
+.auth-panel .mk-skeleton > span:first-child {
+  min-height: 1.05rem;
+}
+
 .auth-panel .auth-next {
   border-color: var(--border);
   background: var(--canvas);
