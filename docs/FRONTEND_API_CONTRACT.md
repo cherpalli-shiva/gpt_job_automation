@@ -30,3 +30,19 @@ Supply the latest revision for every project mutation that takes a revision. On 
 ## Baseline capability boundaries
 
 The legacy alignment object reports percentages per required/preferred/responsibility/context group. It does not supply a weighted 100-point resume score. Initial contracts for dashboard totals, score triplets, keyword/responsibility and employer coverage, supported additions, a downloadable historical analysis and user credit balances were absent. Do not synthesize any of these from list length, sample data or a client-side formula. Additive endpoints and their examples are documented below as verified.
+
+## Verified additive reporting endpoints
+
+| GET path | Response and integration guidance |
+| --- | --- |
+| /dashboard | Owner totals for resumes, active_projects, archived_projects and saved_project_versions. |
+| /usage | Rolling 24-hour request count, daily_request_limit, input_tokens, output_tokens, estimated_usd, unpriced_requests and credit_balance. Null cost means incomplete pricing or usage. Null credit balance means the commercial ledger is unconfigured. |
+| /projects/{id}/jobs/{job_id} | Poll the exact job returned by enqueue. Older jobs remain addressable after falling off the recent list. |
+| /projects/{id}/report | After target submission returns methodology, revision, requirements and three complete document scores. Before a target, returns 409. |
+| /projects/{id}/versions/{number}/report | Immutable JSON report captured alongside the approved export. A historical version created before migration 0009 returns 409. Document downloads still work. |
+
+Read original.total, proposed.total and final.total. Each categories entry reports integer points, maximum, matched and possible. The original uses the selected immutable source version. Proposed previews all verified suggestions, including rejected and review-required alternatives. Final previews accepted changes only. Use final for export and approved score. Never treat a proposed change as authorized. Use sections.original/proposed/final for a full document comparison. changes contains per-target before/after text and decisions. An edit resets its decision to pending.
+
+matched_skills and missing_skills describe canonical JD technologies in the original. supported_skills_added is the proposed-minus-original set of evidenced JD technologies, including explicitly confirmed clarifications. It can be empty even after a successful rewrite. requirements carries direct, partial, transferable, missing and requires-confirmation evidence classifications. keywords and responsibilities are denominators. Each score lists keyword_hits and responsibility_hits for that document. employers groups explicitly labeled employment evidence and matched requirement IDs. An unknown employer is null. Resolve evidence IDs against GET /projects/{id}. For saved reports, the exact three document bodies and the change evidence IDs are frozen.
+
+See the [scoring specification](SCORING.md) and [exercised synthetic API exchange](api/examples/project-flow.json). The report is JSON, while PDF/DOCX endpoints export the resume.

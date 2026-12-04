@@ -11,6 +11,7 @@ from sqlalchemy import text
 
 from documents import export_document
 from profile_review import review
+from scoring import AnalysisReport, build_report
 from resume_api import Owner, Title, attachment, database, find_resume, load_version
 from tailoring import alignment, evidence_for, extract_requirements, match_requirements, propose, render_sections, wording_options
 
@@ -281,13 +282,37 @@ def save(project_id: UUID, owner: Owner, payload: Revision):
         workflow = project["workflow"]
         if workflow["step"] != "Compare":
             raise HTTPException(409, "Review suggestions before saving a final version.")
-        sections = render_sections(profile_data(conn, project), workflow["suggestions"])
+        report = build_report(project, profile_data(conn, project))
+        sections = report["sections"]["final"]
+        report.update(project_id=str(project_id), revision=project["revision"] + 1)
         workflow.update(step="Export", version=workflow["version"] + 1)
-        conn.execute(text("INSERT INTO project_versions(project_id,number,sections,provenance) "
-                          "VALUES (:id,:number,:sections,:provenance)"),
+        conn.execute(text("INSERT INTO project_versions(project_id,number,sections,provenance,report) "
+                          "VALUES (:id,:number,:sections,:provenance,:report)"),
                      {"id": project_id, "number": workflow["version"], "sections": Jsonb(sections),
-                      "provenance": Jsonb(workflow)})
+                      "provenance": Jsonb(workflow), "report": Jsonb(report)})
         return update(conn, project)
+
+
+@router.get("/{project_id}/report", response_model=AnalysisReport)
+def project_report(project_id: UUID, owner: Owner):
+    with database().begin() as conn:
+        project = get_project(conn, project_id, owner)
+        if not project["workflow"]["target"]:
+            raise HTTPException(409, "Save a job description first.")
+        return build_report(project, profile_data(conn, project))
+
+
+@router.get("/{project_id}/versions/{number}/report", response_model=AnalysisReport)
+def saved_report(project_id: UUID, number: int, owner: Owner):
+    with database().begin() as conn:
+        get_project(conn, project_id, owner)
+        row = conn.execute(text("SELECT report FROM project_versions WHERE project_id=:id AND number=:v"),
+                           {"id": project_id, "v": number}).first()
+        if row is None:
+            raise HTTPException(404, "Version not found.")
+        if row.report is None:
+            raise HTTPException(409, "This version predates analysis report snapshots.")
+        return row.report
 
 
 @router.get("/{project_id}/versions/{number}/{kind}")

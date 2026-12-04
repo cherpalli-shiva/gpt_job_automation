@@ -1,6 +1,118 @@
 {
   "components": {
     "schemas": {
+      "AnalysisReport": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "employers": {
+            "items": {
+              "$ref": "#/components/schemas/EmployerAnalysis"
+            },
+            "title": "Employers",
+            "type": "array"
+          },
+          "final": {
+            "$ref": "#/components/schemas/DocumentScore"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords",
+            "type": "array"
+          },
+          "matched_skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Matched Skills",
+            "type": "array"
+          },
+          "methodology": {
+            "const": "document-alignment-v1",
+            "title": "Methodology",
+            "type": "string"
+          },
+          "missing_skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Skills",
+            "type": "array"
+          },
+          "original": {
+            "$ref": "#/components/schemas/DocumentScore"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "proposed": {
+            "$ref": "#/components/schemas/DocumentScore"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/Match"
+            },
+            "title": "Requirements",
+            "type": "array"
+          },
+          "responsibilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Responsibilities",
+            "type": "array"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "sections": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/SectionView"
+              },
+              "type": "array"
+            },
+            "title": "Sections",
+            "type": "object"
+          },
+          "supported_skills_added": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supported Skills Added",
+            "type": "array"
+          }
+        },
+        "required": [
+          "methodology",
+          "project_id",
+          "revision",
+          "original",
+          "proposed",
+          "final",
+          "sections",
+          "requirements",
+          "matched_skills",
+          "missing_skills",
+          "supported_skills_added",
+          "responsibilities",
+          "keywords",
+          "employers",
+          "changes"
+        ],
+        "title": "AnalysisReport",
+        "type": "object"
+      },
       "Answer": {
         "additionalProperties": false,
         "properties": {
@@ -83,6 +195,34 @@
         ],
         "type": "object"
       },
+      "CategoryScore": {
+        "properties": {
+          "matched": {
+            "title": "Matched",
+            "type": "integer"
+          },
+          "maximum": {
+            "title": "Maximum",
+            "type": "integer"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "possible": {
+            "title": "Possible",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "points",
+          "maximum",
+          "matched",
+          "possible"
+        ],
+        "title": "CategoryScore",
+        "type": "object"
+      },
       "CreateProject": {
         "properties": {
           "confirm_evidence": {
@@ -116,6 +256,34 @@
         "title": "CreateProject",
         "type": "object"
       },
+      "Dashboard": {
+        "properties": {
+          "active_projects": {
+            "title": "Active Projects",
+            "type": "integer"
+          },
+          "archived_projects": {
+            "title": "Archived Projects",
+            "type": "integer"
+          },
+          "resumes": {
+            "title": "Resumes",
+            "type": "integer"
+          },
+          "saved_project_versions": {
+            "title": "Saved Project Versions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "resumes",
+          "active_projects",
+          "archived_projects",
+          "saved_project_versions"
+        ],
+        "title": "Dashboard",
+        "type": "object"
+      },
       "Decision": {
         "additionalProperties": false,
         "properties": {
@@ -141,6 +309,51 @@
         "title": "Decision",
         "type": "object"
       },
+      "DocumentScore": {
+        "properties": {
+          "categories": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CategoryScore"
+            },
+            "title": "Categories",
+            "type": "object"
+          },
+          "keyword_hits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keyword Hits",
+            "type": "array"
+          },
+          "present_skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Present Skills",
+            "type": "array"
+          },
+          "responsibility_hits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Responsibility Hits",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "categories",
+          "keyword_hits",
+          "responsibility_hits",
+          "present_skills"
+        ],
+        "title": "DocumentScore",
+        "type": "object"
+      },
       "Edit": {
         "additionalProperties": false,
         "properties": {
@@ -161,6 +374,42 @@
           "proposed"
         ],
         "title": "Edit",
+        "type": "object"
+      },
+      "EmployerAnalysis": {
+        "properties": {
+          "direct_requirement_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Direct Requirement Ids",
+            "type": "array"
+          },
+          "employer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employer"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "employer",
+          "evidence_ids",
+          "direct_requirement_ids"
+        ],
+        "title": "EmployerAnalysis",
         "type": "object"
       },
       "EnhanceRequest": {
@@ -1160,6 +1409,68 @@
         "title": "UploadResult",
         "type": "object"
       },
+      "Usage": {
+        "properties": {
+          "credit_balance": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit Balance"
+          },
+          "daily_request_limit": {
+            "title": "Daily Request Limit",
+            "type": "integer"
+          },
+          "estimated_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Usd"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          },
+          "unpriced_requests": {
+            "title": "Unpriced Requests",
+            "type": "integer"
+          },
+          "window_hours": {
+            "title": "Window Hours",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "window_hours",
+          "requests",
+          "input_tokens",
+          "output_tokens",
+          "daily_request_limit",
+          "estimated_usd",
+          "unpriced_requests",
+          "credit_balance"
+        ],
+        "title": "Usage",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -1418,6 +1729,62 @@
         "summary": "Metrics",
         "tags": [
           "administration"
+        ]
+      }
+    },
+    "/api/v1/dashboard": {
+      "get": {
+        "operationId": "dashboard_api_v1_dashboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dashboard",
+        "tags": [
+          "customer workspace"
         ]
       }
     },
@@ -2272,6 +2639,84 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/jobs/{job_id}": {
+      "get": {
+        "operationId": "job_status_api_v1_projects__project_id__jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessingJob"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Job Status",
+        "tags": [
+          "project processing"
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/jobs/{job_id}/cancel": {
       "post": {
         "operationId": "cancel_api_v1_projects__project_id__jobs__job_id__cancel_post",
@@ -2423,6 +2868,74 @@
           }
         ],
         "summary": "Metadata",
+        "tags": [
+          "enhancement projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/report": {
+      "get": {
+        "operationId": "project_report_api_v1_projects__project_id__report_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Project Report",
         "tags": [
           "enhancement projects"
         ]
@@ -2755,6 +3268,83 @@
           }
         ],
         "summary": "Save",
+        "tags": [
+          "enhancement projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/versions/{number}/report": {
+      "get": {
+        "operationId": "saved_report_api_v1_projects__project_id__versions__number__report_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Saved Report",
         "tags": [
           "enhancement projects"
         ]
@@ -3922,6 +4512,62 @@
         "summary": "Export",
         "tags": [
           "resumes"
+        ]
+      }
+    },
+    "/api/v1/usage": {
+      "get": {
+        "operationId": "usage_api_v1_usage_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Usage",
+        "tags": [
+          "customer workspace"
         ]
       }
     },

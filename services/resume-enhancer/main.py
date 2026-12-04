@@ -5,6 +5,7 @@ from typing import Annotated
 from analysis import contains_phrase
 from admin_api import router as admin_router
 from accounts import router as accounts_router
+from customer_api import router as customer_router
 from enhancement import router as enhancement_router
 from job_api import router as job_router
 from resume_api import router as resume_router
@@ -63,6 +64,7 @@ app.include_router(project_router)
 app.include_router(jobs_router)
 
 app.include_router(accounts_router)
+app.include_router(customer_router)
 
 
 def api_schema():

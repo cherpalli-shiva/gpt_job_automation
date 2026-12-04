@@ -57,6 +57,17 @@ def recent(project_id: UUID, owner: Owner):
                                                    "ORDER BY created_at DESC LIMIT 10"), {"project": project_id}).mappings()]
 
 
+@router.get("/{job_id}", response_model=ProcessingJob)
+def job_status(project_id: UUID, job_id: UUID, owner: Owner):
+    with database().begin() as conn:
+        get_project(conn, project_id, owner)
+        row = conn.execute(text(f"SELECT {PUBLIC} FROM project_jobs WHERE project_id=:project AND id=:id"),
+                           {"project": project_id, "id": job_id}).mappings().one_or_none()
+        if row is None:
+            raise HTTPException(404, "Job not found.")
+        return row
+
+
 @router.post("/{job_id}/cancel", response_model=ProcessingJob, response_model_exclude_unset=True)
 def cancel(project_id: UUID, job_id: UUID, owner: Owner):
     with database().begin() as conn:

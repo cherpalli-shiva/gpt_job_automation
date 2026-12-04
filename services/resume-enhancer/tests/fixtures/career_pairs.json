@@ -1,0 +1,12 @@
+[
+  {"role":"Data Analyst","tool":"Power BI","alias":"Microsoft Power BI","verb":"tracked","task":"12 reporting measures","other":"SQL Server","related":"PostgreSQL","missing":"Kubernetes"},
+  {"role":"Analytics Engineer","tool":"dbt","verb":"tested","task":"18 reporting models","other":"PostgreSQL","related":"SQL Server","missing":"Snowflake"},
+  {"role":"Data Engineer","tool":"Airflow","alias":"Apache Airflow","verb":"scheduled","task":"6 ingestion jobs","other":"MySQL","related":"Oracle Database","missing":"Kafka"},
+  {"role":"Business Analyst","tool":"Excel","verb":"analyzed","task":"4 reconciliation reports","other":"Tableau","related":"Power BI","missing":"Jira"},
+  {"role":"Software Engineer","tool":"Python","verb":"built","task":"3 import utilities","other":"GitHub Actions","related":"Jenkins","missing":"Go"},
+  {"role":"DevOps Engineer","tool":"Terraform","verb":"configured","task":"7 service environments","other":"AWS","related":"Azure","missing":"Kubernetes"},
+  {"role":"Cloud Engineer","tool":"Azure","alias":"Microsoft Azure","verb":"monitored","task":"8 test workloads","other":"Azure","related":"AWS","missing":"Terraform"},
+  {"role":"QA Engineer","tool":"Playwright","verb":"validated","task":"21 checkout scenarios","other":"GitLab CI","related":"GitHub Actions","missing":"Selenium"},
+  {"role":"IT Systems Engineer","tool":"PowerShell","verb":"automated","task":"5 directory checks","other":"SQL Server","related":"PostgreSQL","missing":"Bash"},
+  {"role":"Project Manager","tool":"Jira","verb":"reviewed","task":"9 delivery milestones","other":"Power BI","related":"Tableau","missing":"Scrum"}
+]

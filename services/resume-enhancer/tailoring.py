@@ -13,6 +13,11 @@ SKILLS = {
     "SQL Server": ("Microsoft SQL Server", "MSSQL"), "SQL": (),
     "AWS": ("Amazon Web Services",), "Azure": ("Microsoft Azure",),
     "Python": (), "Java": (), "Kubernetes": ("K8s",), "Snowflake": (),
+    "dbt": (), "Airflow": ("Apache Airflow",), "Spark": ("Apache Spark",), "Kafka": ("Apache Kafka",),
+    "Jira": (), "Confluence": (), "Docker": (), "Terraform": (), "GitHub Actions": (),
+    "Jenkins": (), "GitLab CI": (), "Linux": (), "Active Directory": (), "Windows Server": (),
+    "Selenium": (), "Playwright": (), "pytest": (), "Bash": (), "TypeScript": (), "C#": (),
+    "Scrum": (), "Kanban": (), "PowerShell": (), "MySQL": (), "Looker": (), "Oracle Database": (),
     "Tableau": (), "DirectQuery": (), "Excel": (), "JavaScript": (), "Go": ("Golang",),
 }
 GROUPS = (*TRANSFERABLE, {"aws", "azure"})
@@ -50,17 +55,14 @@ def evidence_for(sections, source_id, version):
     return evidence
 
 
+ALIASES = sorted(((name, alias) for name, aliases in SKILLS.items() for alias in (name, *aliases)),
+                 key=lambda item: -len(item[1]))
+ALIAS_MAP = {alias.casefold(): name for name, alias in ALIASES}
+SKILL_PATTERN = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(alias) for _, alias in ALIASES) + r")(?!\w)", re.I)
+
+
 def terms(line):
-    # Match longest aliases first so 'SQL Server' alone does not emit two requirements.
-    matches = []
-    names = [(name, alias) for name, aliases in SKILLS.items() for alias in (name, *aliases)]
-    for name, alias in sorted(names, key=lambda item: -len(item[1])):
-        pattern = r"(?<!\w)" + re.escape(alias) + r"(?!\w)"
-        for hit in re.finditer(pattern, line, re.I):
-            if any(hit.start() < end and start < hit.end() for start, end, _ in matches):
-                continue
-            matches.append((hit.start(), hit.end(), name))
-    return list(dict.fromkeys(name for _, _, name in sorted(matches)))
+    return list(dict.fromkeys(ALIAS_MAP[hit[0].casefold()] for hit in SKILL_PATTERN.finditer(line)))
 
 
 def extract_requirements(description):
@@ -94,13 +96,13 @@ def extract_requirements(description):
 
 def match_requirements(requirements, evidence):
     rows = []
+    indexed = [(claim, set(terms(claim["text"]))) for claim in evidence]
     for req in requirements:
         phrase = req["phrase"]
         wanted = set(terms(phrase))
         best, rank, refs = "missing", 0, []
-        for claim in evidence:
+        for claim, known in indexed:
             line = claim["text"]
-            known = set(terms(line))
             direct = contains_phrase(line, phrase) or (phrase in SKILLS and phrase in known)
             if direct:
                 outcome, weight = "direct", 4
@@ -145,6 +147,26 @@ def polish(line):
                   lambda hit: hit[1] + hit[2].capitalize(), line, flags=re.I)
 
 
+# Invert a narrowly defined, completed action into an action-first bullet.
+# A purpose such as "used Python to try to reduce costs" is deliberately ineligible.
+ACTION_VERBS = {"analyzed": "Analyzed", "tested": "Tested", "maintained": "Maintained",
+                "documented": "Documented", "built": "Built", "reviewed": "Reviewed",
+                "validated": "Validated", "tracked": "Tracked", "monitored": "Monitored",
+                "scheduled": "Scheduled", "automated": "Automated", "configured": "Configured"}
+
+
+def action_first(source):
+    clause = re.fullmatch(r"(?:I )?[Uu]sing ([^,;.!?]+), (?:I )?(\w+) ([^;.!?]+)([.]?)", source)
+    if not clause:
+        return None
+    tool, verb, task, stop = clause.groups()
+    if tool.casefold() not in ALIAS_MAP or verb.casefold() not in ACTION_VERBS:
+        return None
+    if re.search(r"\b(but|while|because|before|after|and|if|unless|never|not|without)\b|,", task, re.I):
+        return None
+    return f"{ACTION_VERBS[verb.casefold()]} {task} using {tool}{stop}"
+
+
 def propose(project_id, profile, matches, mode):
     proposals = []
     for claim in profile["evidence"]:
@@ -155,7 +177,7 @@ def propose(project_id, profile, matches, mode):
                         and claim["id"] in row["evidence_ids"]]
         if not requirements and mode != "conservative":
             continue
-        proposed = polish(claim["text"])
+        proposed = (action_first(claim["text"]) if requirements and mode != "conservative" else None) or polish(claim["text"])
         if proposed == claim["text"]:
             continue
         proposals.append({
@@ -186,6 +208,20 @@ def propose(project_id, profile, matches, mode):
                 "confidence": "high", "risk": "low", "confirmation_required": False,
                 "validation": "verified", "decision": "pending",
             })
+        else:
+            work = next((c for c in profile["evidence"] if c["id"] in relevant and
+                         c["section"].casefold() in {"experience", "projects", "work experience", "professional experience"}
+                         and action_first(c["text"])), None)
+            if work:
+                proposals.append({
+                    "id": str(uuid4()), "project_id": str(project_id), "section": "Summary",
+                    "target_id": "summary:task", "original": "", "proposed": action_first(work["text"]),
+                    "change_type": "summary_addition", "requirement_ids": [r["id"] for r in matches
+                        if r["classification"] == "direct" and work["id"] in r["evidence_ids"]],
+                    "evidence_ids": [work["id"]], "reason": "Lead with a confirmed task relevant to this role.",
+                    "confidence": "high", "risk": "low", "confirmation_required": False,
+                    "validation": "verified", "decision": "pending",
+                })
     if mode != "conservative":
         for claim in profile["evidence"]:
             if claim.get("origin") != "clarification":
@@ -251,6 +287,11 @@ def render_sections(profile, suggestions):
         if not suggestion["evidence_ids"] or any(ref not in claims for ref in suggestion["evidence_ids"]):
             raise ValueError("Suggestion references unknown evidence.")
         if suggestion["change_type"] == "summary_addition":
+            if suggestion["target_id"] == "summary:task":
+                refs = suggestion["evidence_ids"]
+                if len(refs) != 1 or suggestion["proposed"] != action_first(claims[refs[0]]["text"]):
+                    raise ValueError("Summary task differs from its evidence.")
+                continue
             names = list(dict.fromkeys(terms(claims[ref]["text"])[0] for ref in suggestion["evidence_ids"]))
             if suggestion["proposed"] != "Technical focus: " + ", ".join(names) + ".":
                 raise ValueError("Summary differs from its evidence.")
@@ -301,7 +342,7 @@ def render_sections(profile, suggestions):
 
 
 def wording_options(source):
-    return {source, polish(source), re.sub(r"\bin order to\b", "to", source, flags=re.I),
+    return {action_first(source) or source, source, polish(source), re.sub(r"\bin order to\b", "to", source, flags=re.I),
             re.sub(r"\bon a daily basis\b", "daily", source, flags=re.I)}
 
 
