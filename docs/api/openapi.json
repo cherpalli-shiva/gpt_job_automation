@@ -17,6 +17,13 @@
             "title": "Employers",
             "type": "array"
           },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
           "final": {
             "$ref": "#/components/schemas/DocumentScore"
           },
@@ -590,6 +597,94 @@
         "title": "JobTarget",
         "type": "object"
       },
+      "LegacyAnalysis": {
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/LegacyMatch"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "preferred_alignment": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Alignment"
+          },
+          "required_alignment": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Alignment"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "matches",
+          "required_alignment",
+          "preferred_alignment"
+        ],
+        "title": "LegacyAnalysis",
+        "type": "object"
+      },
+      "LegacyMatch": {
+        "properties": {
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhraseEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phrase": {
+            "title": "Phrase",
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "required",
+              "preferred"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "exact",
+              "transferable",
+              "unsupported"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phrase",
+          "priority",
+          "status",
+          "evidence"
+        ],
+        "title": "LegacyMatch",
+        "type": "object"
+      },
       "Match": {
         "properties": {
           "classification": {
@@ -706,6 +801,146 @@
           "archived"
         ],
         "title": "Metadata",
+        "type": "object"
+      },
+      "ParsingField": {
+        "properties": {
+          "confidence": {
+            "title": "Confidence",
+            "type": "string"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "value",
+          "evidence_id",
+          "confidence"
+        ],
+        "title": "ParsingField",
+        "type": "object"
+      },
+      "ParsingReview": {
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/ParsingField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/Period"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/ParsingWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fields",
+          "warnings",
+          "periods"
+        ],
+        "title": "ParsingReview",
+        "type": "object"
+      },
+      "ParsingWarning": {
+        "properties": {
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Id"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "ParsingWarning",
+        "type": "object"
+      },
+      "Period": {
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "start",
+          "end",
+          "current",
+          "section",
+          "evidence_id"
+        ],
+        "title": "Period",
+        "type": "object"
+      },
+      "PhraseEvidence": {
+        "properties": {
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "section",
+          "text"
+        ],
+        "title": "PhraseEvidence",
         "type": "object"
       },
       "PhraseMatch": {
@@ -956,15 +1191,7 @@
             "type": "string"
           },
           "parsing_review": {
-            "additionalProperties": {
-              "items": {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              "type": "array"
-            },
-            "title": "Parsing Review",
-            "type": "object"
+            "$ref": "#/components/schemas/ParsingReview"
           },
           "preview": {
             "items": {
@@ -1010,6 +1237,52 @@
           "preview"
         ],
         "title": "ProjectView",
+        "type": "object"
+      },
+      "RankingView": {
+        "properties": {
+          "evidence_lines": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Evidence Lines",
+            "type": "array"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "original_text": {
+            "title": "Original Text",
+            "type": "string"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "proposed_text": {
+            "title": "Proposed Text",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "requires_confirmation": {
+            "title": "Requires Confirmation",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "original_text",
+          "proposed_text",
+          "evidence_lines",
+          "requires_confirmation",
+          "reason",
+          "input_tokens",
+          "output_tokens"
+        ],
+        "title": "RankingView",
         "type": "object"
       },
       "Requirement": {
@@ -1445,6 +1718,10 @@
             "title": "Output Tokens",
             "type": "integer"
           },
+          "remaining_daily_requests": {
+            "title": "Remaining Daily Requests",
+            "type": "integer"
+          },
           "requests": {
             "title": "Requests",
             "type": "integer"
@@ -1463,6 +1740,7 @@
           "requests",
           "input_tokens",
           "output_tokens",
+          "remaining_daily_requests",
           "daily_request_limit",
           "estimated_usd",
           "unpriced_requests",
@@ -1646,6 +1924,16 @@
             },
             "description": "Invalid or expired session"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Elevated authorization required"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -1700,7 +1988,7 @@
             },
             "description": "Invalid or expired session"
           },
-          "422": {
+          "403": {
             "content": {
               "application/json": {
                 "schema": {
@@ -1708,7 +1996,7 @@
                 }
               }
             },
-            "description": "Invalid input"
+            "description": "Elevated authorization required"
           },
           "503": {
             "content": {
@@ -1755,16 +2043,6 @@
               }
             },
             "description": "Invalid or expired session"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Invalid input"
           },
           "503": {
             "content": {
@@ -1850,6 +2128,16 @@
             },
             "description": "Invalid or expired session"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -1913,6 +2201,16 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
           },
           "422": {
             "content": {
@@ -1984,6 +2282,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2049,6 +2367,26 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
           },
           "422": {
             "content": {
@@ -2137,6 +2475,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2214,6 +2572,26 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
           },
           "422": {
             "content": {
@@ -2293,6 +2671,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2371,6 +2769,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2443,6 +2861,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2452,6 +2890,16 @@
               }
             },
             "description": "Invalid input"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Usage quota reached"
           },
           "503": {
             "content": {
@@ -2519,6 +2967,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2528,6 +2996,16 @@
               }
             },
             "description": "Invalid input"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Usage quota reached"
           },
           "503": {
             "content": {
@@ -2607,6 +3085,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2616,6 +3114,16 @@
               }
             },
             "description": "Invalid input"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Usage quota reached"
           },
           "503": {
             "content": {
@@ -2685,6 +3193,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2694,6 +3222,16 @@
               }
             },
             "description": "Invalid input"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Usage quota reached"
           },
           "503": {
             "content": {
@@ -2763,6 +3301,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2772,6 +3330,16 @@
               }
             },
             "description": "Invalid input"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Usage quota reached"
           },
           "503": {
             "content": {
@@ -2841,6 +3409,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2908,6 +3496,26 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
           },
           "422": {
             "content": {
@@ -2997,6 +3605,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -3085,6 +3713,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -3163,6 +3811,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -3196,6 +3864,107 @@
       }
     },
     "/api/v1/projects/{project_id}/versions": {
+      "get": {
+        "operationId": "project_history_api_v1_projects__project_id__versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VersionRef"
+                  },
+                  "title": "Response Project History Api V1 Projects  Project Id  Versions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Project History",
+        "tags": [
+          "enhancement projects"
+        ]
+      },
       "post": {
         "operationId": "save_api_v1_projects__project_id__versions_post",
         "parameters": [
@@ -3241,6 +4010,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -3268,6 +4057,103 @@
           }
         ],
         "summary": "Save",
+        "tags": [
+          "enhancement projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/versions/{number}": {
+      "get": {
+        "operationId": "project_version_api_v1_projects__project_id__versions__number__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedVersion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Project Version",
         "tags": [
           "enhancement projects"
         ]
@@ -3317,6 +4203,26 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
           },
           "422": {
             "content": {
@@ -3414,6 +4320,26 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
           },
           "422": {
             "content": {
@@ -3578,6 +4504,16 @@
             },
             "description": "Invalid or expired session"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upload exceeds byte limit"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -3638,6 +4574,16 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
           },
           "422": {
             "content": {
@@ -3705,6 +4651,16 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -3766,7 +4722,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyAnalysis"
+                }
               }
             },
             "description": "Successful Response"
@@ -3780,6 +4738,16 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
           },
           "422": {
             "content": {
@@ -3842,7 +4810,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/RankingView"
+                }
               }
             },
             "description": "Successful Response"
@@ -3857,6 +4827,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -3866,6 +4856,26 @@
               }
             },
             "description": "Invalid input"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Usage quota reached"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid provider response"
           },
           "503": {
             "content": {
@@ -3908,7 +4918,17 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/JobTarget"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Target Api V1 Resumes  Resume Id  Job Description Get"
+                }
               }
             },
             "description": "Successful Response"
@@ -3922,6 +4942,16 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
           },
           "422": {
             "content": {
@@ -3982,7 +5012,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/JobTarget"
+                }
               }
             },
             "description": "Successful Response"
@@ -3996,6 +5028,16 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
           },
           "422": {
             "content": {
@@ -4071,6 +5113,16 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
           },
           "422": {
             "content": {
@@ -4149,6 +5201,26 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
           },
           "422": {
             "content": {
@@ -4233,6 +5305,26 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -4308,6 +5400,26 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
           },
           "422": {
             "content": {
@@ -4385,6 +5497,16 @@
               }
             },
             "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
           },
           "422": {
             "content": {
@@ -4483,6 +5605,16 @@
             },
             "description": "Invalid or expired session"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -4539,16 +5671,6 @@
             },
             "description": "Invalid or expired session"
           },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Invalid input"
-          },
           "503": {
             "content": {
               "application/json": {
@@ -4568,6 +5690,32 @@
         "summary": "Usage",
         "tags": [
           "customer workspace"
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "health_healthz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "const": "ok",
+                    "type": "string"
+                  },
+                  "title": "Response Health Healthz Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "operations"
         ]
       }
     },
@@ -4611,6 +5759,42 @@
           }
         },
         "summary": "Match"
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "ready_readyz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "const": "ready",
+                    "type": "string"
+                  },
+                  "title": "Response Ready Readyz Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Database, permissions or configuration unavailable"
+          }
+        },
+        "summary": "Ready",
+        "tags": [
+          "operations"
+        ]
       }
     }
   }

@@ -3,6 +3,7 @@
 from typing import Annotated
 
 from analysis import contains_phrase
+from operations import configure
 from admin_api import router as admin_router
 from accounts import router as accounts_router
 from customer_api import router as customer_router
@@ -18,6 +19,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, StringConstraints
 
 app = FastAPI(title="Resume Enhancer", version="0.1.0")
+
+configure(app)
 
 ResumeText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30_000)]
 Phrase = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
@@ -81,8 +84,22 @@ def api_schema():
             if "responses" not in operation:
                 continue
             responses = operation["responses"]
-            codes = {"422": "Invalid input"}
+            codes = {"422": "Invalid input"} if "422" in responses else {}
+            if path == "/readyz":
+                codes["503"] = "Database, permissions or configuration unavailable"
             if operation.get("security"):
+                if path.endswith("/account/delete") or "/admin/" in path:
+                    codes["403"] = "Elevated authorization required"
+                if path.endswith("/enhance"):
+                    codes["502"] = "Invalid provider response"
+                if "{" in path:
+                    codes["404"] = "Resource unavailable or not owned"
+                if path.startswith("/api/v1/projects") or path.endswith(("/restore", "/versions", "/enhance")):
+                    codes["409"] = "Conflicting revision or workflow state"
+                if path.endswith("/enhance") or "/jobs" in path:
+                    codes["429"] = "Usage quota reached"
+                if path == "/api/v1/resumes" and "requestBody" in operation:
+                    codes["413"] = "Upload exceeds byte limit"
                 codes.update({"401": "Invalid or expired session", "503": "Required service unavailable"})
             for code, label in codes.items():
                 responses[code] = {"description": label, "content": {"application/json": {

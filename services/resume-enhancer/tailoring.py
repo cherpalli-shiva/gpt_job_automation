@@ -65,6 +65,18 @@ def terms(line):
     return list(dict.fromkeys(ALIAS_MAP[hit[0].casefold()] for hit in SKILL_PATTERN.finditer(line)))
 
 
+JD_HEADINGS = {
+    "required": ("required qualifications", "minimum qualifications", "required skills", "must have",
+                 "requirements", "required"),
+    "preferred": ("preferred qualifications", "preferred skills", "nice to have", "preferred"),
+    "responsibilities": ("key responsibilities", "responsibilities", "what you will do", "what you’ll do"),
+    "context": ("about the role", "about us", "context"),
+}
+JD_PREFIX = re.compile(r"^(" + "|".join(re.escape(h) for group in JD_HEADINGS.values() for h in group)
+                       + r")\b\s*:?", re.I)
+PRIORITY = {heading: group for group, headings in JD_HEADINGS.items() for heading in headings}
+
+
 def extract_requirements(description):
     result = []
     seen = set()
@@ -73,9 +85,9 @@ def extract_requirements(description):
         line = line.strip(" \t•-")
         if not line:
             continue
-        heading = re.match(r"^(required|preferred|responsibilities|context)\b\s*:?", line, re.I)
+        heading = JD_PREFIX.match(line)
         if heading:
-            priority = heading[1].lower()
+            priority = PRIORITY[heading[1].lower()]
             line = line[heading.end():].strip()
         if not line or line.casefold() in {"qualifications", "skills", "qualifications:", "skills:"}:
             continue
@@ -85,7 +97,7 @@ def extract_requirements(description):
         for skill in qualifications:
             for alias in sorted((skill, *SKILLS[skill]), key=len, reverse=True):
                 remainder = re.sub(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", "", remainder, flags=re.I)
-        bare_list = not re.sub(r"\b(and|with|skills|experience|in)\b|[\s,.:;&/]", "", remainder, flags=re.I)
+        bare_list = not re.sub(r"\b(and|with|skills|experience|in|proficiency|knowledge|of)\b|[\s,.:;&/]", "", remainder, flags=re.I)
         for phrase in qualifications if bare_list and qualifications else [line]:
             key = (priority, phrase.casefold())
             if key not in seen:
@@ -94,9 +106,17 @@ def extract_requirements(description):
     return result
 
 
+NON_FACTUAL = re.compile(
+    r"\b(no|not|never|without|learning|studying|unfamiliar|aspiring|lack|lacks|lacking|"
+    r"hope to|plan to|want to|interested in|seeking|job requires|would like to)\b|n[’']t\b", re.I)
+IDENTITY_ONLY = re.compile(r"^(?:name|employer|client|location|phone|email|website|portfolio|linkedin|github):"
+                           r"|^\S+@\S+$|^https?://", re.I)
+
+
 def match_requirements(requirements, evidence):
     rows = []
-    indexed = [(claim, set(terms(claim["text"]))) for claim in evidence]
+    indexed = [(claim, set(terms(claim["text"]))) for claim in evidence
+               if not IDENTITY_ONLY.search(claim["text"].strip())]
     for req in requirements:
         phrase = req["phrase"]
         wanted = set(terms(phrase))
@@ -113,7 +133,7 @@ def match_requirements(requirements, evidence):
                 outcome, weight = "transferable", 2
             else:
                 continue
-            if re.search(r"\b(no|not|never|without|learning|studying|unfamiliar|aspiring|lack|lacks|lacking)\b|n[’']t\b", line, re.I):
+            if NON_FACTUAL.search(line):
                 outcome, weight = "requires confirmation", 1
             if weight > rank:
                 best, rank, refs = outcome, weight, []
@@ -143,6 +163,8 @@ def polish(line):
     }
     for phrase, verb in introductory_verbs.items():
         line = re.sub(r"^(\s*[-•]?\s*)(?:I )?" + phrase + r"\b", lambda hit: hit[1] + verb, line, flags=re.I)
+    line = re.sub(r"^(\s*[-•]?\s*)(?:I )?worked on\b", r"\1Contributed to", line, flags=re.I)
+    line = re.sub(r"^(\s*[-•]?\s*)(?:I )?assisted with\b", r"\1Supported", line, flags=re.I)
     return re.sub(r"^(\s*[-•]?\s*)I (built|developed|created|maintained|tested|analyzed|led)\b",
                   lambda hit: hit[1] + hit[2].capitalize(), line, flags=re.I)
 
@@ -167,6 +189,14 @@ def action_first(source):
     return f"{ACTION_VERBS[verb.casefold()]} {task} using {tool}{stop}"
 
 
+def canonical_wording(line, targets):
+    # Keep quantities, actors and clauses intact. Only substitute catalogued equivalents.
+    def replacement(hit):
+        name = ALIAS_MAP[hit[0].casefold()]
+        return name if name in targets and hit[0].casefold() != name.casefold() else hit[0]
+    return SKILL_PATTERN.sub(replacement, line)
+
+
 def propose(project_id, profile, matches, mode):
     proposals = []
     for claim in profile["evidence"]:
@@ -178,6 +208,12 @@ def propose(project_id, profile, matches, mode):
         if not requirements and mode != "conservative":
             continue
         proposed = (action_first(claim["text"]) if requirements and mode != "conservative" else None) or polish(claim["text"])
+        if requirements and mode != "conservative":
+            wanted = {name for row in matches if row["id"] in requirements for name in terms(row["phrase"])}
+            # Normalize together only if the result has a reproducible evidence check.
+            canonical = canonical_wording(proposed, wanted)
+            if canonical in wording_options(claim["text"]):
+                proposed = canonical
         if proposed == claim["text"]:
             continue
         proposals.append({
@@ -342,8 +378,9 @@ def render_sections(profile, suggestions):
 
 
 def wording_options(source):
-    return {action_first(source) or source, source, polish(source), re.sub(r"\bin order to\b", "to", source, flags=re.I),
+    options = {action_first(source) or source, source, polish(source), re.sub(r"\bin order to\b", "to", source, flags=re.I),
             re.sub(r"\bon a daily basis\b", "daily", source, flags=re.I)}
+    return options | {canonical_wording(line, set(terms(source))) for line in options}
 
 
 def alignment(matches):

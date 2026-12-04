@@ -75,6 +75,9 @@ def test_role_journey_against_postgres(auth, case):
     assert final["proposed"]["categories"]["summary"]["points"] > 0
     assert final["final"]["total"] == final["original"]["total"]
     post(root+"/versions", {"revision":5}, 201)
+    assert client.get(root+"/versions",headers=own).json()[0]["number"] == 1
+    assert client.get(root+"/versions/1",headers=own).json()["sections"] == final["sections"]["final"]
+    assert client.get(root+"/versions/1",headers=other).status_code == 404
     snapshot = client.get(root+"/versions/1/report",headers=own).json()
     assert snapshot["final"] == final["final"]
     post(root+"/target", {"revision":6, "title":"Different role","description":case["missing"]})
@@ -98,3 +101,76 @@ def test_scoring_requires_confirmed_evidence_and_ignores_repetition():
         return score_document([{"heading":"Skills","text":text}], req, req, {"Python"})
     assert score("Python") == score("Python\nPython\nAWS")
     assert score("AWS")["categories"]["skills"]["points"] == 0
+
+
+def test_unstructured_job_and_multiple_employers_do_not_promote_aspirations():
+    from scoring import employer_analysis
+    from tailoring import evidence_for, extract_requirements, match_requirements
+    requirements = extract_requirements("""Minimum qualifications:
+    • Proficiency in SQL Server and Excel
+    Nice to have:
+    - Kubernetes
+    What you will do:
+    Validate weekly invoices
+    About the role:
+    Finance operations""")
+    sections = [{"heading":"Experience","text":"Employer: Kubernetes\nValidated 12 monthly invoices with Excel.\n"
+                 "Employer: Example Finance\nI would like to learn Kubernetes.\nUsed SQL Server."}]
+    evidence = evidence_for(sections,"fixture",1)
+    rows = match_requirements(requirements,evidence)
+    assert [(r["phrase"],r["classification"]) for r in rows[:3]] == [
+        ("SQL Server","direct"),("Excel","direct"),("Kubernetes","requires confirmation")]
+    assert rows[3]["priority"] == "responsibilities" and rows[4]["priority"] == "context"
+    groups = employer_analysis(evidence,rows)
+    assert [g["direct_requirement_ids"] for g in groups] == [["R2"],["R1"]]
+
+
+def test_target_wording_normalizes_only_an_evidenced_alias():
+    from tailoring import evidence_for, extract_requirements, match_requirements, propose, render_sections
+    source = [{"heading":"Experience","text":"Worked on Postgres queries for 12 reports."}]
+    profile = {"sections":source,"evidence":evidence_for(source,"sample",1)}
+    def generate(target):
+        return propose("sample",profile,match_requirements(extract_requirements(target),profile["evidence"]),"targeted")
+    suggestion = generate("PostgreSQL")[0]
+    assert suggestion["proposed"] == "Contributed to PostgreSQL queries for 12 reports."
+    suggestion["decision"] = "accepted"
+    assert render_sections(profile,[suggestion])[0]["text"] == suggestion["proposed"]
+    assert generate("SQL Server") == []
+
+
+def test_worker_applies_verified_model_wording_as_pending(auth, monkeypatch):
+    import httpx
+    from project_jobs import claim, execute
+    from storage import database
+    from sqlalchemy import text
+    owner = str(uuid4())
+    head = auth(owner)
+    client = TestClient(app)
+    source = [{"heading":"Experience","text":"Using Excel, I tracked 9 milestones."}]
+    master = client.post("/api/v1/resumes",headers={**head,"X-Resume-Title":"Source"},
+                         content=export_document(source,"docx")).json()
+    project = client.post("/api/v1/projects",headers=head,json={"name":"PM","confirm_evidence":True,
+                          "resume_id":master["id"],"version":1}).json()
+    root = "/api/v1/projects/"+project["id"]
+    client.post(root+"/target",headers=head,json={"revision":1,"title":"Coordinator","description":"Required: Excel"})
+    suggestion = client.post(root+"/generate",headers=head,json={"revision":2}).json()["workflow"]["suggestions"][0]
+    def send(url, **kwargs):
+        import json
+        output = {"proposed":"Tracked 9 milestones using Excel.","evidence_id":suggestion["target_id"]}
+        return httpx.Response(200,request=httpx.Request("POST",url),json={
+            "usage":{"prompt_tokens":80,"completion_tokens":20},
+            "choices":[{"message":{"content":json.dumps(output)}}]})
+    monkeypatch.setenv("ENABLE_PAID_AI","true")
+    monkeypatch.setenv("OPENAI_API_KEY","fixture")
+    monkeypatch.setenv("OPENAI_MODEL","fixture")
+    monkeypatch.setattr("ai_transport.httpx.post",send)
+    job = client.post(root+"/jobs/regenerate/"+suggestion["id"],headers=head,json={"revision":3}).json()
+    execute(claim())
+    assert client.get(root+"/jobs/"+job["id"],headers=head).json()["status"] == "completed"
+    assert client.get(root+"/jobs/"+job["id"],headers=auth(str(uuid4()))).status_code == 404
+    report = client.get(root+"/report",headers=head).json()
+    assert report["changes"][0]["proposed"] == "Tracked 9 milestones using Excel."
+    assert report["changes"][0]["decision"] == "pending" and report["sections"]["final"] == source
+    with database().begin() as conn:
+        assert conn.execute(text("SELECT input_tokens,output_tokens,status FROM ai_runs WHERE id=:id"),
+                            {"id":job["id"]}).one() == (80,20,"succeeded")

@@ -3,7 +3,7 @@ from copy import deepcopy
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from contract_types import Project, ProjectSummary, ProjectView
+from contract_types import SavedVersion, VersionRef, Project, ProjectSummary, ProjectView
 from fastapi import APIRouter, HTTPException, Query, Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -300,6 +300,26 @@ def project_report(project_id: UUID, owner: Owner):
         if not project["workflow"]["target"]:
             raise HTTPException(409, "Save a job description first.")
         return build_report(project, profile_data(conn, project))
+
+
+@router.get("/{project_id}/versions", response_model=list[VersionRef])
+def project_history(project_id: UUID, owner: Owner, offset: Annotated[int, Query(ge=0)] = 0):
+    with database().begin() as conn:
+        get_project(conn, project_id, owner)
+        return conn.execute(text("SELECT number,created_at FROM project_versions WHERE project_id=:id "
+                                 "ORDER BY number DESC LIMIT 50 OFFSET :offset"),
+                            {"id": project_id, "offset": offset}).mappings().all()
+
+
+@router.get("/{project_id}/versions/{number}", response_model=SavedVersion)
+def project_version(project_id: UUID, number: int, owner: Owner):
+    with database().begin() as conn:
+        get_project(conn, project_id, owner)
+        row = conn.execute(text("SELECT number,created_at,sections FROM project_versions "
+                                "WHERE project_id=:id AND number=:v"), {"id": project_id, "v": number}).mappings().first()
+        if row is None:
+            raise HTTPException(404, "Version not found.")
+        return row
 
 
 @router.get("/{project_id}/versions/{number}/report", response_model=AnalysisReport)

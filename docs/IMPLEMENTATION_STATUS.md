@@ -14,3 +14,5 @@
 | Delivery | Local instructions and deployment notes added. Production deployment is pending |
 
 The V2 branding increment centralizes the owner-supplied tokens and self-hosted Inter, unifies public, customer and admin navigation, and adds project progress, alignment cards and comparison styling. Visual review covered nine views at four widths. Original-asset recovery and a broader accessibility review remain open. See DESIGN_SYSTEM.md for provenance and component rules.
+
+The backend integration increment delivers the Cursor contract, generated OpenAPI, real synthetic exchanges, weighted comparison reports, historical score snapshots, an optional credit ledger, ten-role evaluation and a portable API/worker image. Detailed tested/partial/mocked/external classifications and remaining launch gates are in [backend readiness](BACKEND_READINESS.md).

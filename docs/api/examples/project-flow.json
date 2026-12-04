@@ -5,11 +5,11 @@
     "request": null,
     "status": 201,
     "response": {
-      "id": "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a",
+      "id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70",
       "title": "Synthetic analyst",
       "version": {
         "number": 1,
-        "created_at": "2026-12-04T08:15:44.535757Z",
+        "created_at": "2026-12-04T08:27:43.202638Z",
         "sections": [
           {
             "heading": "Experience",
@@ -27,20 +27,20 @@
     "method": "POST",
     "path": "/api/v1/projects",
     "request": {
-      "resume_id": "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a",
+      "resume_id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70",
       "version": 1,
       "name": "Analyst application",
       "confirm_evidence": true
     },
     "status": 201,
     "response": {
-      "id": "282981dc-4575-4727-ad37-a840465d9efd",
+      "id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
       "name": "Analyst application",
       "revision": 1,
       "archived": false,
-      "updated_at": "2026-12-04T08:15:44.562809Z",
-      "owner": "synthetic-contract-16a66dc1-ee63-4ec0-b71b-8c0602b47347",
-      "profile_id": "cd6168ab-cb9d-4a8b-ac6f-f4d35d85ca26",
+      "updated_at": "2026-12-04T08:27:43.229732Z",
+      "owner": "synthetic-contract-f803da4f-e563-4827-9553-66f480081b2f",
+      "profile_id": "f556d233-054f-4012-9662-4b5137de87dd",
       "workflow": {
         "step": "Job description",
         "target": null,
@@ -50,12 +50,12 @@
         "mode": "targeted",
         "version": 0
       },
-      "created_at": "2026-12-04T08:15:44.562809Z"
+      "created_at": "2026-12-04T08:27:43.229732Z"
     }
   },
   {
     "method": "POST",
-    "path": "/api/v1/projects/282981dc-4575-4727-ad37-a840465d9efd/target",
+    "path": "/api/v1/projects/9adb972c-3d4b-4d69-97ce-00c4a1cabbb4/target",
     "request": {
       "revision": 1,
       "title": "Data Analyst",
@@ -64,13 +64,13 @@
     },
     "status": 200,
     "response": {
-      "id": "282981dc-4575-4727-ad37-a840465d9efd",
+      "id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
       "name": "Analyst application",
       "revision": 2,
       "archived": false,
-      "updated_at": "2026-12-04T08:15:44.575049Z",
-      "owner": "synthetic-contract-16a66dc1-ee63-4ec0-b71b-8c0602b47347",
-      "profile_id": "cd6168ab-cb9d-4a8b-ac6f-f4d35d85ca26",
+      "updated_at": "2026-12-04T08:27:43.240896Z",
+      "owner": "synthetic-contract-f803da4f-e563-4827-9553-66f480081b2f",
+      "profile_id": "f556d233-054f-4012-9662-4b5137de87dd",
       "workflow": {
         "step": "Analysis",
         "target": {
@@ -85,8 +85,8 @@
             "priority": "required",
             "classification": "direct",
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2",
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l1"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1"
             ],
             "reason": "The source uses the requested term or a recognized alias.",
             "recommended_action": "Review the cited passage.",
@@ -98,7 +98,7 @@
             "priority": "required",
             "classification": "transferable",
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l2"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l2"
             ],
             "reason": "The source mentions a related tool in the same family.",
             "recommended_action": "Describe the transferable task without claiming the requested tool.",
@@ -120,59 +120,59 @@
         "mode": "targeted",
         "version": 0
       },
-      "created_at": "2026-12-04T08:15:44.562809Z"
+      "created_at": "2026-12-04T08:27:43.229732Z"
     }
   },
   {
     "method": "POST",
-    "path": "/api/v1/projects/282981dc-4575-4727-ad37-a840465d9efd/jobs",
+    "path": "/api/v1/projects/9adb972c-3d4b-4d69-97ce-00c4a1cabbb4/jobs",
     "request": {
       "revision": 2,
       "mode": "targeted"
     },
     "status": 202,
     "response": {
-      "id": "d7527534-ca55-412d-a384-2f0eaccf68d2",
+      "id": "32250ef1-8c91-47c3-bbae-f63d70ccd415",
       "base_revision": 2,
       "mode": "targeted",
       "status": "pending",
       "attempts": 0,
       "error": null,
-      "created_at": "2026-12-04T08:15:44.588334Z",
-      "updated_at": "2026-12-04T08:15:44.588334Z"
+      "created_at": "2026-12-04T08:27:43.252697Z",
+      "updated_at": "2026-12-04T08:27:43.252697Z"
     }
   },
   {
     "method": "GET",
-    "path": "/api/v1/projects/282981dc-4575-4727-ad37-a840465d9efd/jobs",
+    "path": "/api/v1/projects/9adb972c-3d4b-4d69-97ce-00c4a1cabbb4/jobs",
     "request": null,
     "status": 200,
     "response": [
       {
-        "id": "d7527534-ca55-412d-a384-2f0eaccf68d2",
+        "id": "32250ef1-8c91-47c3-bbae-f63d70ccd415",
         "base_revision": 2,
         "mode": "targeted",
         "status": "completed",
         "attempts": 1,
         "error": null,
-        "created_at": "2026-12-04T08:15:44.588334Z",
-        "updated_at": "2026-12-04T08:15:44.598351Z"
+        "created_at": "2026-12-04T08:27:43.252697Z",
+        "updated_at": "2026-12-04T08:27:43.264029Z"
       }
     ]
   },
   {
     "method": "GET",
-    "path": "/api/v1/projects/282981dc-4575-4727-ad37-a840465d9efd",
+    "path": "/api/v1/projects/9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
     "request": null,
     "status": 200,
     "response": {
-      "id": "282981dc-4575-4727-ad37-a840465d9efd",
+      "id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
       "name": "Analyst application",
       "revision": 3,
       "archived": false,
-      "updated_at": "2026-12-04T08:15:44.598351Z",
-      "owner": "synthetic-contract-16a66dc1-ee63-4ec0-b71b-8c0602b47347",
-      "profile_id": "cd6168ab-cb9d-4a8b-ac6f-f4d35d85ca26",
+      "updated_at": "2026-12-04T08:27:43.264029Z",
+      "owner": "synthetic-contract-f803da4f-e563-4827-9553-66f480081b2f",
+      "profile_id": "f556d233-054f-4012-9662-4b5137de87dd",
       "workflow": {
         "step": "Compare",
         "target": {
@@ -187,8 +187,8 @@
             "priority": "required",
             "classification": "direct",
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2",
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l1"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1"
             ],
             "reason": "The source uses the requested term or a recognized alias.",
             "recommended_action": "Review the cited passage.",
@@ -200,7 +200,7 @@
             "priority": "required",
             "classification": "transferable",
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l2"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l2"
             ],
             "reason": "The source mentions a related tool in the same family.",
             "recommended_action": "Describe the transferable task without claiming the requested tool.",
@@ -220,10 +220,10 @@
         "answers": {},
         "suggestions": [
           {
-            "id": "45a1d59c-9a17-49ef-a002-be806a8150cb",
-            "project_id": "282981dc-4575-4727-ad37-a840465d9efd",
+            "id": "b99cbceb-01ad-4f53-9b82-bc3f3e019cf5",
+            "project_id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
             "section": "Experience",
-            "target_id": "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2",
+            "target_id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
             "original": "I developed Power BI reports in order to track 12 measures.",
             "proposed": "Developed Power BI reports to track 12 measures.",
             "change_type": "clarity",
@@ -231,7 +231,7 @@
               "R1"
             ],
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2"
             ],
             "reason": "Tighten the wording while retaining the source action, tools and quantities.",
             "confidence": "high",
@@ -241,8 +241,8 @@
             "decision": "pending"
           },
           {
-            "id": "212e42e4-8e9b-44d1-aef4-bdefe8d3f83f",
-            "project_id": "282981dc-4575-4727-ad37-a840465d9efd",
+            "id": "89048361-01aa-4729-988d-9e5b95cf10e4",
+            "project_id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
             "section": "Summary",
             "target_id": "summary:skills",
             "original": "",
@@ -252,7 +252,7 @@
               "R1"
             ],
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l1"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1"
             ],
             "reason": "Highlight confirmed skills explicitly requested for this role.",
             "confidence": "high",
@@ -265,9 +265,9 @@
         "mode": "targeted",
         "version": 0
       },
-      "created_at": "2026-12-04T08:15:44.562809Z",
+      "created_at": "2026-12-04T08:27:43.229732Z",
       "profile": {
-        "id": "cd6168ab-cb9d-4a8b-ac6f-f4d35d85ca26",
+        "id": "f556d233-054f-4012-9662-4b5137de87dd",
         "sections": [
           {
             "heading": "Experience",
@@ -280,28 +280,28 @@
         ],
         "evidence": [
           {
-            "id": "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l1",
+            "id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l1",
             "section": "Experience",
             "text": "Employer: Sample Studio",
             "section_index": 0,
             "line_index": 0
           },
           {
-            "id": "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2",
+            "id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
             "section": "Experience",
             "text": "I developed Power BI reports in order to track 12 measures.",
             "section_index": 0,
             "line_index": 1
           },
           {
-            "id": "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l1",
+            "id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1",
             "section": "Skills",
             "text": "Power BI",
             "section_index": 1,
             "line_index": 0
           },
           {
-            "id": "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l2",
+            "id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l2",
             "section": "Skills",
             "text": "SQL Server",
             "section_index": 1,
@@ -314,7 +314,7 @@
           {
             "field": "employer",
             "value": "Sample Studio",
-            "evidence_id": "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l1",
+            "evidence_id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l1",
             "confidence": "explicit label"
           }
         ],
@@ -346,12 +346,12 @@
   },
   {
     "method": "GET",
-    "path": "/api/v1/projects/282981dc-4575-4727-ad37-a840465d9efd/report",
+    "path": "/api/v1/projects/9adb972c-3d4b-4d69-97ce-00c4a1cabbb4/report",
     "request": null,
     "status": 200,
     "response": {
       "methodology": "document-alignment-v1",
-      "project_id": "282981dc-4575-4727-ad37-a840465d9efd",
+      "project_id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
       "revision": 3,
       "original": {
         "total": 32,
@@ -558,8 +558,8 @@
           "priority": "required",
           "classification": "direct",
           "evidence_ids": [
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2",
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l1"
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1"
           ],
           "reason": "The source uses the requested term or a recognized alias.",
           "recommended_action": "Review the cited passage.",
@@ -571,7 +571,7 @@
           "priority": "required",
           "classification": "transferable",
           "evidence_ids": [
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l2"
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l2"
           ],
           "reason": "The source mentions a related tool in the same family.",
           "recommended_action": "Describe the transferable task without claiming the requested tool.",
@@ -606,20 +606,58 @@
         {
           "employer": "Sample Studio",
           "evidence_ids": [
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l1",
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2"
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l1",
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2"
           ],
           "direct_requirement_ids": [
             "R1"
           ]
         }
       ],
+      "evidence": [
+        {
+          "id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l1",
+          "section": "Experience",
+          "text": "Employer: Sample Studio",
+          "section_index": 0,
+          "line_index": 0,
+          "origin": null,
+          "requirement_id": null
+        },
+        {
+          "id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
+          "section": "Experience",
+          "text": "I developed Power BI reports in order to track 12 measures.",
+          "section_index": 0,
+          "line_index": 1,
+          "origin": null,
+          "requirement_id": null
+        },
+        {
+          "id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1",
+          "section": "Skills",
+          "text": "Power BI",
+          "section_index": 1,
+          "line_index": 0,
+          "origin": null,
+          "requirement_id": null
+        },
+        {
+          "id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l2",
+          "section": "Skills",
+          "text": "SQL Server",
+          "section_index": 1,
+          "line_index": 1,
+          "origin": null,
+          "requirement_id": null
+        }
+      ],
       "changes": [
         {
-          "id": "45a1d59c-9a17-49ef-a002-be806a8150cb",
-          "project_id": "282981dc-4575-4727-ad37-a840465d9efd",
+          "id": "b99cbceb-01ad-4f53-9b82-bc3f3e019cf5",
+          "project_id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
           "section": "Experience",
-          "target_id": "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2",
+          "target_id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
           "original": "I developed Power BI reports in order to track 12 measures.",
           "proposed": "Developed Power BI reports to track 12 measures.",
           "change_type": "clarity",
@@ -627,7 +665,7 @@
             "R1"
           ],
           "evidence_ids": [
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2"
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2"
           ],
           "reason": "Tighten the wording while retaining the source action, tools and quantities.",
           "confidence": "high",
@@ -637,8 +675,8 @@
           "decision": "pending"
         },
         {
-          "id": "212e42e4-8e9b-44d1-aef4-bdefe8d3f83f",
-          "project_id": "282981dc-4575-4727-ad37-a840465d9efd",
+          "id": "89048361-01aa-4729-988d-9e5b95cf10e4",
+          "project_id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
           "section": "Summary",
           "target_id": "summary:skills",
           "original": "",
@@ -648,7 +686,7 @@
             "R1"
           ],
           "evidence_ids": [
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l1"
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1"
           ],
           "reason": "Highlight confirmed skills explicitly requested for this role.",
           "confidence": "high",
@@ -662,20 +700,20 @@
   },
   {
     "method": "POST",
-    "path": "/api/v1/projects/282981dc-4575-4727-ad37-a840465d9efd/suggestions/45a1d59c-9a17-49ef-a002-be806a8150cb",
+    "path": "/api/v1/projects/9adb972c-3d4b-4d69-97ce-00c4a1cabbb4/suggestions/b99cbceb-01ad-4f53-9b82-bc3f3e019cf5",
     "request": {
       "revision": 3,
       "decision": "accepted"
     },
     "status": 200,
     "response": {
-      "id": "282981dc-4575-4727-ad37-a840465d9efd",
+      "id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
       "name": "Analyst application",
       "revision": 4,
       "archived": false,
-      "updated_at": "2026-12-04T08:15:44.683441Z",
-      "owner": "synthetic-contract-16a66dc1-ee63-4ec0-b71b-8c0602b47347",
-      "profile_id": "cd6168ab-cb9d-4a8b-ac6f-f4d35d85ca26",
+      "updated_at": "2026-12-04T08:27:43.351340Z",
+      "owner": "synthetic-contract-f803da4f-e563-4827-9553-66f480081b2f",
+      "profile_id": "f556d233-054f-4012-9662-4b5137de87dd",
       "workflow": {
         "step": "Compare",
         "target": {
@@ -690,8 +728,8 @@
             "priority": "required",
             "classification": "direct",
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2",
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l1"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1"
             ],
             "reason": "The source uses the requested term or a recognized alias.",
             "recommended_action": "Review the cited passage.",
@@ -703,7 +741,7 @@
             "priority": "required",
             "classification": "transferable",
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l2"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l2"
             ],
             "reason": "The source mentions a related tool in the same family.",
             "recommended_action": "Describe the transferable task without claiming the requested tool.",
@@ -723,10 +761,10 @@
         "answers": {},
         "suggestions": [
           {
-            "id": "45a1d59c-9a17-49ef-a002-be806a8150cb",
-            "project_id": "282981dc-4575-4727-ad37-a840465d9efd",
+            "id": "b99cbceb-01ad-4f53-9b82-bc3f3e019cf5",
+            "project_id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
             "section": "Experience",
-            "target_id": "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2",
+            "target_id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
             "original": "I developed Power BI reports in order to track 12 measures.",
             "proposed": "Developed Power BI reports to track 12 measures.",
             "change_type": "clarity",
@@ -734,7 +772,7 @@
               "R1"
             ],
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2"
             ],
             "reason": "Tighten the wording while retaining the source action, tools and quantities.",
             "confidence": "high",
@@ -744,8 +782,8 @@
             "decision": "accepted"
           },
           {
-            "id": "212e42e4-8e9b-44d1-aef4-bdefe8d3f83f",
-            "project_id": "282981dc-4575-4727-ad37-a840465d9efd",
+            "id": "89048361-01aa-4729-988d-9e5b95cf10e4",
+            "project_id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
             "section": "Summary",
             "target_id": "summary:skills",
             "original": "",
@@ -755,7 +793,7 @@
               "R1"
             ],
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l1"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1"
             ],
             "reason": "Highlight confirmed skills explicitly requested for this role.",
             "confidence": "high",
@@ -768,24 +806,24 @@
         "mode": "targeted",
         "version": 0
       },
-      "created_at": "2026-12-04T08:15:44.562809Z"
+      "created_at": "2026-12-04T08:27:43.229732Z"
     }
   },
   {
     "method": "POST",
-    "path": "/api/v1/projects/282981dc-4575-4727-ad37-a840465d9efd/versions",
+    "path": "/api/v1/projects/9adb972c-3d4b-4d69-97ce-00c4a1cabbb4/versions",
     "request": {
       "revision": 4
     },
     "status": 201,
     "response": {
-      "id": "282981dc-4575-4727-ad37-a840465d9efd",
+      "id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
       "name": "Analyst application",
       "revision": 5,
       "archived": false,
-      "updated_at": "2026-12-04T08:15:44.690822Z",
-      "owner": "synthetic-contract-16a66dc1-ee63-4ec0-b71b-8c0602b47347",
-      "profile_id": "cd6168ab-cb9d-4a8b-ac6f-f4d35d85ca26",
+      "updated_at": "2026-12-04T08:27:43.358511Z",
+      "owner": "synthetic-contract-f803da4f-e563-4827-9553-66f480081b2f",
+      "profile_id": "f556d233-054f-4012-9662-4b5137de87dd",
       "workflow": {
         "step": "Export",
         "target": {
@@ -800,8 +838,8 @@
             "priority": "required",
             "classification": "direct",
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2",
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l1"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1"
             ],
             "reason": "The source uses the requested term or a recognized alias.",
             "recommended_action": "Review the cited passage.",
@@ -813,7 +851,7 @@
             "priority": "required",
             "classification": "transferable",
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l2"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l2"
             ],
             "reason": "The source mentions a related tool in the same family.",
             "recommended_action": "Describe the transferable task without claiming the requested tool.",
@@ -833,10 +871,10 @@
         "answers": {},
         "suggestions": [
           {
-            "id": "45a1d59c-9a17-49ef-a002-be806a8150cb",
-            "project_id": "282981dc-4575-4727-ad37-a840465d9efd",
+            "id": "b99cbceb-01ad-4f53-9b82-bc3f3e019cf5",
+            "project_id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
             "section": "Experience",
-            "target_id": "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2",
+            "target_id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
             "original": "I developed Power BI reports in order to track 12 measures.",
             "proposed": "Developed Power BI reports to track 12 measures.",
             "change_type": "clarity",
@@ -844,7 +882,7 @@
               "R1"
             ],
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2"
             ],
             "reason": "Tighten the wording while retaining the source action, tools and quantities.",
             "confidence": "high",
@@ -854,8 +892,8 @@
             "decision": "accepted"
           },
           {
-            "id": "212e42e4-8e9b-44d1-aef4-bdefe8d3f83f",
-            "project_id": "282981dc-4575-4727-ad37-a840465d9efd",
+            "id": "89048361-01aa-4729-988d-9e5b95cf10e4",
+            "project_id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
             "section": "Summary",
             "target_id": "summary:skills",
             "original": "",
@@ -865,7 +903,7 @@
               "R1"
             ],
             "evidence_ids": [
-              "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l1"
+              "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1"
             ],
             "reason": "Highlight confirmed skills explicitly requested for this role.",
             "confidence": "high",
@@ -878,17 +916,17 @@
         "mode": "targeted",
         "version": 1
       },
-      "created_at": "2026-12-04T08:15:44.562809Z"
+      "created_at": "2026-12-04T08:27:43.229732Z"
     }
   },
   {
     "method": "GET",
-    "path": "/api/v1/projects/282981dc-4575-4727-ad37-a840465d9efd/versions/1/report",
+    "path": "/api/v1/projects/9adb972c-3d4b-4d69-97ce-00c4a1cabbb4/versions/1/report",
     "request": null,
     "status": 200,
     "response": {
       "methodology": "document-alignment-v1",
-      "project_id": "282981dc-4575-4727-ad37-a840465d9efd",
+      "project_id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
       "revision": 5,
       "original": {
         "total": 32,
@@ -1095,8 +1133,8 @@
           "priority": "required",
           "classification": "direct",
           "evidence_ids": [
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2",
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l1"
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1"
           ],
           "reason": "The source uses the requested term or a recognized alias.",
           "recommended_action": "Review the cited passage.",
@@ -1108,7 +1146,7 @@
           "priority": "required",
           "classification": "transferable",
           "evidence_ids": [
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l2"
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l2"
           ],
           "reason": "The source mentions a related tool in the same family.",
           "recommended_action": "Describe the transferable task without claiming the requested tool.",
@@ -1143,20 +1181,58 @@
         {
           "employer": "Sample Studio",
           "evidence_ids": [
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l1",
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2"
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l1",
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2"
           ],
           "direct_requirement_ids": [
             "R1"
           ]
         }
       ],
+      "evidence": [
+        {
+          "id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l1",
+          "section": "Experience",
+          "text": "Employer: Sample Studio",
+          "section_index": 0,
+          "line_index": 0,
+          "origin": null,
+          "requirement_id": null
+        },
+        {
+          "id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
+          "section": "Experience",
+          "text": "I developed Power BI reports in order to track 12 measures.",
+          "section_index": 0,
+          "line_index": 1,
+          "origin": null,
+          "requirement_id": null
+        },
+        {
+          "id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1",
+          "section": "Skills",
+          "text": "Power BI",
+          "section_index": 1,
+          "line_index": 0,
+          "origin": null,
+          "requirement_id": null
+        },
+        {
+          "id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l2",
+          "section": "Skills",
+          "text": "SQL Server",
+          "section_index": 1,
+          "line_index": 1,
+          "origin": null,
+          "requirement_id": null
+        }
+      ],
       "changes": [
         {
-          "id": "45a1d59c-9a17-49ef-a002-be806a8150cb",
-          "project_id": "282981dc-4575-4727-ad37-a840465d9efd",
+          "id": "b99cbceb-01ad-4f53-9b82-bc3f3e019cf5",
+          "project_id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
           "section": "Experience",
-          "target_id": "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2",
+          "target_id": "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2",
           "original": "I developed Power BI reports in order to track 12 measures.",
           "proposed": "Developed Power BI reports to track 12 measures.",
           "change_type": "clarity",
@@ -1164,7 +1240,7 @@
             "R1"
           ],
           "evidence_ids": [
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s1:l2"
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s1:l2"
           ],
           "reason": "Tighten the wording while retaining the source action, tools and quantities.",
           "confidence": "high",
@@ -1174,8 +1250,8 @@
           "decision": "accepted"
         },
         {
-          "id": "212e42e4-8e9b-44d1-aef4-bdefe8d3f83f",
-          "project_id": "282981dc-4575-4727-ad37-a840465d9efd",
+          "id": "89048361-01aa-4729-988d-9e5b95cf10e4",
+          "project_id": "9adb972c-3d4b-4d69-97ce-00c4a1cabbb4",
           "section": "Summary",
           "target_id": "summary:skills",
           "original": "",
@@ -1185,7 +1261,7 @@
             "R1"
           ],
           "evidence_ids": [
-            "9d9c50ed-7e2f-4fe3-b957-b0579ca4e19a:v1:s2:l1"
+            "1745db68-6b6c-4a41-9d3f-9a6593e4fa70:v1:s2:l1"
           ],
           "reason": "Highlight confirmed skills explicitly requested for this role.",
           "confidence": "high",
@@ -1219,6 +1295,7 @@
       "requests": 0,
       "input_tokens": 0,
       "output_tokens": 0,
+      "remaining_daily_requests": 5,
       "daily_request_limit": 5,
       "estimated_usd": 0.0,
       "unpriced_requests": 0,

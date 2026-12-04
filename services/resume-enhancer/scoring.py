@@ -5,9 +5,9 @@ import re
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from contract_types import Match, SectionView
+from contract_types import Evidence, Match, SectionView
 from profile_review import EDUCATION, EXPERIENCE, PATTERNS, timeline
 from tailoring import Suggestion, evidence_for, match_requirements, render_sections, terms
 
@@ -56,6 +56,7 @@ class AnalysisReport(BaseModel):
     responsibilities: list[str]
     keywords: list[str]
     employers: list[EmployerAnalysis]
+    evidence: list[Evidence] = Field(default_factory=list)
     changes: list[Suggestion]
 
 
@@ -137,7 +138,7 @@ def build_report(project, profile):
     scores = {k: score_document(v, requirements, keywords, confirmed) for k, v in sections.items()}
     before = set(scores["original"]["present_skills"])
     return {"methodology": METHOD, "project_id": project["id"], "revision": project["revision"],
-            **scores, "sections": sections, "changes": changes, "requirements": wf["matches"],
+            **scores, "sections": sections, "evidence": profile["evidence"], "changes": changes, "requirements": wf["matches"],
             "matched_skills": sorted(before), "missing_skills": sorted(set(labels) - before),
             "supported_skills_added": sorted(set(scores["proposed"]["present_skills"]) - before),
             "keywords": sorted(set(labels) | {r["phrase"] for r in requirements}),

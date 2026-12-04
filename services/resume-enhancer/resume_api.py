@@ -89,6 +89,9 @@ def store_resume(owner: str, title: str, data: bytes):
         original_type, extracted_text = parse_document(data)
     except DocumentError as error:
         raise HTTPException(422, str(error)) from error
+    sections = extract_sections(extracted_text)
+    if not sections or len(sections) > 100:
+        raise HTTPException(422, "The document must contain 1 to 100 non-empty sections.")
     resume_id = uuid4()
     with database().begin() as connection:
         connection.execute(text(
@@ -96,7 +99,7 @@ def store_resume(owner: str, title: str, data: bytes):
             "VALUES (:id, :owner, :title, :original, :original_type, :extracted_text)"
         ), {"id": resume_id, "owner": owner, "title": title, "original": data,
             "original_type": original_type, "extracted_text": extracted_text})
-        version = insert_version(connection, resume_id, 1, extract_sections(extracted_text))
+        version = insert_version(connection, resume_id, 1, sections)
     return {"id": resume_id, "title": title, "version": version}
 
 
