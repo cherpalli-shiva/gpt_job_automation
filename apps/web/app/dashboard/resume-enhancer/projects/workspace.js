@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import JobStatus from './job-status'
 
 async function api(path, method = 'GET', data) {
   const response = await fetch('/api/projects' + path, {
@@ -17,8 +18,10 @@ export default function Workspace({ resume, version, projectId }) {
   const [project, setProject] = useState(null)
   const [rows, setRows] = useState([])
   const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('all')
   const [archived, setArchived] = useState(false)
   const [error, setError] = useState('')
+  const [queued, setQueued] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -87,6 +90,12 @@ export default function Workspace({ resume, version, projectId }) {
           }}>Delete project</button>
         </div>
       </details>
+      <details><summary>Confirmed evidence and parsing observations</summary>
+        <ul>{project.parsing_review.fields.map((field, i) => <li key={i}>{field.field} · {field.value} ({field.confidence})</li>)}</ul>
+        {project.parsing_review.periods.map(period => <p key={period.evidence_id + period.source}>{period.section} · {period.source} ({period.start} to {period.end})</p>)}
+        {project.parsing_review.warnings.map((item, i) => <p key={i}>{item.message}</p>)}
+        {project.profile.evidence.map(item => <p key={item.id}>{item.section} · {item.text}</p>)}
+      </details>
       <h3>Target role</h3>
       <form className="account-form" onSubmit={event => {
         event.preventDefault()
@@ -101,17 +110,21 @@ export default function Workspace({ resume, version, projectId }) {
       </form>
       {workflow.target && <>
         <h3>Alignment and clarifications</h3>
+        <ul>{Object.entries(project.alignment).map(([group, score]) => <li key={group}>{group} alignment · {score}%</li>)}</ul>
+        <details><summary>How alignment is estimated</summary><p>Each requirement has equal weight within its group. Direct evidence earns one point, partial evidence half a point, and transferable evidence a quarter point. Missing or unconfirmed evidence earns zero.</p></details>
         <p>{workflow.matches.filter(m => m.classification === 'direct').length} of {workflow.matches.length} requirements have direct evidence.</p>
         {workflow.matches.map(m => <article key={m.id}><strong>{m.phrase}</strong> · {m.priority} · {m.classification}
+          <p>{m.reason} {m.recommended_action}</p>
           {m.evidence_ids.map(id => <blockquote key={id}>{project.profile.evidence.find(item => item.id === id)?.text}</blockquote>)}
-          {m.classification !== 'direct' && <details><summary>Clarify your experience with {m.phrase}</summary>
+          {(m.classification !== 'direct' || workflow.answers[m.id]) && <details><summary>Clarify your experience with {m.phrase}</summary>
             <form className="account-form" onSubmit={e => {
               e.preventDefault(); const data = Object.fromEntries(new FormData(e.currentTarget))
-              run(() => change('answers/' + m.id, data))
+              run(() => change('answers/' + m.id, { ...data, confirm_for_project: data.confirm_for_project === 'on' }))
             }}>
               <label>Response<select name="answer" defaultValue={workflow.answers[m.id]?.answer || 'skip'}>
                 {['skip','yes','no','explain'].map(v => <option key={v}>{v}</option>)}</select></label>
               <label>Your supporting context<textarea name="context" maxLength={1500} defaultValue={workflow.answers[m.id]?.context} /></label>
+              <label><input type="checkbox" name="confirm_for_project" defaultChecked={workflow.answers[m.id]?.confirm_for_project} /> Use my statement as confirmed evidence in this project</label>
               <button>Save clarification</button>
             </form></details>}
         </article>)}
@@ -119,23 +132,40 @@ export default function Workspace({ resume, version, projectId }) {
         <form onSubmit={e => {
           e.preventDefault(); const mode = new FormData(e.currentTarget).get('mode')
           run(() => change('generate', { mode }))
-        }}><label>Editing mode <select name="mode" defaultValue={workflow.mode}><option value="targeted">Targeted</option><option value="conservative">Conservative</option></select></label>{' '}
+        }}><label>Editing mode <select name="mode" defaultValue={workflow.mode}><option value="targeted">Targeted</option><option value="conservative">Conservative</option><option value="deep">Deep tailoring</option></select></label>{' '}
           <button>Generate supported changes</button></form>
+        <JobStatus key={queued} project={project} api={api} reopen={() => run(() => open(project.id))} />
       </>}
       {['Compare', 'Export'].includes(workflow.step) && <>
         <h3>Compare changes</h3>
         {!workflow.suggestions.length && <p>No supported wording changes found for this version.</p>}
-        {workflow.suggestions.map(s => <article key={s.id}>
+        {workflow.suggestions.length > 0 && <div className="editor-actions"><label>Filter changes <select value={filter} onChange={e => setFilter(e.target.value)}>
+          {Array.from(new Set(['all','accepted','rejected','pending','review', ...workflow.suggestions.map(s => s.section)])).map(key => <option key={key}>{key}</option>)}</select></label>
+          <button onClick={() => run(() => change('bulk-accept', {}))}>Accept pending low-risk changes</button></div>}
+        {workflow.suggestions.filter(s => filter === 'all' || [s.section,s.risk,s.decision].includes(filter)).map(s => <article key={s.id}>
           <h4>{s.section} · {s.decision}</h4><div className="studio-layout">
             <section className="resume-preview"><strong>Original</strong><p>{s.original || 'New summary line'}</p></section>
             <section className="resume-preview"><strong>Proposed</strong><p>{s.proposed}</p></section></div>
           <details><summary>Reason and supporting evidence</summary><p>{s.reason}</p>
             {s.evidence_ids.map(id => <blockquote key={id}>{project.profile.evidence.find(e => e.id === id)?.text}<br/><small>{id}</small></blockquote>)}</details>
+          {s.change_type === 'clarity' && <p><button onClick={() => run(async () => {
+            const job = await api('/' + project.id + '/jobs/regenerate/' + s.id, 'POST', { revision: project.revision })
+            setQueued(job.id)
+          })}>Regenerate with configured OpenAI model</button>{queued && ' Check background processing for the result.'}</p>}
+          {s.change_type === 'clarity' && <details><summary>Edit wording</summary><form className="account-form" onSubmit={e => {
+            e.preventDefault(); const proposed = new FormData(e.currentTarget).get('proposed')
+            run(() => change('suggestions/' + s.id + '/edit', { proposed }))
+          }}><label>Revised wording<textarea name="proposed" defaultValue={s.proposed} required /></label><button>Validate edit</button></form></details>}
           <div className="editor-actions">{['accepted','rejected'].map(decision => <button key={decision} disabled={s.decision === decision}
             onClick={() => run(() => change('suggestions/' + s.id, { decision }))}>{decision === 'accepted' ? 'Accept' : 'Reject'}</button>)}</div>
         </article>)}
+        <details><summary>Preview tailored resume</summary><div className="resume-preview">
+          {project.preview.map((section, index) => <section key={index}><h4>{section.heading}</h4><p>{section.text}</p></section>)}
+        </div></details>
         {workflow.step === 'Compare' && <p><button onClick={() => run(() => change('versions', {}))}>Save tailored version</button></p>}
       </>}
+      {workflow.suggestions.some(s => s.decision === 'accepted') && <details><summary>Interview preparation</summary>
+        {workflow.suggestions.filter(s => s.decision === 'accepted').map(s => <p key={s.id}>What did you personally contribute, and how would you explain the evidence behind “{s.proposed}”?</p>)}</details>}
       {workflow.version > 0 && <><h3>Saved project versions</h3>{Array.from({length: workflow.version}, (_, index) =>
         <p key={index}>Version {index + 1} · {['pdf','docx'].map(kind => <a key={kind} href={`/api/projects/${project.id}/versions/${index+1}/${kind}`}>Download {kind.toUpperCase()} </a>)}</p>)}</>}
     </section>}

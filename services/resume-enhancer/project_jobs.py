@@ -1,0 +1,118 @@
+"""Queue project generation using a lease and a project revision as write fences."""
+from time import sleep
+from uuid import UUID, uuid4
+
+from fastapi import APIRouter, HTTPException
+from sqlalchemy import text
+
+from accounts import erase_pending
+from rewrite_jobs import configured_model, execute_rewrite
+from projects import Generate, Revision, get_project, generate_locked
+from resume_api import Owner, database
+
+router = APIRouter(prefix="/api/v1/projects/{project_id}/jobs", tags=["project processing"])
+PUBLIC = "id,base_revision,mode,status,attempts,error,created_at,updated_at"
+
+
+@router.post("", status_code=202)
+def enqueue(project_id: UUID, owner: Owner, payload: Generate):
+    with database().begin() as conn:
+        project = get_project(conn, project_id, owner)
+        params = {"project": project_id, "base": payload.revision, "mode": payload.mode}
+        if not project["workflow"]["target"]:
+            raise HTTPException(409, "Save a job description first.")
+        existing = conn.execute(text(f"SELECT {PUBLIC} FROM project_jobs WHERE project_id=:project "
+                                     "AND base_revision=:base AND mode=:mode"), params).mappings().one_or_none()
+        if existing:
+            return dict(existing)
+        get_project(conn, project_id, owner, payload.revision)
+        return dict(conn.execute(text(
+            "INSERT INTO project_jobs(id,project_id,base_revision,mode) VALUES(:id,:project,:base,:mode) "
+            "ON CONFLICT(project_id,base_revision,mode,suggestion_id) DO UPDATE SET mode=excluded.mode "
+            f"RETURNING {PUBLIC}"
+        ), {**params, "id": uuid4()}).mappings().one())
+
+
+@router.post("/regenerate/{suggestion_id}", status_code=202)
+def regenerate(project_id: UUID, suggestion_id: UUID, owner: Owner, payload: Revision):
+    configured_model()
+    with database().begin() as conn:
+        project = get_project(conn, project_id, owner, payload.revision)
+        suggestion = next((s for s in project["workflow"]["suggestions"] if s["id"] == str(suggestion_id)), None)
+        if not suggestion or suggestion["change_type"] != "clarity":
+            raise HTTPException(422, "Select a supported wording change.")
+        return dict(conn.execute(text(
+            "INSERT INTO project_jobs(id,project_id,base_revision,mode,suggestion_id) "
+            "VALUES(:id,:project,:base,'rewrite',:suggestion) ON CONFLICT(project_id,base_revision,mode,suggestion_id) "
+            f"DO UPDATE SET mode=excluded.mode RETURNING {PUBLIC}"
+        ), {"id": uuid4(), "project": project_id, "base": payload.revision, "suggestion": suggestion_id}).mappings().one())
+
+
+@router.get("")
+def recent(project_id: UUID, owner: Owner):
+    with database().begin() as conn:
+        get_project(conn, project_id, owner)
+        return [dict(r) for r in conn.execute(text(f"SELECT {PUBLIC} FROM project_jobs WHERE project_id=:project "
+                                                   "ORDER BY created_at DESC LIMIT 10"), {"project": project_id}).mappings()]
+
+
+@router.post("/{job_id}/cancel")
+def cancel(project_id: UUID, job_id: UUID, owner: Owner):
+    with database().begin() as conn:
+        get_project(conn, project_id, owner)
+        row = conn.execute(text("UPDATE project_jobs SET status='cancelled',lease=NULL,updated_at=now() "
+                                "WHERE project_id=:project AND id=:id AND status IN ('pending','running') "
+                                f"RETURNING {PUBLIC}"), {"project": project_id, "id": job_id}).mappings().one_or_none()
+        if row is None:
+            raise HTTPException(409, "This job is unavailable for cancellation.")
+        return dict(row)
+
+
+def claim():
+    with database().begin() as conn:
+        conn.execute(text("UPDATE project_jobs SET status='failed', error='Worker retry limit reached.',lease=NULL,"
+                          "updated_at=now() WHERE status='running' AND expires_at<now() AND (attempts>=3 OR mode='rewrite')"))
+        row = conn.execute(text(
+            "WITH ready AS (SELECT id FROM project_jobs WHERE status='pending' OR "
+            "(status='running' AND expires_at<now() AND attempts<3 AND mode<>'rewrite') ORDER BY created_at "
+            "FOR UPDATE SKIP LOCKED LIMIT 1) UPDATE project_jobs j SET lease=:lease, status='running', "
+            "attempts=attempts+1, expires_at=now()+interval '60 seconds',updated_at=now() "
+            "FROM ready WHERE j.id=ready.id RETURNING j.*"
+        ), {"lease": uuid4()}).mappings().one_or_none()
+        return dict(row) if row else None
+
+
+def execute(job):
+    params = {"id": job["id"], "lease": job["lease"]}
+    try:
+        if job["mode"] == "rewrite":
+            execute_rewrite(job)
+            return
+        with database().begin() as conn:
+            conn.execute(text("SET LOCAL statement_timeout='30s'"))
+            locked = conn.execute(text("SELECT id FROM project_jobs WHERE id=:id AND lease=:lease AND "
+                                       "status='running' AND expires_at>now() FOR UPDATE"), params).scalar_one_or_none()
+            if locked is None:
+                return
+            owner = conn.execute(text("SELECT owner FROM enhancement_projects WHERE id=:id"),
+                                 {"id": job["project_id"]}).scalar_one()
+            project = get_project(conn, job["project_id"], owner, job["base_revision"])
+            generate_locked(conn, project, job["mode"])
+            conn.execute(text("UPDATE project_jobs SET status='completed',lease=NULL,updated_at=now() WHERE id=:id"), params)
+    except Exception as exc:
+        stale = isinstance(exc, HTTPException) and exc.status_code == 409
+        retry = not stale and job["mode"] != "rewrite" and job["attempts"] < 3
+        with database().begin() as conn:
+            conn.execute(text("UPDATE project_jobs SET status=:status,error=:error,lease=NULL,updated_at=now() "
+                              "WHERE id=:id AND lease=:lease"), {**params, "status": "pending" if retry else "failed",
+                              "error": "The project changed. Generate again." if stale else "Processing failed."})
+
+
+if __name__ == "__main__":
+    while True:
+        erase_pending()
+        job = claim()
+        if job:
+            execute(job)
+        else:
+            sleep(1)

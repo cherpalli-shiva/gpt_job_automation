@@ -89,7 +89,8 @@ for (const width of [375, 768, 1024, 1440]) {
     await expect(page.getByText('1 of 2 requirements have direct evidence.')).toBeVisible()
     await page.getByRole('button', { name: 'Generate supported changes' }).click()
     await expect(page.getByText('Technical focus: SQL.', { exact: true })).toBeVisible()
-    await page.getByRole('button', { name: 'Accept', exact: true }).click()
+    await page.locator('article').filter({ has: page.getByRole('heading', { name: 'Summary · pending' }) })
+      .getByRole('button', { name: 'Accept', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Summary · accepted' })).toBeVisible()
     if (process.env.APPLYRIX_SCREENSHOTS) {
       await page.screenshot({ path: process.env.APPLYRIX_SCREENSHOTS + '/project-compare-' + width + '.png', fullPage: true })

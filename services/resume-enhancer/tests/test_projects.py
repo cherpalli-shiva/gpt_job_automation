@@ -100,3 +100,192 @@ def test_independent_projects_and_immutable_output(auth):
         assert [row["id"] for row in client.get(root + "?search=archived&archived=true", headers=owner).json()] == [first["id"]]
         assert client.delete(path + "?revision=" + str(first["revision"]), headers=other).status_code == 404
         assert client.delete(path + "?revision=" + str(first["revision"]), headers=owner).status_code == 204
+
+
+def test_observations_distinguish_explicit_and_missing_fields():
+    from profile_review import review
+
+    fields = review(evidence_for([{"heading": "Header", "text": "Name: Example Person\nexample@example.test\nLocation: Example City"}], "sample", 2))
+    assert [(f["field"], f["value"]) for f in fields["fields"]] == [
+        ("name", "Example Person"), ("email", "example@example.test"), ("location", "Example City")]
+    assert all(f["evidence_id"].startswith("sample:v2:") for f in fields["fields"])
+    assert fields["warnings"]
+
+
+def test_deep_mode_moves_relevant_project_section_without_losing_lines():
+    sections = [{"heading": "Experience", "text": "Analyzed reports."},
+                {"heading": "Projects", "text": "Developed PostgreSQL dashboards."}]
+    profile = {"sections": sections, "evidence": evidence_for(sections, "sample", 1)}
+    rows = match_requirements(extract_requirements("PostgreSQL"), profile["evidence"])
+    assert propose("p", profile, rows, "conservative") == []
+    proposals = propose("p", profile, rows, "deep")
+    assert [s["change_type"] for s in proposals] == ["section_order"]
+    proposals[0]["decision"] = "accepted"
+    assert render_sections(profile, proposals) == sections[::-1]
+
+
+def test_worker_recovery_cancellation_and_duplicate_requests(auth):
+    from project_jobs import claim, execute
+    from resume_api import database
+    from sqlalchemy import text
+
+    owner = auth("queue-" + str(uuid4()))
+    with TestClient(app) as client:
+        master = client.post("/api/v1/resumes", headers={**owner, "X-Resume-Title": "Queue test"},
+                             content=export_document(SECTIONS, "docx")).json()
+        project = client.post("/api/v1/projects", headers=owner, json={"name": "Queued application",
+                              "resume_id": master["id"], "version": 1, "confirm_evidence": True}).json()
+        path = "/api/v1/projects/" + project["id"]
+        client.post(path + "/target", headers=owner, json={"title": "Analyst", "description": "Power BI", "revision": 1})
+        def queue(mode):
+            response = client.post(path + "/jobs", headers=owner, json={"revision": 2, "mode": mode})
+            assert response.status_code == 202
+            return response.json()
+        job = queue("targeted")
+        assert queue("targeted")["id"] == job["id"]
+        cancelled = queue("deep")
+        assert client.post(path + "/jobs/" + cancelled["id"] + "/cancel", headers=owner).json()["status"] == "cancelled"
+        orphan = claim()
+        assert str(orphan["id"]) == job["id"]
+        with database().begin() as conn:
+            conn.execute(text("UPDATE project_jobs SET expires_at=now()-interval '1 second' WHERE id=:id"), {"id": orphan["id"]})
+        recovered = claim()
+        execute(orphan)
+        execute(recovered)
+        jobs = client.get(path + "/jobs", headers=owner).json()
+        completed = next(item for item in jobs if item["id"] == job["id"])
+        assert completed["status"] == "completed" and completed["attempts"] == 2
+        assert client.get(path, headers=owner).json()["revision"] == 3
+        assert client.get(path + "/jobs", headers=auth("outsider")).status_code == 404
+
+
+def test_confirmed_clarification_and_restricted_edit(auth):
+    owner = auth("clarify-" + str(uuid4()))
+    with TestClient(app) as client:
+        resume = client.post("/api/v1/resumes", headers={**owner, "X-Resume-Title": "Example"},
+                             content=export_document(SECTIONS, "docx")).json()
+        project = client.post("/api/v1/projects", headers=owner, json={"resume_id": resume["id"], "version": 1,
+                              "name": "Example role", "confirm_evidence": True}).json()
+        path = "/api/v1/projects/" + project["id"]
+        def post(action, **values):
+            response = client.post(path + "/" + action, headers=owner, json={"revision": project["revision"], **values})
+            if response.is_success:
+                project.update(response.json())
+            return response
+
+        post("target", title="Analyst", description="Required: Power BI, DirectQuery")
+        assert post("answers/R2", answer="yes", context="Yes").status_code == 422
+        statement = "Used DirectQuery to build a reporting dashboard."
+        post("answers/R2", answer="yes", context=statement, confirm_for_project=True)
+        assert project["workflow"]["matches"][1]["classification"] == "direct"
+        post("generate", mode="targeted")
+        suggestions = project["workflow"]["suggestions"]
+        new_claim = next(s for s in suggestions if s["change_type"] == "confirmed_statement")
+        old_claim = next(s for s in suggestions if s["change_type"] == "clarity")
+        edit_path = "suggestions/" + old_claim["id"] + "/edit"
+        assert post(edit_path, proposed="Led 100 engineers at Example Inc.").status_code == 422
+        assert post(edit_path, proposed=old_claim["original"]).status_code == 200
+        post("bulk-accept")
+        assert next(s for s in project["workflow"]["suggestions"] if s["id"] == new_claim["id"])["decision"] == "pending"
+        post("suggestions/" + new_claim["id"], decision="accepted")
+        post("versions")
+        assert statement in parse_document(client.get(path + "/versions/1/docx", headers=owner).content)[1]
+        post("answers/R2", answer="no")
+        assert project["workflow"]["matches"][1]["classification"] == "missing"
+        assert not project["workflow"]["suggestions"]
+
+
+def test_synthetic_profile_library():
+    import json
+    from pathlib import Path
+    from profile_review import review
+
+    cases = json.loads((Path(__file__).parent / "fixtures/profile_cases.json").read_text())
+    for case in cases:
+        evidence = evidence_for(extract_sections(case["text"]), "source", 1)
+        result = review(evidence)
+        assert [[r["start"], r["end"]] for r in result["periods"]] == case["periods"], case["name"]
+        fields = [r["field"] for r in result["fields"]]
+        assert fields.count("employer") == case["employers"]
+        assert fields.count("degree") == case["degrees"]
+
+
+def test_account_erasure_fences_stale_tokens_and_retries_identity(auth, monkeypatch):
+    import time
+    import accounts
+    import httpx
+    from sqlalchemy import text
+    from storage import database
+
+    subject = str(uuid4())
+    owner = auth(subject)
+    with TestClient(app) as client:
+        master = client.post("/api/v1/resumes", headers={**owner, "X-Resume-Title": "Erasure fixture"},
+                             content=export_document(SECTIONS, "docx")).json()
+        project = client.post("/api/v1/projects", headers=owner, json={"resume_id": master["id"], "version": 1,
+                              "name": "Doomed fixture", "confirm_evidence": True}).json()
+        route = "/api/v1/account/delete"
+        assert client.post(route, headers=owner, json={"confirmation": "DELETE MY ACCOUNT"}).status_code == 403
+        # Only the fresh-password AMR claim is substituted for this provider-bound step.
+        app.dependency_overrides[accounts.current_claims] = lambda: {
+            "sub": subject, "amr": [{"method": "password", "timestamp": int(time.time())}]}
+        try:
+            monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "synthetic-admin-key")
+            assert client.post(route, json={"confirmation": "incorrect"}).status_code == 422
+            assert client.post(route, json={"confirmation": "DELETE MY ACCOUNT"}).status_code == 202
+        finally:
+            app.dependency_overrides.pop(accounts.current_claims)
+        assert client.get("/api/v1/projects/" + project["id"], headers=owner).status_code == 401
+        with database().begin() as conn:
+            for table in ["resumes", "candidate_profiles", "enhancement_projects", "ai_runs"]:
+                assert conn.execute(text(f"SELECT count(*) FROM {table} WHERE owner=:owner"), {"owner": subject}).scalar_one() == 0
+        monkeypatch.setattr(accounts.httpx, "delete", lambda *args, **kwargs: httpx.Response(503))
+        assert accounts.erase_pending()
+        with database().begin() as conn:
+            conn.execute(text("UPDATE account_erasures SET retry_at=now() WHERE pending_subject=:subject"), {"subject": subject})
+        monkeypatch.setattr(accounts.httpx, "delete", lambda *args, **kwargs: httpx.Response(200))
+        assert accounts.erase_pending()
+
+
+def test_project_provider_rejects_unsupported_outputs_and_records_tokens(monkeypatch, auth):
+    import rewrite_jobs
+    from project_jobs import claim, execute
+    from sqlalchemy import text
+    from storage import database
+
+    owner = auth("rewrite-" + str(uuid4()))
+    with TestClient(app) as client:
+        master = client.post("/api/v1/resumes", headers={**owner, "X-Resume-Title": "Example"},
+                             content=export_document(SECTIONS, "docx")).json()
+        project = client.post("/api/v1/projects", headers=owner, json={"name": "AI fixture", "resume_id": master["id"],
+                              "version": 1, "confirm_evidence": True}).json()
+        path = "/api/v1/projects/" + project["id"]
+        client.post(path + "/target", headers=owner, json={"revision": 1, "description": "Power BI", "title": "Analyst"})
+        ready = client.post(path + "/generate", headers=owner, json={"revision": 2}).json()
+        suggestion = ready["workflow"]["suggestions"][0]
+        url = path + "/jobs/regenerate/" + suggestion["id"]
+        monkeypatch.setenv("ENABLE_PAID_AI", "false")
+        assert client.post(url, json={"revision": 3}, headers=owner).status_code == 503
+        monkeypatch.setenv("ENABLE_PAID_AI", "true")
+        monkeypatch.setenv("OPENAI_MODEL", "fixture-model")
+        monkeypatch.setenv("OPENAI_API_KEY", "test-double")
+        def choose(key, model, source, evidence_id, options, requirements):
+            return rewrite_jobs.RewriteChoice(proposed="Earned 3 AWS certifications.", evidence_id=evidence_id), 23, 8
+        monkeypatch.setattr(rewrite_jobs, "choose_wording", choose)
+        job = client.post(url, headers=owner, json={"revision": 3}).json()
+        execute(claim())
+        record = client.get(path + "/jobs", headers=owner).json()[0]
+        assert record["id"] == job["id"] and record["status"] == "failed" and record["attempts"] == 1
+        assert client.get(path, headers=owner).json()["revision"] == 3
+        with database().begin() as conn:
+            usage = conn.execute(text("SELECT input_tokens,output_tokens,status FROM ai_runs WHERE id=:id"),
+                                 {"id": job["id"]}).one()
+            assert usage == (23, 8, "failed")
+
+
+def test_professional_wording_retains_quantities_and_tool_identity():
+    from tailoring import polish, organized_skills
+
+    assert polish("Performed analysis of 14 SQL Server reports on a daily basis.") == "Analyzed 14 SQL Server reports daily."
+    assert organized_skills("Python; Microsoft Power BI; Power BI", {"Power BI"}) == "Power BI\nPython"
+    assert organized_skills("Python; no AWS experience", {"AWS"}) is None

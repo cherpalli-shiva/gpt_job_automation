@@ -9,8 +9,9 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import text
 
 from documents import export_document
+from profile_review import review
 from resume_api import Owner, Title, attachment, database, find_resume, load_version
-from tailoring import evidence_for, extract_requirements, match_requirements, propose, render_sections
+from tailoring import alignment, evidence_for, extract_requirements, match_requirements, propose, render_sections, wording_options
 
 router = APIRouter(prefix="/api/v1/projects", tags=["enhancement projects"])
 
@@ -41,12 +42,17 @@ class Decision(Revision):
     decision: Literal["accepted", "rejected", "pending"]
 
 
+class Edit(Revision):
+    proposed: Annotated[str, StringConstraints(min_length=1, max_length=30000)]
+
+
 class Metadata(Revision):
     name: Title
     archived: bool
 
 
 class Answer(Revision):
+    confirm_for_project: bool = False
     answer: Literal["yes", "no", "explain", "skip"]
     context: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1500)] = ""
 
@@ -64,9 +70,18 @@ def get_project(conn, project_id, owner, expected=None):
 
 
 def profile_data(conn, project):
-    return dict(conn.execute(text("SELECT id, sections, evidence FROM candidate_profiles "
+    profile = dict(conn.execute(text("SELECT id, sections, evidence FROM candidate_profiles "
                                   "WHERE id=:id AND owner=:owner"),
                              {"id": project["profile_id"], "owner": project["owner"]}).mappings().one())
+
+
+    for requirement_id, answer in project["workflow"]["answers"].items():
+        if answer.get("confirm_for_project") and answer["answer"] in {"yes", "explain"}:
+            profile["evidence"].append({
+                "id": answer["evidence_id"], "origin": "clarification", "requirement_id": requirement_id,
+                "section": "Additional experience", "text": answer["context"],
+            })
+    return profile
 
 
 def update(conn, project):
@@ -123,7 +138,11 @@ def list_projects(owner: Owner, search: Annotated[str, Query(max_length=120)] = 
 def read(project_id: UUID, owner: Owner):
     with database().begin() as conn:
         project = get_project(conn, project_id, owner)
-        return {**project, "profile": profile_data(conn, project)}
+        profile = profile_data(conn, project)
+        workflow = project["workflow"]
+        return {**project, "profile": profile, "parsing_review": review(profile["evidence"]),
+                "alignment": alignment(workflow["matches"]),
+                "preview": render_sections(profile, workflow["suggestions"])}
 
 
 @router.post("/{project_id}/metadata")
@@ -165,8 +184,9 @@ def target(project_id: UUID, owner: Owner, payload: Target):
         raise HTTPException(422, "Use a description with 1 to 100 identifiable requirements.")
     with database().begin() as conn:
         project = get_project(conn, project_id, owner, payload.revision)
-        profile = profile_data(conn, project)
         workflow = project["workflow"]
+        workflow["answers"] = {}
+        profile = profile_data(conn, project)
         workflow.update(target=payload.model_dump(exclude={"revision"}), step="Analysis", answers={}, suggestions=[],
                         matches=match_requirements(requirements, profile["evidence"]))
         return update(conn, project)
@@ -178,11 +198,16 @@ def answer(project_id: UUID, requirement_id: str, owner: Owner, payload: Answer)
         project = get_project(conn, project_id, owner, payload.revision)
         workflow = project["workflow"]
         match = next((row for row in workflow["matches"] if row["id"] == requirement_id), None)
-        if match is None or match["classification"] == "direct":
+        if match is None or (match["classification"] == "direct" and requirement_id not in workflow["answers"]):
             raise HTTPException(422, "Select an unresolved requirement.")
         if payload.answer in {"yes", "explain"} and len(payload.context) < 15:
             raise HTTPException(422, "Describe a specific task, tool or outcome from your own experience.")
         workflow["answers"][requirement_id] = payload.model_dump(exclude={"revision"})
+        workflow["answers"][requirement_id]["evidence_id"] = str(uuid4())
+        profile = profile_data(conn, project)
+        requirements = [{key: row[key] for key in ("id", "phrase", "priority")} for row in workflow["matches"]]
+        workflow["matches"] = match_requirements(requirements, profile["evidence"])
+        workflow["suggestions"] = []
         workflow["step"] = "Clarifications"
         return update(conn, project)
 
@@ -191,15 +216,34 @@ def answer(project_id: UUID, requirement_id: str, owner: Owner, payload: Answer)
 def generate(project_id: UUID, owner: Owner, payload: Generate):
     with database().begin() as conn:
         project = get_project(conn, project_id, owner, payload.revision)
-        workflow = project["workflow"]
-        if not workflow["target"]:
-            raise HTTPException(409, "Save a job description first.")
-        profile = profile_data(conn, project)
-        proposals = propose(project_id, profile, workflow["matches"], payload.mode)
-        old = {(item["target_id"], item["proposed"]): item for item in workflow["suggestions"]}
-        for index, proposal in enumerate(proposals):
-            proposals[index] = old.get((proposal["target_id"], proposal["proposed"]), proposal)
-        workflow.update(mode=payload.mode, suggestions=proposals, step="Compare")
+        return generate_locked(conn, project, payload.mode)
+
+
+def generate_locked(conn, project, mode):
+    workflow = project["workflow"]
+    if not workflow["target"]:
+        raise HTTPException(409, "Save a job description first.")
+    profile = profile_data(conn, project)
+    proposals = propose(project["id"], profile, workflow["matches"], mode)
+    old = {(item["target_id"], item["proposed"]): item for item in workflow["suggestions"]}
+    for index, proposal in enumerate(proposals):
+        proposals[index] = old.get((proposal["target_id"], proposal["proposed"]), proposal)
+    workflow.update(mode=mode, suggestions=proposals, step="Compare")
+    return update(conn, project)
+
+
+@router.post("/{project_id}/bulk-accept")
+def bulk_accept(project_id: UUID, owner: Owner, payload: Revision):
+    with database().begin() as conn:
+        project = get_project(conn, project_id, owner, payload.revision)
+        if not project["workflow"]["suggestions"]:
+            raise HTTPException(409, "Generate suggestions before reviewing changes.")
+        for suggestion in project["workflow"]["suggestions"]:
+            if (suggestion["validation"] == "verified" and suggestion["risk"] == "low"
+                    and not suggestion["confirmation_required"] and suggestion["decision"] == "pending"):
+                suggestion["decision"] = "accepted"
+        render_sections(profile_data(conn, project), project["workflow"]["suggestions"])
+        project["workflow"]["step"] = "Compare"
         return update(conn, project)
 
 
@@ -211,6 +255,20 @@ def decide(project_id: UUID, suggestion_id: UUID, owner: Owner, payload: Decisio
         if selected is None:
             raise HTTPException(404, "Suggestion not found.")
         selected["decision"] = payload.decision
+        project["workflow"]["step"] = "Compare"
+        return update(conn, project)
+
+
+@router.post("/{project_id}/suggestions/{suggestion_id}/edit")
+def edit(project_id: UUID, suggestion_id: UUID, owner: Owner, payload: Edit):
+    with database().begin() as conn:
+        project = get_project(conn, project_id, owner, payload.revision)
+        selected = next((s for s in project["workflow"]["suggestions"] if s["id"] == str(suggestion_id)), None)
+        if selected is None:
+            raise HTTPException(404, "Suggestion not found.")
+        if selected["change_type"] != "clarity" or payload.proposed not in wording_options(selected["original"]):
+            raise HTTPException(422, "This wording requires new factual evidence or an unsupported rewrite.")
+        selected.update(proposed=payload.proposed, decision="pending")
         project["workflow"]["step"] = "Compare"
         return update(conn, project)
 

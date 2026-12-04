@@ -2,6 +2,9 @@
 import re
 from copy import deepcopy
 from uuid import uuid4
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
 
 from analysis import TRANSFERABLE, contains_phrase
 
@@ -13,6 +16,25 @@ SKILLS = {
     "Tableau": (), "DirectQuery": (), "Excel": (), "JavaScript": (), "Go": ("Golang",),
 }
 GROUPS = (*TRANSFERABLE, {"aws", "azure"})
+
+
+class Suggestion(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    id: str
+    project_id: str
+    section: str
+    target_id: str
+    original: str
+    proposed: str
+    change_type: Literal["clarity", "summary_addition", "confirmed_statement", "section_order", "skill_organization"]
+    requirement_ids: list[str]
+    evidence_ids: list[str]
+    reason: str
+    confidence: Literal["high"]
+    risk: Literal["low", "review"]
+    confirmation_required: bool
+    validation: Literal["verified"]
+    decision: Literal["pending", "accepted", "rejected"]
 
 
 def evidence_for(sections, source_id, version):
@@ -89,13 +111,22 @@ def match_requirements(requirements, evidence):
                 outcome, weight = "transferable", 2
             else:
                 continue
-            if re.search(r"\b(no|not|never|without|learning|studying)\b", line, re.I):
+            if re.search(r"\b(no|not|never|without|learning|studying|unfamiliar|aspiring|lack|lacks|lacking)\b|n[’']t\b", line, re.I):
                 outcome, weight = "requires confirmation", 1
             if weight > rank:
                 best, rank, refs = outcome, weight, []
             if weight == rank:
                 refs.append(claim["id"])
-        rows.append({**req, "classification": best, "evidence_ids": refs})
+        recommendations = {
+            "direct": ("The source uses the requested term or a recognized alias.", "Review the cited passage.", "high"),
+            "partial": ("The source mentions a component of this requirement.", "Confirm the remaining qualification.", "medium"),
+            "transferable": ("The source mentions a related tool in the same family.", "Describe the transferable task without claiming the requested tool.", "medium"),
+            "missing": ("No matching confirmed source was found.", "Provide a factual example or leave this gap visible.", "low"),
+            "requires confirmation": ("The source contains qualifying or negative wording.", "Confirm whether you used this skill.", "low"),
+        }
+        reason, action, confidence = recommendations[best]
+        rows.append({**req, "classification": best, "evidence_ids": refs, "reason": reason,
+                     "recommended_action": action, "confidence": confidence})
     return rows
 
 
@@ -103,6 +134,13 @@ def polish(line):
     """Only apply reviewed, meaning-preserving wording transformations."""
     line = re.sub(r"\bin order to\b", "to", line, flags=re.I)
     line = re.sub(r"\bon a daily basis\b", "daily", line, flags=re.I)
+    introductory_verbs = {
+        "performed analysis of": "Analyzed", "conducted testing of": "Tested",
+        "carried out maintenance of": "Maintained", "conducted an evaluation of": "Evaluated",
+        "provided documentation for": "Documented",
+    }
+    for phrase, verb in introductory_verbs.items():
+        line = re.sub(r"^(\s*[-•]?\s*)(?:I )?" + phrase + r"\b", lambda hit: hit[1] + verb, line, flags=re.I)
     return re.sub(r"^(\s*[-•]?\s*)I (built|developed|created|maintained|tested|analyzed|led)\b",
                   lambda hit: hit[1] + hit[2].capitalize(), line, flags=re.I)
 
@@ -115,7 +153,7 @@ def propose(project_id, profile, matches, mode):
             continue
         requirements = [row["id"] for row in matches if row["classification"] == "direct"
                         and claim["id"] in row["evidence_ids"]]
-        if not requirements and mode == "targeted":
+        if not requirements and mode != "conservative":
             continue
         proposed = polish(claim["text"])
         if proposed == claim["text"]:
@@ -148,7 +186,59 @@ def propose(project_id, profile, matches, mode):
                 "confidence": "high", "risk": "low", "confirmation_required": False,
                 "validation": "verified", "decision": "pending",
             })
-    return proposals
+    if mode != "conservative":
+        for claim in profile["evidence"]:
+            if claim.get("origin") != "clarification":
+                continue
+            proposals.append({
+                "id": str(uuid4()), "project_id": str(project_id), "section": "Additional experience",
+                "target_id": claim["id"], "original": "", "proposed": claim["text"],
+                "change_type": "confirmed_statement", "requirement_ids": [claim["requirement_id"]],
+                "evidence_ids": [claim["id"]], "reason": "Include the statement you confirmed for this role.",
+                "confidence": "high", "risk": "review", "confirmation_required": True,
+                "validation": "verified", "decision": "pending",
+            })
+    if mode != "conservative":
+        relevant_names = {name for row in matches if row["classification"] == "direct" for name in terms(row["phrase"])}
+        for index, section in enumerate(profile["sections"]):
+            if section["heading"].casefold() not in {"skills", "technical skills"}:
+                continue
+            ordered = organized_skills(section["text"], relevant_names)
+            if ordered is None or ordered == section["text"]:
+                continue
+            sources = [claim["id"] for claim in profile["evidence"] if claim.get("section_index") == index]
+            proposals.append({
+                "id": str(uuid4()), "project_id": str(project_id), "section": section["heading"],
+                "target_id": f"skills:{index}", "original": section["text"], "proposed": ordered,
+                "change_type": "skill_organization", "requirement_ids": [row["id"] for row in matches
+                    if row["classification"] == "direct" and set(row["evidence_ids"]).intersection(sources)],
+                "evidence_ids": sources, "reason": "Normalize equivalent names, remove duplicates and list matched skills first.",
+                "confidence": "high", "risk": "low", "confirmation_required": False,
+                "validation": "verified", "decision": "pending",
+            })
+    if mode == "deep":
+        headings = [section["heading"] for section in profile["sections"]]
+        relevant = {ref for row in matches if row["classification"] == "direct" for ref in row["evidence_ids"]}
+        supporting = [claim for claim in profile["evidence"] if claim["id"] in relevant
+                      and claim["section"].casefold() in {"projects", "selected projects"}]
+        if supporting:
+            heading = supporting[0]["section"]
+            position = next((i for i, h in enumerate(headings) if h.casefold() not in
+                            {"header", "summary", "professional summary", "profile"}), 0)
+            if headings.index(heading) > position and headings.count(heading) == 1:
+                ordered = list(headings)
+                ordered.remove(heading)
+                ordered.insert(position, heading)
+                proposals.append({
+                    "id": str(uuid4()), "project_id": str(project_id), "section": heading,
+                    "target_id": "order:projects", "original": " → ".join(headings), "proposed": " → ".join(ordered),
+                    "change_type": "section_order", "requirement_ids": [r["id"] for r in matches
+                        if supporting[0]["id"] in r["evidence_ids"]], "evidence_ids": [supporting[0]["id"]],
+                    "reason": "Move the relevant project section closer to the top of the resume.",
+                    "confidence": "high", "risk": "low", "confirmation_required": False,
+                    "validation": "verified", "decision": "pending",
+                })
+    return [Suggestion.model_validate(item).model_dump() for item in proposals]
 
 
 def render_sections(profile, suggestions):
@@ -157,18 +247,47 @@ def render_sections(profile, suggestions):
     for suggestion in suggestions:
         if suggestion["decision"] != "accepted":
             continue
+        Suggestion.model_validate(suggestion)
+        if not suggestion["evidence_ids"] or any(ref not in claims for ref in suggestion["evidence_ids"]):
+            raise ValueError("Suggestion references unknown evidence.")
         if suggestion["change_type"] == "summary_addition":
             names = list(dict.fromkeys(terms(claims[ref]["text"])[0] for ref in suggestion["evidence_ids"]))
             if suggestion["proposed"] != "Technical focus: " + ", ".join(names) + ".":
                 raise ValueError("Summary differs from its evidence.")
             continue
+        if suggestion["change_type"] == "skill_organization":
+            index = claims[suggestion["evidence_ids"][0]]["section_index"]
+            original = sections[index]["text"]
+            if set(terms(original)) != set(terms(suggestion["proposed"])) or any(
+                line not in SKILLS for line in suggestion["proposed"].splitlines()
+            ):
+                raise ValueError("Unsupported skill added to section.")
+            sections[index]["text"] = suggestion["proposed"]
+            continue
+        if suggestion["change_type"] in {"section_order", "confirmed_statement"}:
+            continue
         source = claims[suggestion["target_id"]]
-        if suggestion["proposed"] != polish(source["text"]) or suggestion["evidence_ids"] != [source["id"]]:
+        if suggestion["proposed"] not in wording_options(source["text"]) or suggestion["evidence_ids"] != [source["id"]]:
             raise ValueError("Suggestion no longer matches its confirmed evidence.")
         section = sections[source["section_index"]]
         lines = section["text"].split("\n")
         lines[source["line_index"]] = suggestion["proposed"]
         section["text"] = "\n".join(lines)
+    for item in suggestions:
+        if item["decision"] != "accepted":
+            continue
+        if item["change_type"] == "section_order":
+            # Move an entire existing section. Never reconstruct content from model output.
+            index = next(i for i, section in enumerate(sections) if section["heading"] == item["section"])
+            section = sections.pop(index)
+            at = next((i for i, part in enumerate(sections) if part["heading"].casefold() not in
+                      {"header", "summary", "professional summary", "profile"}), len(sections))
+            sections.insert(at, section)
+        if item["change_type"] == "confirmed_statement":
+            source = claims[item["target_id"]]
+            if source.get("origin") != "clarification" or source["text"] != item["proposed"]:
+                raise ValueError("A clarification must use its confirmed wording.")
+            sections.append({"heading": "Additional experience", "text": source["text"]})
     for suggestion in suggestions:
         if suggestion["decision"] == "accepted" and suggestion["change_type"] == "summary_addition":
             summary = next((part for part in sections if part["heading"].casefold() in
@@ -179,3 +298,35 @@ def render_sections(profile, suggestions):
                 position = 1 if sections and sections[0]["heading"].casefold() == "header" else 0
                 sections.insert(position, {"heading": "Summary", "text": suggestion["proposed"]})
     return sections
+
+
+def wording_options(source):
+    return {source, polish(source), re.sub(r"\bin order to\b", "to", source, flags=re.I),
+            re.sub(r"\bon a daily basis\b", "daily", source, flags=re.I)}
+
+
+def alignment(matches):
+    weights = {"direct": 1, "partial": 0.5, "transferable": 0.25, "missing": 0, "requires confirmation": 0}
+    result = {}
+    for group in ("required", "preferred", "responsibilities", "context"):
+        rows = [m for m in matches if m["priority"] == group]
+        if rows:
+            result[group] = round(100 * sum(weights[m["classification"]] for m in rows) / len(rows))
+    return result
+
+
+def organized_skills(source, relevant):
+    names = []
+    for value in re.split(r"[,;\n|]", source):
+        item = value.strip(" •-\t")
+        if not item:
+            continue
+        canonical = next((name for name, aliases in SKILLS.items()
+                          if item.casefold() in {term.casefold() for term in (name, *aliases)}), None)
+        if canonical is None:
+            return None
+        if canonical not in names:
+            names.append(canonical)
+    if not names:
+        return None
+    return "\n".join(sorted(names, key=lambda name: name not in relevant))

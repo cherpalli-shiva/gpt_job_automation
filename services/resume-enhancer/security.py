@@ -1,5 +1,6 @@
 """Validate asymmetric access tokens issued by the configured identity provider."""
 
+import hashlib
 import os
 from functools import lru_cache
 from typing import Annotated
@@ -8,6 +9,9 @@ import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWKClient
+from sqlalchemy import text
+
+from storage import database
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -40,6 +44,11 @@ def current_claims(
         raise HTTPException(503, "Identity is unavailable.") from error
     except jwt.PyJWTError as error:
         raise HTTPException(401, "Session expired or invalid.", headers={"WWW-Authenticate": "Bearer"}) from error
+    with database().begin() as conn:
+        closed = conn.execute(text("SELECT 1 FROM account_erasures WHERE subject_digest=:digest"),
+                              {"digest": hashlib.sha256(owner.encode()).hexdigest()}).scalar_one_or_none()
+        if closed:
+            raise HTTPException(401, "Account is closed.")
     return claims
 
 

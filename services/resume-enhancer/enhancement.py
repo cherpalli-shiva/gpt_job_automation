@@ -79,6 +79,25 @@ def apply_ranking(lines: list[str], result: Ranking) -> list[str]:
     return [lines[index] for index in result.order]
 
 
+def reserve_usage(connection, run_id, resume_id, owner, model):
+    connection.execute(text("SELECT pg_advisory_xact_lock(hashtext('applyrix-ai-budget'))"))
+    connection.execute(text("DELETE FROM ai_runs WHERE started_at < now() - interval '30 days'"))
+    total_runs = connection.execute(text(
+        "SELECT count(*) FROM ai_runs WHERE started_at > now() - interval '24 hours'"
+    )).scalar_one()
+    if total_runs >= 100:
+        raise HTTPException(429, "The platform AI request limit has been reached.")
+    recent_runs = connection.execute(text(
+        "SELECT count(*) FROM ai_runs WHERE owner=:owner AND started_at > now() - interval '24 hours'"
+    ), {"owner": owner}).scalar_one()
+    if recent_runs >= 5:
+        raise HTTPException(429, "The daily AI request limit has been reached.")
+    connection.execute(text(
+        "INSERT INTO ai_runs (id, resume_id, owner, model, status) "
+        "VALUES (:id, :resume, :owner, :model, 'started')"
+    ), {"id": run_id, "resume": resume_id, "owner": owner, "model": model})
+
+
 @router.post("/enhance")
 def enhance(resume_id: UUID, owner: Owner, payload: EnhanceRequest):
     api_key, model = os.getenv("OPENAI_API_KEY"), os.getenv("OPENAI_MODEL")
@@ -97,22 +116,7 @@ def enhance(resume_id: UUID, owner: Owner, payload: EnhanceRequest):
         lines = section["text"].splitlines()
         if not 2 <= len(lines) <= 20 or len(section["text"]) > 2500 or any(not line.strip() for line in lines):
             raise HTTPException(422, "Use 2 to 20 non-empty lines and at most 2,500 characters.")
-        connection.execute(text("SELECT pg_advisory_xact_lock(hashtext('applyrix-ai-budget'))"))
-        connection.execute(text("DELETE FROM ai_runs WHERE started_at < now() - interval '30 days'"))
-        total_runs = connection.execute(text(
-            "SELECT count(*) FROM ai_runs WHERE started_at > now() - interval '24 hours'"
-        )).scalar_one()
-        if total_runs >= 100:
-            raise HTTPException(429, "The platform AI request limit has been reached.")
-        recent_runs = connection.execute(text(
-            "SELECT count(*) FROM ai_runs WHERE owner=:owner AND started_at > now() - interval '24 hours'"
-        ), {"owner": owner}).scalar_one()
-        if recent_runs >= 5:
-            raise HTTPException(429, "The daily AI request limit has been reached.")
-        connection.execute(text(
-            "INSERT INTO ai_runs (id, resume_id, owner, model, status) "
-            "VALUES (:id, :resume, :owner, :model, 'started')"
-        ), {"id": run_id, "resume": resume_id, "owner": owner, "model": model})
+        reserve_usage(connection, run_id, resume_id, owner, model)
 
     started = monotonic()
     result = None

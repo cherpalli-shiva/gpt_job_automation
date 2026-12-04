@@ -1,0 +1,5 @@
+[
+  {"name":"two roles","text":"Name: Mira Sample\nmira@example.test\nProfessional Experience\nEmployer: Sample Reporting\nJob title: Analyst\nJan 2021 – December 2023\nEmployer: Example Analytics\n01/2024 to Present\nEducation\nDegree: MSc\nInstitution: Example Institute","periods":[["2021-01","2023-12"],["2024-01","present"]],"employers":2,"degrees":1},
+  {"name":"two degrees","text":"Name: Sample Candidate\nAcademic Background\nDegree: BSc\n2014-2018\nDegree: MSc\n2019-09 — 2021-06\nVolunteer Experience\nSupported weekly workshops.","periods":[["2014","2018"],["2019-09","2021-06"]],"employers":0,"degrees":2},
+  {"name":"sparse project resume","text":"Selected Projects\nAnalyzed workshop attendance.\nPublications\nA sample article.","periods":[],"employers":0,"degrees":0}
+]

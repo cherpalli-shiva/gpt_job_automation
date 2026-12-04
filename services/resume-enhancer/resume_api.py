@@ -1,16 +1,15 @@
 """Authenticated document lifecycle and immutable resume versions."""
 
-import os
-from functools import lru_cache
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field, StringConstraints, model_validator
-from sqlalchemy import Connection, create_engine, text
+from sqlalchemy import Connection, text
 
 from documents import MAX_TEXT_LENGTH, MAX_UPLOAD_BYTES, DocumentError, export_document, extract_sections, parse_document
 from security import current_owner
+from storage import database
 
 router = APIRouter(prefix="/api/v1/resumes", tags=["resumes"])
 Owner = Annotated[str, Depends(current_owner)]
@@ -36,18 +35,6 @@ class SaveVersion(BaseModel):
 class RestoreVersion(BaseModel):
     base_version: int = Field(gt=0)
     target_version: int = Field(gt=0)
-
-
-@lru_cache(maxsize=2)
-def engine(url: str):
-    return create_engine(url, pool_pre_ping=True, hide_parameters=True)
-
-
-def database():
-    url = os.getenv("DATABASE_URL")
-    if not url:
-        raise HTTPException(503, "Document storage is unavailable.")
-    return engine(url)
 
 
 def find_resume(connection: Connection, resume_id: UUID, owner: str, *, lock: bool = False):

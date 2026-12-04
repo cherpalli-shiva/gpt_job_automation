@@ -4,10 +4,12 @@ from typing import Annotated
 
 from analysis import contains_phrase
 from admin_api import router as admin_router
+from accounts import router as accounts_router
 from enhancement import router as enhancement_router
 from job_api import router as job_router
 from resume_api import router as resume_router
 from projects import router as project_router
+from project_jobs import router as jobs_router
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -57,3 +59,7 @@ app.include_router(enhancement_router)
 app.include_router(admin_router)
 
 app.include_router(project_router)
+
+app.include_router(jobs_router)
+
+app.include_router(accounts_router)
