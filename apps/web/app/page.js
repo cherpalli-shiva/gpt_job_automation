@@ -1,4 +1,5 @@
 import { enabled, services } from '../lib/services'
+import Brand from './components/brand'
 import WorkspacePreview from './components/workspace-preview'
 import './landing.css'
 
@@ -55,7 +56,10 @@ export default function Home() {
           </section>
         </div>
       </main>
-      <footer><a href="/services">Services</a><a href="/about">About</a><a href="/features">Features</a><a href="/pricing">Pricing</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+      <footer>
+        <Brand />
+        <nav aria-label="Footer"><a href="/services">Services</a><a href="/about">About</a><a href="/features">Features</a><a href="/pricing">Pricing</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      </footer>
     </>
   )
 }

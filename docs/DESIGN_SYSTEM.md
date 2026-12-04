@@ -2,38 +2,40 @@
 
 ## Reference provenance
 
-The product owner supplied the V2 palette, Inter and component radius ranges. These values are the provisional theme. The supplied conceptual layouts guide the public feature comparison, service cards, workspace navigation and two-pane Studio. The earlier deployed site is offline. The Windows folders were unavailable in Cloud, and the supplied Figma file could not be retrieved (proxy HTTP 403).
+The owner's Final Branding Correction (December 4, 2026) supersedes the earlier purple, dark-navy and mint treatment. Use the screenshot-derived values specified in that correction. The desktop and mobile concepts guide the layout and information hierarchy, not the colors.
 
-The discovery pass enumerated 44 owner repositories, 60 reachable branch heads and 523 commits. It searched tracked filenames, commit messages and changes to common frontend and documentation formats for ApplyRix name variants. Matches led back to this platform. The historical jobpilot foundation contains backend code and a frontend README. The repositories named resume_enhancer and job_automation had no commits. Unpushed Windows files, unreachable revisions and artwork with unrelated names remain outside that evidence.
-
-Commit 12cc19e introduced the current shell with a text wordmark, diamond glyph, system font and an indigo action color. No independently verified original logo, icon family, gradient, shadow spec, error red or secondary brand color was recovered. Retain that wordmark until a verified asset becomes available.
+The original logo source file was not available. The shared `Brand` and `BrandMark` components use a vector approximation of the owner's description: an angular blue-and-teal symbol, dark navy “Apply”, and teal “Rix”. Reuse these components in navigation, the footer and workspace surfaces. If the original asset is recovered, record its source and revision here before replacing the approximation.
 
 ## Theme
 
 `apps/web/app/theme.css` is the source of website tokens. Form controls and links inherit their values through `styles.css`.
 
-| Token | V2 value | Application |
+| Token | Final value | Application |
 | --- | --- | --- |
-| primary | #6558F5 | Brand mark, primary actions, links and focus |
-| ink | #192039 | Headings and primary text |
-| muted | #72809A | Base for secondary text and control borders |
-| canvas | #F5F7FB | Page background and original comparison surface |
-| surface | #FFFFFF | Forms, cards and navigation |
-| border | #E4E8F1 | Panel outlines and separators |
-| success | #18845A | Proposed version tint |
-| warning | #9F641A | Attention and error accents with explanatory text |
+| `primary` | `#136BE4` | Blue brand accent and gradient start |
+| `primary-teal` | `#098EB6` | Teal brand accent and gradient end |
+| `logo-accent` | `#0891B2` | Teal symbol fill |
+| `secondary-blue` | `#0284C7` | Decorative blue accents |
+| `ink` | `#0F172A` | Headings, primary text and “Apply” |
+| `muted` | `#64748B` | Base for secondary text |
+| `canvas` | `#F7F9FD` | Page, workspace and original comparison background |
+| `mint-surface` | `#F1FBF9` | Subtle teal brand background |
+| `surface` | `#FFFFFF` | Cards, fields, sidebar and navigation |
+| `control-border` | `#CBD5E1` | Subtle control borders |
+| `focus` | `#ADCAF7` | Soft focus ring, paired with a strong outline |
+| `brand-gradient` | `linear-gradient(90deg, #136BE4 0%, #098EB6 100%)` | Primary actions and decorative progress |
 
-White text over primary measures 4.92:1. The raw muted color measures 3.98:1 on white. Use the derived secondary text token (70% muted mixed with ink) for readable body copy. Action hover mixes primary with ink. Selected and proposed surfaces use light tints. Pair state colors with visible labels, outlines or the current-step marker. Reserve low-contrast border for panel divisions. Form inputs use the stronger control border. Keep surfaces flat.
+The raw teal gradient endpoint is too light for regular white button text. The primary control uses the brand gradient with a dark overlay, with a deeper overlay on hover. Use `action`, `teal-text`, and `secondary-text` for readable foregrounds; use `control-edge` where the input outline must identify the control. Use subtle shared shadows for cards and raised menus. Keep success green, warning amber, and error red, each with a matching light background and explicit labels. Brand teal does not indicate success on its own.
 
 ## Type, spacing and controls
 
 Inter Variable is bundled locally via the pinned Fontsource package and loaded through the root layout. System UI and sans-serif provide fallbacks. Base text is 1rem with 1.5 line height. Control and navigation labels use .875rem/600. Form labels use 650, the wordmark 1.25rem/800 and the existing eyebrow .78rem/750. Hero headings scale from 2.4rem to 4.6rem and interior page headings from 2rem to 3rem. The spacing scale covers .5, .75, 1, 1.25 and 2rem. Cards use 16px corners, and inputs and buttons use 10px corners.
 
-Use native labels, checked states, disclosure elements and button semantics. Primary actions are solid. Secondary inline actions use underlined text. Preserve the visible focus outline and accessible names. Display actions only when their destination or operation exists. Use role=status for progress and completion and role=alert for errors. Keep empty states actionable and avoid invented usage counts.
+Use native labels, checked states, disclosure elements and button semantics. Primary actions use the shared gradient. Secondary inline actions use underlined text. Use the shared stroke icons alongside visible labels and retain keyboard focus and accessible names. Display actions only when their destination or operation exists. Use `role=status` for progress and completion and `role=alert` for errors. Keep empty states actionable and avoid invented usage counts.
 
 ## Layout and components
 
-The root header owns the wordmark and public navigation. Both administrator and customer layouts use the shared workspace shell. The 1120px container has fluid side gutters. Workspace navigation sits in a 12rem rail and collapses at 800px into a keyboard-operable menu. Escape restores focus to its toggle. An outside pointer press dismisses it. The marketing hero stacks at 680px. The Studio and comparison use two columns when two 310px panels fit, then stack in reading order.
+The public header and footer use the shared wordmark. Both administrator and customer layouts use the shared workspace shell. The 1120px container has fluid side gutters. The white workspace rail collapses at 800px into a keyboard-operable menu. Escape restores focus to its toggle; an outside pointer press dismisses it. The marketing hero stacks at 850px. The Studio and comparison use two columns when space permits, then stack in reading order.
 
 Project steps show the persisted server state with aria-current. Review inputs, evidence, original/proposed wording and history use the same controls and surfaces. Exports remain independent of the website theme and follow the document templates in the resume service.
 

@@ -1,3 +1,6 @@
+import { BrandMark } from './brand'
+import Icon from './site-icon'
+
 const cards = [
   ['Resume review', 'Draft ready', 'Review extracted sections'],
   ['Role alignment', 'Compare', 'Check requirements'],
@@ -11,8 +14,8 @@ export default function WorkspacePreview() {
       <span className="preview-spark">✳</span>
       <div className="preview-device">
         <div className="preview-rail">
-          <strong>a<span>.</span></strong>
-          <span>▦</span><span>▤</span><span>⌕</span>
+          <BrandMark />
+          <span><Icon name="grid" /></span><span><Icon name="document" /></span><span><Icon name="search" /></span>
         </div>
         <div className="preview-screen">
           <div className="preview-topline">Workspace <span>/</span> Overview <strong>Illustrative preview</strong></div>
@@ -28,23 +31,23 @@ export default function WorkspacePreview() {
           <div className="preview-panels">
             <div className="preview-card preview-resume">
               <strong>Shape your next draft</strong>
-              <p><span>▤</span><b>Sample analyst resume</b></p>
+              <p><span><Icon name="document" /></span><b>Sample analyst resume</b></p>
               <div className="preview-progress" />
               <small>Compare · Review · Save</small>
             </div>
             <div className="preview-card preview-next">
               <strong>Next up</strong>
-              <div className="preview-ring">✓</div>
+              <div className="preview-ring"><Icon name="check" /></div>
               <small>Review your draft</small>
             </div>
           </div>
         </div>
       </div>
       <div className="preview-note preview-note--top">
-        <span>✦</span><div><strong>Guided comparison</strong><small>Check role requirements</small></div>
+        <span><Icon name="spark" /></span><div><strong>Guided comparison</strong><small>Check role requirements</small></div>
       </div>
       <div className="preview-note preview-note--bottom">
-        <span>✓</span><div><strong>You’re in control</strong><small>Review before you save</small></div>
+        <span><Icon name="check" /></span><div><strong>You’re in control</strong><small>Review before you save</small></div>
       </div>
       <span className="preview-glint">✦</span>
     </div>

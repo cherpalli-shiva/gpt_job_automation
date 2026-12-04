@@ -1,5 +1,28 @@
 import { expect, test } from '@playwright/test'
 
+test('the final brand is shared by public, auth, and workspace surfaces', async ({ page }) => {
+  await page.goto('/')
+  const header = page.getByRole('banner')
+  const gradient = /linear-gradient\(90deg, rgb\(19, 107, 228\) 0%, rgb\(9, 142, 182\) 100%\)/
+  await expect(header.getByRole('link', { name: 'ApplyRix', exact: true })).toBeVisible()
+  await expect(header.locator('.brand-mark path').first()).toHaveCSS('fill', 'rgb(19, 107, 228)')
+  await expect(header.locator('.brand-mark path').last()).toHaveCSS('fill', 'rgb(8, 145, 178)')
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'ApplyRix', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Explore ApplyRix' })).toHaveCSS('background-image', gradient)
+
+  await page.goto('/login')
+  await expect(page.getByRole('button', { name: 'Sign in' })).toHaveCSS('background-image', gradient)
+  const email = page.getByLabel('Email')
+  await email.focus()
+  await expect(email).toHaveCSS('outline-color', 'rgb(9, 90, 199)')
+  await expect(email).toHaveCSS('box-shadow', /rgb\(173, 202, 247\)/)
+
+  await page.goto('/dashboard')
+  await expect(page.getByRole('complementary')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await expect(page.getByRole('link', { name: 'Overview' })).toHaveCSS('background-color', 'rgb(234, 243, 255)')
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(247, 249, 253)')
+})
+
 for (const width of [375, 768, 1024, 1440]) {
   test(`catalog and comparison at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
