@@ -3,6 +3,7 @@ from copy import deepcopy
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
+from contract_types import Project, ProjectSummary, ProjectView
 from fastapi import APIRouter, HTTPException, Query, Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -104,7 +105,7 @@ def initial_workflow():
             "mode": "targeted", "version": 0}
 
 
-@router.post("", status_code=201)
+@router.post("", status_code=201, response_model=Project, response_model_exclude_unset=True)
 def create(payload: CreateProject, owner: Owner):
     with database().begin() as conn:
         find_resume(conn, payload.resume_id, owner, lock=True)
@@ -123,7 +124,7 @@ def create(payload: CreateProject, owner: Owner):
         return insert_project(conn, owner, profile, payload.name, initial_workflow())
 
 
-@router.get("")
+@router.get("", response_model=list[ProjectSummary], response_model_exclude_unset=True)
 def list_projects(owner: Owner, search: Annotated[str, Query(max_length=120)] = "",
                   archived: bool = False, offset: Annotated[int, Query(ge=0)] = 0):
     with database().begin() as conn:
@@ -134,7 +135,7 @@ def list_projects(owner: Owner, search: Annotated[str, Query(max_length=120)] = 
         ), {"owner": owner, "archived": archived, "search": search, "offset": offset}).mappings()]
 
 
-@router.get("/{project_id}")
+@router.get("/{project_id}", response_model=ProjectView, response_model_exclude_unset=True)
 def read(project_id: UUID, owner: Owner):
     with database().begin() as conn:
         project = get_project(conn, project_id, owner)
@@ -145,7 +146,7 @@ def read(project_id: UUID, owner: Owner):
                 "preview": render_sections(profile, workflow["suggestions"])}
 
 
-@router.post("/{project_id}/metadata")
+@router.post("/{project_id}/metadata", response_model=Project, response_model_exclude_unset=True)
 def metadata(project_id: UUID, owner: Owner, payload: Metadata):
     with database().begin() as conn:
         project = get_project(conn, project_id, owner, payload.revision)
@@ -153,7 +154,7 @@ def metadata(project_id: UUID, owner: Owner, payload: Metadata):
         return update(conn, project)
 
 
-@router.post("/{project_id}/duplicate", status_code=201)
+@router.post("/{project_id}/duplicate", status_code=201, response_model=Project, response_model_exclude_unset=True)
 def duplicate(project_id: UUID, owner: Owner, payload: Revision):
     with database().begin() as conn:
         project = get_project(conn, project_id, owner, payload.revision)
@@ -177,7 +178,7 @@ def delete(project_id: UUID, owner: Owner, revision: int):
     return Response(status_code=204)
 
 
-@router.post("/{project_id}/target")
+@router.post("/{project_id}/target", response_model=Project, response_model_exclude_unset=True)
 def target(project_id: UUID, owner: Owner, payload: Target):
     requirements = extract_requirements(payload.description)
     if not 1 <= len(requirements) <= 100:
@@ -192,7 +193,7 @@ def target(project_id: UUID, owner: Owner, payload: Target):
         return update(conn, project)
 
 
-@router.post("/{project_id}/answers/{requirement_id}")
+@router.post("/{project_id}/answers/{requirement_id}", response_model=Project, response_model_exclude_unset=True)
 def answer(project_id: UUID, requirement_id: str, owner: Owner, payload: Answer):
     with database().begin() as conn:
         project = get_project(conn, project_id, owner, payload.revision)
@@ -212,7 +213,7 @@ def answer(project_id: UUID, requirement_id: str, owner: Owner, payload: Answer)
         return update(conn, project)
 
 
-@router.post("/{project_id}/generate")
+@router.post("/{project_id}/generate", response_model=Project, response_model_exclude_unset=True)
 def generate(project_id: UUID, owner: Owner, payload: Generate):
     with database().begin() as conn:
         project = get_project(conn, project_id, owner, payload.revision)
@@ -232,7 +233,7 @@ def generate_locked(conn, project, mode):
     return update(conn, project)
 
 
-@router.post("/{project_id}/bulk-accept")
+@router.post("/{project_id}/bulk-accept", response_model=Project, response_model_exclude_unset=True)
 def bulk_accept(project_id: UUID, owner: Owner, payload: Revision):
     with database().begin() as conn:
         project = get_project(conn, project_id, owner, payload.revision)
@@ -247,7 +248,7 @@ def bulk_accept(project_id: UUID, owner: Owner, payload: Revision):
         return update(conn, project)
 
 
-@router.post("/{project_id}/suggestions/{suggestion_id}")
+@router.post("/{project_id}/suggestions/{suggestion_id}", response_model=Project, response_model_exclude_unset=True)
 def decide(project_id: UUID, suggestion_id: UUID, owner: Owner, payload: Decision):
     with database().begin() as conn:
         project = get_project(conn, project_id, owner, payload.revision)
@@ -259,7 +260,7 @@ def decide(project_id: UUID, suggestion_id: UUID, owner: Owner, payload: Decisio
         return update(conn, project)
 
 
-@router.post("/{project_id}/suggestions/{suggestion_id}/edit")
+@router.post("/{project_id}/suggestions/{suggestion_id}/edit", response_model=Project, response_model_exclude_unset=True)
 def edit(project_id: UUID, suggestion_id: UUID, owner: Owner, payload: Edit):
     with database().begin() as conn:
         project = get_project(conn, project_id, owner, payload.revision)
@@ -273,7 +274,7 @@ def edit(project_id: UUID, suggestion_id: UUID, owner: Owner, payload: Edit):
         return update(conn, project)
 
 
-@router.post("/{project_id}/versions", status_code=201)
+@router.post("/{project_id}/versions", status_code=201, response_model=Project, response_model_exclude_unset=True)
 def save(project_id: UUID, owner: Owner, payload: Revision):
     with database().begin() as conn:
         project = get_project(conn, project_id, owner, payload.revision)

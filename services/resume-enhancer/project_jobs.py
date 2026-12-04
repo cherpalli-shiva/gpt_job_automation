@@ -2,6 +2,7 @@
 from time import sleep
 from uuid import UUID, uuid4
 
+from contract_types import ProcessingJob
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
 
@@ -14,7 +15,7 @@ router = APIRouter(prefix="/api/v1/projects/{project_id}/jobs", tags=["project p
 PUBLIC = "id,base_revision,mode,status,attempts,error,created_at,updated_at"
 
 
-@router.post("", status_code=202)
+@router.post("", status_code=202, response_model=ProcessingJob, response_model_exclude_unset=True)
 def enqueue(project_id: UUID, owner: Owner, payload: Generate):
     with database().begin() as conn:
         project = get_project(conn, project_id, owner)
@@ -33,7 +34,7 @@ def enqueue(project_id: UUID, owner: Owner, payload: Generate):
         ), {**params, "id": uuid4()}).mappings().one())
 
 
-@router.post("/regenerate/{suggestion_id}", status_code=202)
+@router.post("/regenerate/{suggestion_id}", status_code=202, response_model=ProcessingJob, response_model_exclude_unset=True)
 def regenerate(project_id: UUID, suggestion_id: UUID, owner: Owner, payload: Revision):
     configured_model()
     with database().begin() as conn:
@@ -48,7 +49,7 @@ def regenerate(project_id: UUID, suggestion_id: UUID, owner: Owner, payload: Rev
         ), {"id": uuid4(), "project": project_id, "base": payload.revision, "suggestion": suggestion_id}).mappings().one())
 
 
-@router.get("")
+@router.get("", response_model=list[ProcessingJob], response_model_exclude_unset=True)
 def recent(project_id: UUID, owner: Owner):
     with database().begin() as conn:
         get_project(conn, project_id, owner)
@@ -56,7 +57,7 @@ def recent(project_id: UUID, owner: Owner):
                                                    "ORDER BY created_at DESC LIMIT 10"), {"project": project_id}).mappings()]
 
 
-@router.post("/{job_id}/cancel")
+@router.post("/{job_id}/cancel", response_model=ProcessingJob, response_model_exclude_unset=True)
 def cancel(project_id: UUID, job_id: UUID, owner: Owner):
     with database().begin() as conn:
         get_project(conn, project_id, owner)

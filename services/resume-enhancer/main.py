@@ -63,3 +63,33 @@ app.include_router(project_router)
 app.include_router(jobs_router)
 
 app.include_router(accounts_router)
+
+
+def api_schema():
+    """Describe the service's actual uniform error envelope and private downloads."""
+    from fastapi.openapi.utils import get_openapi
+
+    if app.openapi_schema is not None:
+        return app.openapi_schema
+    schema = get_openapi(title=app.title, version=app.version, routes=app.routes)
+    error = {"type": "object", "required": ["detail"], "properties": {"detail": {"type": "string"}}}
+    schema["components"]["schemas"]["ApiError"] = error
+    for path, operations in schema["paths"].items():
+        for operation in operations.values():
+            if "responses" not in operation:
+                continue
+            responses = operation["responses"]
+            codes = {"422": "Invalid input"}
+            if operation.get("security"):
+                codes.update({"401": "Invalid or expired session", "503": "Required service unavailable"})
+            for code, label in codes.items():
+                responses[code] = {"description": label, "content": {"application/json": {
+                    "schema": {"$ref": "#/components/schemas/ApiError"}}}}
+            if path.endswith(("/original", "/{file_format}", "/{kind}")):
+                responses["200"]["content"] = {media: {"schema": {"type": "string", "format": "binary"}}
+                    for media in ("application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")}
+    app.openapi_schema = schema
+    return schema
+
+
+app.openapi = api_schema

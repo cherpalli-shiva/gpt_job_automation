@@ -1,0 +1,347 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/v1/resumes",
+    "request": null,
+    "status": 201,
+    "response": {
+      "id": "620bd7e2-57ac-4571-b30c-8c1c82ab4717",
+      "title": "Synthetic analyst",
+      "version": {
+        "number": 1,
+        "created_at": "2026-12-04T08:11:18.426303Z",
+        "sections": [
+          {
+            "heading": "Experience",
+            "text": "Employer: Sample Studio\nI developed Power BI reports in order to track 12 measures."
+          },
+          {
+            "heading": "Skills",
+            "text": "Power BI\nSQL Server"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/projects",
+    "request": {
+      "resume_id": "620bd7e2-57ac-4571-b30c-8c1c82ab4717",
+      "version": 1,
+      "name": "Analyst application",
+      "confirm_evidence": true
+    },
+    "status": 201,
+    "response": {
+      "id": "cabba3b4-1eda-4981-8aa7-f7cad97cb45a",
+      "name": "Analyst application",
+      "revision": 1,
+      "archived": false,
+      "updated_at": "2026-12-04T08:11:18.456877Z",
+      "owner": "synthetic-contract-5a11ddea-cd0b-4b72-8425-fd193a0614bb",
+      "profile_id": "33400112-5392-4762-a6bc-a435b3c1642a",
+      "workflow": {
+        "step": "Job description",
+        "target": null,
+        "matches": [],
+        "answers": {},
+        "suggestions": [],
+        "mode": "targeted",
+        "version": 0
+      },
+      "created_at": "2026-12-04T08:11:18.456877Z"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/projects/cabba3b4-1eda-4981-8aa7-f7cad97cb45a/target",
+    "request": {
+      "revision": 1,
+      "title": "Data Analyst",
+      "company": "Example Analytics",
+      "description": "Required: Power BI, PostgreSQL\nPreferred: Kubernetes"
+    },
+    "status": 200,
+    "response": {
+      "id": "cabba3b4-1eda-4981-8aa7-f7cad97cb45a",
+      "name": "Analyst application",
+      "revision": 2,
+      "archived": false,
+      "updated_at": "2026-12-04T08:11:18.469225Z",
+      "owner": "synthetic-contract-5a11ddea-cd0b-4b72-8425-fd193a0614bb",
+      "profile_id": "33400112-5392-4762-a6bc-a435b3c1642a",
+      "workflow": {
+        "step": "Analysis",
+        "target": {
+          "title": "Data Analyst",
+          "company": "Example Analytics",
+          "description": "Required: Power BI, PostgreSQL\nPreferred: Kubernetes"
+        },
+        "matches": [
+          {
+            "id": "R1",
+            "phrase": "Power BI",
+            "priority": "required",
+            "classification": "direct",
+            "evidence_ids": [
+              "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s1:l2",
+              "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s2:l1"
+            ],
+            "reason": "The source uses the requested term or a recognized alias.",
+            "recommended_action": "Review the cited passage.",
+            "confidence": "high"
+          },
+          {
+            "id": "R2",
+            "phrase": "PostgreSQL",
+            "priority": "required",
+            "classification": "transferable",
+            "evidence_ids": [
+              "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s2:l2"
+            ],
+            "reason": "The source mentions a related tool in the same family.",
+            "recommended_action": "Describe the transferable task without claiming the requested tool.",
+            "confidence": "medium"
+          },
+          {
+            "id": "R3",
+            "phrase": "Kubernetes",
+            "priority": "preferred",
+            "classification": "missing",
+            "evidence_ids": [],
+            "reason": "No matching confirmed source was found.",
+            "recommended_action": "Provide a factual example or leave this gap visible.",
+            "confidence": "low"
+          }
+        ],
+        "answers": {},
+        "suggestions": [],
+        "mode": "targeted",
+        "version": 0
+      },
+      "created_at": "2026-12-04T08:11:18.456877Z"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/projects/cabba3b4-1eda-4981-8aa7-f7cad97cb45a/jobs",
+    "request": {
+      "revision": 2,
+      "mode": "targeted"
+    },
+    "status": 202,
+    "response": {
+      "id": "235f4588-aeff-4494-88cb-8693c720f235",
+      "base_revision": 2,
+      "mode": "targeted",
+      "status": "pending",
+      "attempts": 0,
+      "error": null,
+      "created_at": "2026-12-04T08:11:18.482858Z",
+      "updated_at": "2026-12-04T08:11:18.482858Z"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/projects/cabba3b4-1eda-4981-8aa7-f7cad97cb45a/jobs",
+    "request": null,
+    "status": 200,
+    "response": [
+      {
+        "id": "235f4588-aeff-4494-88cb-8693c720f235",
+        "base_revision": 2,
+        "mode": "targeted",
+        "status": "completed",
+        "attempts": 1,
+        "error": null,
+        "created_at": "2026-12-04T08:11:18.482858Z",
+        "updated_at": "2026-12-04T08:11:18.492324Z"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/projects/cabba3b4-1eda-4981-8aa7-f7cad97cb45a",
+    "request": null,
+    "status": 200,
+    "response": {
+      "id": "cabba3b4-1eda-4981-8aa7-f7cad97cb45a",
+      "name": "Analyst application",
+      "revision": 3,
+      "archived": false,
+      "updated_at": "2026-12-04T08:11:18.492324Z",
+      "owner": "synthetic-contract-5a11ddea-cd0b-4b72-8425-fd193a0614bb",
+      "profile_id": "33400112-5392-4762-a6bc-a435b3c1642a",
+      "workflow": {
+        "step": "Compare",
+        "target": {
+          "title": "Data Analyst",
+          "company": "Example Analytics",
+          "description": "Required: Power BI, PostgreSQL\nPreferred: Kubernetes"
+        },
+        "matches": [
+          {
+            "id": "R1",
+            "phrase": "Power BI",
+            "priority": "required",
+            "classification": "direct",
+            "evidence_ids": [
+              "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s1:l2",
+              "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s2:l1"
+            ],
+            "reason": "The source uses the requested term or a recognized alias.",
+            "recommended_action": "Review the cited passage.",
+            "confidence": "high"
+          },
+          {
+            "id": "R2",
+            "phrase": "PostgreSQL",
+            "priority": "required",
+            "classification": "transferable",
+            "evidence_ids": [
+              "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s2:l2"
+            ],
+            "reason": "The source mentions a related tool in the same family.",
+            "recommended_action": "Describe the transferable task without claiming the requested tool.",
+            "confidence": "medium"
+          },
+          {
+            "id": "R3",
+            "phrase": "Kubernetes",
+            "priority": "preferred",
+            "classification": "missing",
+            "evidence_ids": [],
+            "reason": "No matching confirmed source was found.",
+            "recommended_action": "Provide a factual example or leave this gap visible.",
+            "confidence": "low"
+          }
+        ],
+        "answers": {},
+        "suggestions": [
+          {
+            "id": "20e4fc43-4754-42dc-bfd2-e7b9efe55b42",
+            "project_id": "cabba3b4-1eda-4981-8aa7-f7cad97cb45a",
+            "section": "Experience",
+            "target_id": "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s1:l2",
+            "original": "I developed Power BI reports in order to track 12 measures.",
+            "proposed": "Developed Power BI reports to track 12 measures.",
+            "change_type": "clarity",
+            "requirement_ids": [
+              "R1"
+            ],
+            "evidence_ids": [
+              "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s1:l2"
+            ],
+            "reason": "Tighten the wording while retaining the source action, tools and quantities.",
+            "confidence": "high",
+            "risk": "low",
+            "confirmation_required": false,
+            "validation": "verified",
+            "decision": "pending"
+          },
+          {
+            "id": "5a108ffb-6ece-4698-928b-22f71ceaf2ab",
+            "project_id": "cabba3b4-1eda-4981-8aa7-f7cad97cb45a",
+            "section": "Summary",
+            "target_id": "summary:skills",
+            "original": "",
+            "proposed": "Technical focus: Power BI.",
+            "change_type": "summary_addition",
+            "requirement_ids": [
+              "R1"
+            ],
+            "evidence_ids": [
+              "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s2:l1"
+            ],
+            "reason": "Highlight confirmed skills explicitly requested for this role.",
+            "confidence": "high",
+            "risk": "low",
+            "confirmation_required": false,
+            "validation": "verified",
+            "decision": "pending"
+          }
+        ],
+        "mode": "targeted",
+        "version": 0
+      },
+      "created_at": "2026-12-04T08:11:18.456877Z",
+      "profile": {
+        "id": "33400112-5392-4762-a6bc-a435b3c1642a",
+        "sections": [
+          {
+            "heading": "Experience",
+            "text": "Employer: Sample Studio\nI developed Power BI reports in order to track 12 measures."
+          },
+          {
+            "heading": "Skills",
+            "text": "Power BI\nSQL Server"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s1:l1",
+            "section": "Experience",
+            "text": "Employer: Sample Studio",
+            "section_index": 0,
+            "line_index": 0
+          },
+          {
+            "id": "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s1:l2",
+            "section": "Experience",
+            "text": "I developed Power BI reports in order to track 12 measures.",
+            "section_index": 0,
+            "line_index": 1
+          },
+          {
+            "id": "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s2:l1",
+            "section": "Skills",
+            "text": "Power BI",
+            "section_index": 1,
+            "line_index": 0
+          },
+          {
+            "id": "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s2:l2",
+            "section": "Skills",
+            "text": "SQL Server",
+            "section_index": 1,
+            "line_index": 1
+          }
+        ]
+      },
+      "parsing_review": {
+        "fields": [
+          {
+            "field": "employer",
+            "value": "Sample Studio",
+            "evidence_id": "620bd7e2-57ac-4571-b30c-8c1c82ab4717:v1:s1:l1",
+            "confidence": "explicit label"
+          }
+        ],
+        "warnings": [
+          {
+            "message": "Review the contact section. An email address could not be detected."
+          },
+          {
+            "message": "Check whether an education section was missed during import."
+          }
+        ],
+        "periods": []
+      },
+      "alignment": {
+        "required": 62,
+        "preferred": 0
+      },
+      "preview": [
+        {
+          "heading": "Experience",
+          "text": "Employer: Sample Studio\nI developed Power BI reports in order to track 12 measures."
+        },
+        {
+          "heading": "Skills",
+          "text": "Power BI\nSQL Server"
+        }
+      ]
+    }
+  }
+]

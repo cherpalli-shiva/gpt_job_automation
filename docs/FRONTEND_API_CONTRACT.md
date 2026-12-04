@@ -1,0 +1,32 @@
+# Resume Enhancer integration contract
+
+The checked-in [OpenAPI 3.1 specification](api/openapi.json) describes the FastAPI origin. The running origin also serves `/openapi.json`. Regenerate with `python export_openapi.py` from services/resume-enhancer. Paths below start at `/api/v1`. The existing Next.js server adapters forward `/api/documents` to `/api/v1/resumes` and `/api/projects` to `/api/v1/projects`. A server-side client may also call FastAPI directly. Treat all resume, evidence, provider and error strings as plain text.
+
+## Authentication
+
+Use Supabase Auth for signUp, signInWithPassword, verifyOtp or exchangeCodeForSession, getUser, resetPasswordForEmail, updateUser and signOut. Follow the configured email redirect allowlist. Send the resulting access token as Authorization Bearer on every private FastAPI request. A publishable key alone cannot authorize API reads. Keep session cookies on the web origin and apply origin/CSRF checks when proxying writes. The API verifies issuer, subject, audience, expiry and RS256/ES256 signature. Refresh an expired session with Supabase once, then request sign-in. Never send service-role credentials to the browser.
+
+## Customer sequence
+
+| User action | HTTP contract |
+| --- | --- |
+| Upload and parse | POST /resumes with raw PDF or DOCX bytes, X-Resume-Title header, maximum 5 MiB. No multipart wrapper. 201 returns id, title and version with parsed sections. Password-protected, unreadable and oversized documents fail. |
+| Select or preview master | GET /resumes?offset=0 lists up to 50 owned resumes. GET /resumes/{id} includes current version and sections. GET /resumes/{id}/original downloads the original bytes. |
+| Save reviewed edits | POST /resumes/{id}/versions with base_version and ordered sections. POST /resumes/{id}/restore with base_version and target_version creates a new version. GET /resumes/{id}/versions or /versions/{number} for history and preview. |
+| Confirm and create project | POST /projects with resume_id, version, name and confirm_evidence=true. Retain returned project id and revision. |
+| Resume project | GET /projects?search=&archived=false&offset=0 or GET /projects/{id}. The latter contains profile.sections, profile.evidence, parsing_review, workflow, alignment and approved preview. |
+| Set target and analyze | POST /projects/{id}/target with revision, title, company and description. Server extracts and matches requirements. Read workflow.matches including stable requirement and evidence IDs. Replacing the target clears working answers and decisions. |
+| Clarify | POST /projects/{id}/answers/{requirement_id} with revision, answer, context and confirm_for_project. A positive answer needs at least 15 characters of supporting context. |
+| Generate | POST /projects/{id}/jobs with revision and mode (targeted by default). Returns 202 and job id. Existing synchronous POST /generate uses the same rules. |
+| Monitor | GET /projects/{id}/jobs lists the ten most recent jobs. Poll while pending/running. On completed reload the project. Failed exposes a safe error. Cancel a pending/running job with POST /jobs/{job_id}/cancel. |
+| Compare | workflow.suggestions exposes original, proposed, target_id, requirement_ids, evidence_ids, section, explanation (reason), risk, validation and decision. profile.sections is the imported snapshot, preview contains accepted changes only. |
+| Accept/reject/edit | POST /projects/{id}/suggestions/{suggestion_id} with revision and decision (pending/accepted/rejected). POST the same path + /edit with revision and proposed. An unsupported edit returns 422. POST /projects/{id}/bulk-accept accepts pending verified low-risk changes. |
+| Regenerate | POST /projects/{id}/jobs/regenerate/{suggestion_id} with revision for a supported clarity change. The configured provider is optional. Disabled returns 503. |
+| Approve and export | POST /projects/{id}/versions with revision. 201 increments workflow.version. GET /projects/{id}/versions/{number}/pdf or /docx returns attachment bytes. Master exports use /resumes/{id}/versions/{number}/export/{pdf or docx}. |
+| Manage | POST /projects/{id}/metadata or /duplicate, DELETE /projects/{id}?revision=N. Separate project copies have independent decisions. |
+
+Supply the latest revision for every project mutation that takes a revision. On 409 refetch and ask the user to reconcile conflicting edits. Polling uses read requests. Do not retry a write automatically after an ambiguous response. For document and project resources, 404 covers a missing or inaccessible resource. 413 indicates file size, 422 invalid data, 429 usage throttling, 502 invalid provider response and 503 missing configuration or unavailable dependency. The wire error is {"detail":"message"}. Treat reported scores as estimates.
+
+## Baseline capability boundaries
+
+The legacy alignment object reports percentages per required/preferred/responsibility/context group. It does not supply a weighted 100-point resume score. Initial contracts for dashboard totals, score triplets, keyword/responsibility and employer coverage, supported additions, a downloadable historical analysis and user credit balances were absent. Do not synthesize any of these from list length, sample data or a client-side formula. Additive endpoints and their examples are documented below as verified.
