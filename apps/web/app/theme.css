@@ -8,6 +8,15 @@
   --border: #E4E8F1;
   --success: #18845A;
   --warning: #9F641A;
+  /* V2 presentation accents, sampled visually from the supplied references. */
+  --brand-navy: #1D2046;
+  --brand-deep-navy: #131631;
+  --brand-purple: #7357F5;
+  --brand-mint: #A7EBCB;
+  --brand-lilac: #EDE9FC;
+  --brand-peach: #FCDAC3;
+  --brand-rail-text: #D7D9EC;
+  --marketing-width: 1232px;
   /* Accessible foregrounds and states derived from the owner-supplied palette. */
   --secondary-text: color-mix(in srgb, var(--muted) 70%, var(--ink));
   --action: var(--primary);
@@ -17,7 +26,6 @@
   --positive-surface: color-mix(in srgb, var(--success) 8%, var(--surface));
   --attention-surface: color-mix(in srgb, var(--warning) 8%, var(--surface));
   --font: 'Inter Variable', Inter, system-ui, sans-serif;
-  --display: clamp(2.4rem, 6vw, 4.6rem);
   --page-title: clamp(2rem, 4vw, 3rem);
   --small: .875rem;
   --space-1: .5rem;
