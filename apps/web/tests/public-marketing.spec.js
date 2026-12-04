@@ -91,6 +91,35 @@ test('production SEO uses the configured canonical origin and excludes gated pag
   }
 })
 
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('public pages render immediately and all tour stages remain readable', async ({ page }) => {
+    for (const route of publicPaths) {
+      await page.goto(route)
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 }), route).toBeVisible()
+    }
+
+    for (const route of ['/', '/product-tour', '/demo']) {
+      await page.goto(route)
+      const panels = page.locator('.ar-demo-tour-panel')
+      await expect(panels).toHaveCount(6)
+      for (const panel of await panels.all()) await expect(panel).toBeVisible()
+      await expect(page.getByRole('link', { name: /download sample/i })).toBeVisible()
+    }
+  })
+})
+
+test('all account forms load the branded layout and touch-sized controls', async ({ page }) => {
+  for (const route of ['/login', '/signup', '/forgot-password', '/reset-password']) {
+    await page.goto(route)
+    const form = page.getByRole('main')
+    await expect(form, route).toHaveCSS('border-top-width', '4px')
+    await expect(form.getByRole('button'), route).toHaveCSS('min-height', '44px')
+    await expect(form.getByRole('navigation', { name: 'Account options' }), route).toHaveCSS('display', 'grid')
+  }
+})
+
 test('sample comparisons and role projects are interactive and keyboard accessible', async ({ page }) => {
   await page.goto('/')
   const comparison = page.getByRole('tablist', { name: 'Resume bullet versions' })

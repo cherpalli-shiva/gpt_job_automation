@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react'
 import { accountAction } from './actions'
+import './auth.css'
 
 const accountCopy = {
   login: {
@@ -57,7 +58,8 @@ export default function AccountForm({ mode, title }) {
       </div>}
       <button type="submit" disabled={pending}>{pending ? 'Submitting…' : title}</button>
     </form>
-    <p className="auth-feedback" role="status" aria-atomic="true">{state.message}</p>
+    <p className="auth-feedback" role="status" aria-atomic="true">{pending ? 'Submitting…' : state.message}</p>
+    {pending && <div className="mk-skeleton" aria-hidden="true"><span /><span /></div>}
     {next && <div className="auth-next">
       <p><strong>What happens next</strong></p>
       <p>{next}</p>
