@@ -110,6 +110,12 @@ for (const width of [375, 768, 1024, 1440]) {
     await page.getByLabel('Job description', { exact: true }).fill('Required: SQL\nPreferred: PostgreSQL')
     await page.getByRole('button', { name: 'Save and analyze' }).click()
     await expect(page.getByText('1 of 2 requirements have direct evidence.')).toBeVisible()
+    const alignment = page.locator('#project-alignment')
+    await expect(alignment.locator('.alignment-metrics > div').first()).toHaveCSS('background-color', 'rgb(234, 243, 255)')
+    await expect(alignment.getByText('required · direct')).toHaveCSS('color', 'rgb(22, 116, 81)')
+    if (process.env.APPLYRIX_SCREENSHOTS && width === 1440) {
+      await alignment.screenshot({ path: process.env.APPLYRIX_SCREENSHOTS + '/alignment-desktop.png' })
+    }
     await page.getByRole('button', { name: 'Generate supported changes' }).click()
     await expect(page.locator('.workflow [aria-current="step"]')).toContainText('Compare')
     await expect(page.getByText('Technical focus: SQL.', { exact: true })).toBeVisible()
@@ -118,8 +124,10 @@ for (const width of [375, 768, 1024, 1440]) {
     await expect(page.getByRole('heading', { name: 'Summary · accepted' })).toBeVisible()
     await page.getByRole('link', { name: 'Review changes' }).click()
     await expect(page.locator('#project-compare')).toBeFocused()
+    const comparison = page.locator('#project-compare .comparison-pair').first()
+    await expect(comparison.locator('.resume-preview').last()).toHaveCSS('background-color', 'rgb(241, 251, 249)')
     if (process.env.APPLYRIX_SCREENSHOTS) {
-      await page.screenshot({ path: process.env.APPLYRIX_SCREENSHOTS + '/project-compare-' + width + '.png', fullPage: true })
+      await page.locator('#project-compare').screenshot({ path: process.env.APPLYRIX_SCREENSHOTS + '/project-compare-' + width + '.png' })
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.getByRole('button', { name: 'Save tailored version' }).click()
@@ -148,6 +156,7 @@ test('mobile upload recovers from an invalid file and reviews a dropped document
   await page.getByLabel('PDF or DOCX').setInputFiles({ name: 'bad.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a PDF') })
   await page.getByRole('button', { name: 'Import resume' }).click()
   await expect(page.locator('main [role="alert"]')).not.toBeEmpty()
+  await expect(page.locator('main [role="alert"]')).toHaveCSS('color', 'rgb(163, 40, 50)')
   await expect(page.getByLabel('Resume title')).toHaveValue('Mobile review fixture')
 
   const file = await page.evaluateHandle(bytes => {

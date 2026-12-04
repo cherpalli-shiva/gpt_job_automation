@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Icon from '../../components/site-icon'
 import JobTarget from './job-target'
 
 const root = '/api/documents'
@@ -122,7 +123,7 @@ export default function Studio() {
             }}
             onDragLeave={event => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDragging(false) }}
             onDrop={dropFile}>
-            <span className="re-icon" aria-hidden="true">↑</span>
+            <span className="re-icon"><Icon name="upload" /></span>
             <label>PDF or DOCX, up to 5 MiB
               <input ref={picker} name="file" type="file" accept=".pdf,.docx" disabled={working || dirty} required />
             </label>
@@ -163,15 +164,15 @@ export default function Studio() {
             <label>Heading<input value={section.heading} maxLength={120} onChange={event => change(index, 'heading', event.target.value)} /></label>
             <label>Content<textarea value={section.text} rows={5} maxLength={30000} onChange={event => change(index, 'text', event.target.value)} /></label>
             <div className="editor-actions">
-              <button type="button" disabled={!index} onClick={() => move(index, -1)}>Move up</button>
-              <button type="button" disabled={index === sections.length - 1} onClick={() => move(index, 1)}>Move down</button>
-              <button type="button" onClick={() => update(sections.filter((_, position) => position !== index))}>Remove</button>
+              <button className="re-quiet" type="button" disabled={!index} onClick={() => move(index, -1)}>Move up</button>
+              <button className="re-quiet" type="button" disabled={index === sections.length - 1} onClick={() => move(index, 1)}>Move down</button>
+              <button className="re-quiet" type="button" onClick={() => update(sections.filter((_, position) => position !== index))}>Remove</button>
             </div>
           </fieldset>)}
           <div className="editor-actions">
-            <button disabled={working || sections.length >= 100} onClick={() => update([...sections, { heading: 'New section', text: '' }])}>Add section</button>
+            <button className="re-quiet" disabled={working || sections.length >= 100} onClick={() => update([...sections, { heading: 'New section', text: '' }])}>Add section</button>
             <button disabled={working || !dirty || !sections.length || sections.some(section => !section.heading.trim())} onClick={() => write('versions', { sections })}>Save new version</button>
-            {dirty && <button disabled={working} onClick={() => { setSections(active.version.sections); setDirty(false) }}>Discard edits</button>}
+            {dirty && <button className="re-quiet" disabled={working} onClick={() => { setSections(active.version.sections); setDirty(false) }}>Discard edits</button>}
           </div>
         </section>
         <section className="resume-preview"><h3>Live preview</h3><p>This preview reflects the draft. Downloads use the saved version.</p>
@@ -181,7 +182,7 @@ export default function Studio() {
       <JobTarget key={active.id + ':' + active.version.number} resume={active} sections={sections}
         disabled={dirty || working} onApply={(index, value) => change(index, 'text', value)} request={request} />
       <section className="re-panel re-export re-project-stage" id="resume-export" tabIndex={-1} aria-labelledby="resume-export-title">
-        <span className="re-icon" aria-hidden="true">↓</span>
+        <span className="re-icon"><Icon name="download" /></span>
         <h3 id="resume-export-title">Export saved version {active.version.number}</h3>
         <p>{dirty ? 'These downloads do not include your unsaved changes.' : 'Download your reviewed version or retrieve the original file.'}</p>
         <div className="re-actions">

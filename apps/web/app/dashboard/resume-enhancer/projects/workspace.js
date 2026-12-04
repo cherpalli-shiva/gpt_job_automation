@@ -1,8 +1,8 @@
 'use client'
 
-import Workflow from '../../../components/workflow'
-
 import { useEffect, useState } from 'react'
+import Icon from '../../../components/site-icon'
+import Workflow from '../../../components/workflow'
 import JobStatus from './job-status'
 
 async function api(path, method = 'GET', data) {
@@ -102,9 +102,9 @@ export default function Workspace({ resume, version, projectId }) {
           run(() => change('metadata', { name, archived: project.archived }))
         }}><label>New name <input name="name" defaultValue={project.name} maxLength={120} required /></label> <button>Rename</button></form>
         <div className="editor-actions">
-          <button onClick={() => run(async () => open((await api('/' + project.id + '/duplicate', 'POST', { revision: project.revision })).id))}>Duplicate</button>
-          <button onClick={() => run(() => change('metadata', { name: project.name, archived: !project.archived }))}>{project.archived ? 'Unarchive' : 'Archive'}</button>
-          <button onClick={() => {
+          <button className="re-quiet" onClick={() => run(async () => open((await api('/' + project.id + '/duplicate', 'POST', { revision: project.revision })).id))}>Duplicate</button>
+          <button className="re-quiet" onClick={() => run(() => change('metadata', { name: project.name, archived: !project.archived }))}>{project.archived ? 'Unarchive' : 'Archive'}</button>
+          <button className="button-danger" onClick={() => {
             if (window.confirm('Delete this project and its saved project versions?')) run(async () => {
               await api('/' + project.id + '?revision=' + project.revision, 'DELETE')
               setProject(null)
@@ -201,7 +201,7 @@ export default function Workspace({ resume, version, projectId }) {
         {workflow.step === 'Compare' && <p><button onClick={() => run(() => change('versions', {}))}>Save tailored version</button></p>}
       </section>}
       {workflow.version > 0 && <section className="re-panel re-project-stage re-export" id="project-downloads" tabIndex={-1}>
-        <span className="re-icon" aria-hidden="true">↓</span><h3>Saved project versions</h3>
+        <span className="re-icon"><Icon name="download" /></span><h3>Saved project versions</h3>
         <p>Download a saved version. New edits won’t replace an earlier export.</p>
         <ol className="re-list" reversed>{Array.from({length: workflow.version}, (_, index) => {
           const number = workflow.version - index

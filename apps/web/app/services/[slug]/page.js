@@ -22,8 +22,8 @@ export default async function Service({ params }) {
         <span className="re-chip">Illustrative review</span>
         <h2>Review the wording before you save</h2>
         <dl>
-          <div><dt>Original</dt><dd>I developed SQL reports in order to track weekly service requests.</dd></div>
-          <div><dt>Proposed</dt><dd>Developed SQL reports to track weekly service requests.</dd></div>
+          <div data-variant="original"><dt>Original</dt><dd>I developed SQL reports in order to track weekly service requests.</dd></div>
+          <div data-variant="proposed"><dt>Proposed</dt><dd>Developed SQL reports to track weekly service requests.</dd></div>
           <div><dt>Why it changed</dt><dd>Clearer language, with the original facts intact.</dd></div>
         </dl>
       </section>

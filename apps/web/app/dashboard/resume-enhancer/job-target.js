@@ -75,7 +75,7 @@ export default function JobTarget({ resume, sections, disabled, onApply, request
             </div>)}
         </dl>
         <div className="re-evidence-list">{result.matches.map(match => <article className="evidence-card" key={`${match.priority}:${match.phrase}`}>
-          <strong>{match.phrase}</strong><p><span className="re-chip">{match.priority} · {match.status}</span></p>
+          <strong>{match.phrase}</strong><p><span className="re-chip" data-tone={match.status === 'exact' ? 'positive' : match.status === 'unsupported' ? 'attention' : undefined}>{match.priority} · {match.status}</span></p>
           {match.evidence && <p>{match.evidence.section} — {match.evidence.text}</p>}
         </article>)}</div>
       </>}
@@ -101,11 +101,11 @@ export default function JobTarget({ resume, sections, disabled, onApply, request
         </select></label>{' '}
         <button disabled={pending || disabled}>Suggest order</button>
       </form>
-      {suggestion && <section className="studio-layout" aria-label="Compare suggestion">
+      {suggestion && <section className="studio-layout comparison-pair" aria-label="Compare suggestion">
         <div className="resume-preview"><h5>Original</h5><p>{suggestion.original_text}</p></div>
         <div className="resume-preview"><h5>Suggested order</h5><p>{suggestion.proposed_text}</p><p>{suggestion.reason}</p>
           <button disabled={disabled} onClick={() => { onApply(suggestion.section, suggestion.proposed_text); setSuggestion(null) }}>Apply to draft</button>{' '}
-          <button onClick={() => setSuggestion(null)}>Reject</button>
+          <button className="re-quiet" onClick={() => setSuggestion(null)}>Reject</button>
         </div>
       </section>}
     </section></>}
