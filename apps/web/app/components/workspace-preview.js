@@ -1,5 +1,5 @@
 import { BrandMark } from './brand'
-import Icon from './icon'
+import Icon from './site-icon'
 
 const cards = [
   ['Resume review', 'Draft ready', 'Review extracted sections'],

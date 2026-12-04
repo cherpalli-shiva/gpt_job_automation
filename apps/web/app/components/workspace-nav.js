@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation'
 import { signOut } from '../auth/actions'
 import Brand from './brand'
-import Icon from './icon'
+import Icon from './site-icon'
 import useMenuDisclosure from './use-menu-disclosure'
 
 const destinations = [
