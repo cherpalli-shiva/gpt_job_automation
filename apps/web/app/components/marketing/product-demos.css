@@ -282,7 +282,7 @@
 .ar-demo mark {
   padding: .025em .15em;
   border-radius: .2em;
-  color: var(--teal-text);
+  color: color-mix(in srgb, var(--teal-text) 85%, var(--ink));
   background: color-mix(in srgb, var(--primary-teal) 12%, var(--mint-surface));
   font-weight: 700;
   box-decoration-break: clone;
