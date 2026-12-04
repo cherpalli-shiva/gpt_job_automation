@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import text
 
 from analysis import analyze_sections
+from contract_types import LegacyAnalysis
 from resume_api import Owner, Title, database, find_resume, load_version
 
 router = APIRouter(prefix="/api/v1/resumes/{resume_id}", tags=["analysis"])
@@ -39,14 +40,14 @@ def load_target(connection, resume_id):
     return dict(row) if row else None
 
 
-@router.get("/job-description")
+@router.get("/job-description", response_model=JobTarget | None)
 def get_target(resume_id: UUID, owner: Owner):
     with database().begin() as connection:
         find_resume(connection, resume_id, owner)
         return load_target(connection, resume_id)
 
 
-@router.post("/job-description")
+@router.post("/job-description", response_model=JobTarget)
 def save_target(resume_id: UUID, owner: Owner, payload: JobTarget):
     with database().begin() as connection:
         find_resume(connection, resume_id, owner, lock=True)
@@ -61,7 +62,7 @@ def save_target(resume_id: UUID, owner: Owner, payload: JobTarget):
         return load_target(connection, resume_id)
 
 
-@router.get("/analysis")
+@router.get("/analysis", response_model=LegacyAnalysis)
 def analyze(resume_id: UUID, owner: Owner, version: Annotated[int, Query(gt=0)]):
     with database().begin() as connection:
         find_resume(connection, resume_id, owner)

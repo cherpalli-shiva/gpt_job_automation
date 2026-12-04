@@ -3,6 +3,7 @@
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
+from contract_types import ResumeRef, ResumeView, SavedVersion, UploadResult, VersionRef
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import Connection, text
@@ -67,7 +68,7 @@ def insert_version(connection: Connection, resume_id: UUID, number: int, section
     return load_version(connection, resume_id, number)
 
 
-@router.post("", status_code=201)
+@router.post("", status_code=201, openapi_extra={"requestBody": {"required": True, "content": {media: {"schema": {"type": "string", "format": "binary"}} for media in ("application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/octet-stream")}}}, response_model=UploadResult, response_model_exclude_unset=True)
 async def upload_resume(
     request: Request,
     owner: Owner,
@@ -88,6 +89,9 @@ def store_resume(owner: str, title: str, data: bytes):
         original_type, extracted_text = parse_document(data)
     except DocumentError as error:
         raise HTTPException(422, str(error)) from error
+    sections = extract_sections(extracted_text)
+    if not sections or len(sections) > 100:
+        raise HTTPException(422, "The document must contain 1 to 100 non-empty sections.")
     resume_id = uuid4()
     with database().begin() as connection:
         connection.execute(text(
@@ -95,11 +99,11 @@ def store_resume(owner: str, title: str, data: bytes):
             "VALUES (:id, :owner, :title, :original, :original_type, :extracted_text)"
         ), {"id": resume_id, "owner": owner, "title": title, "original": data,
             "original_type": original_type, "extracted_text": extracted_text})
-        version = insert_version(connection, resume_id, 1, extract_sections(extracted_text))
+        version = insert_version(connection, resume_id, 1, sections)
     return {"id": resume_id, "title": title, "version": version}
 
 
-@router.get("")
+@router.get("", response_model=list[ResumeRef], response_model_exclude_unset=True)
 def list_resumes(owner: Owner, offset: Annotated[int, Query(ge=0)] = 0):
     with database().begin() as connection:
         rows = connection.execute(text(
@@ -109,14 +113,14 @@ def list_resumes(owner: Owner, offset: Annotated[int, Query(ge=0)] = 0):
         return [dict(row) for row in rows]
 
 
-@router.get("/{resume_id}")
+@router.get("/{resume_id}", response_model=ResumeView, response_model_exclude_unset=True)
 def get_resume(resume_id: UUID, owner: Owner):
     with database().begin() as connection:
         resume = find_resume(connection, resume_id, owner)
         return {**resume, "version": load_version(connection, resume_id)}
 
 
-@router.get("/{resume_id}/versions")
+@router.get("/{resume_id}/versions", response_model=list[VersionRef], response_model_exclude_unset=True)
 def versions(resume_id: UUID, owner: Owner, offset: Annotated[int, Query(ge=0)] = 0):
     with database().begin() as connection:
         find_resume(connection, resume_id, owner)
@@ -127,14 +131,14 @@ def versions(resume_id: UUID, owner: Owner, offset: Annotated[int, Query(ge=0)] 
         return [dict(row) for row in rows]
 
 
-@router.get("/{resume_id}/versions/{number}")
+@router.get("/{resume_id}/versions/{number}", response_model=SavedVersion, response_model_exclude_unset=True)
 def get_version(resume_id: UUID, number: int, owner: Owner):
     with database().begin() as connection:
         find_resume(connection, resume_id, owner)
         return load_version(connection, resume_id, number)
 
 
-@router.post("/{resume_id}/versions", status_code=201)
+@router.post("/{resume_id}/versions", status_code=201, response_model=SavedVersion, response_model_exclude_unset=True)
 def save_version(resume_id: UUID, payload: SaveVersion, owner: Owner):
     with database().begin() as connection:
         assert_base_version(connection, resume_id, owner, payload.base_version)
@@ -142,7 +146,7 @@ def save_version(resume_id: UUID, payload: SaveVersion, owner: Owner):
         return insert_version(connection, resume_id, payload.base_version + 1, sections)
 
 
-@router.post("/{resume_id}/restore", status_code=201)
+@router.post("/{resume_id}/restore", status_code=201, response_model=SavedVersion, response_model_exclude_unset=True)
 def restore_version(resume_id: UUID, payload: RestoreVersion, owner: Owner):
     with database().begin() as connection:
         assert_base_version(connection, resume_id, owner, payload.base_version)

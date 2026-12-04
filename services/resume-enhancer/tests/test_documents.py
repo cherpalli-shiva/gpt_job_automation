@@ -42,3 +42,19 @@ def test_rejects_encrypted_pdf():
     writer.write(buffer)
     with pytest.raises(DocumentError, match="password"):
         parse_document(buffer.getvalue())
+
+
+def test_docx_table_keeps_merged_and_sparse_section_rows():
+    document = Document()
+    table = document.add_table(rows=3, cols=2)
+    table.cell(0, 0).merge(table.cell(0, 1)).text = "Employment History"
+    table.cell(1, 0).text = "Employer: Sample Cooperative"
+    table.cell(2, 0).text = "Built SQL reports."
+    table.cell(2, 1).text = "Reviewed 8 dashboards."
+    body = BytesIO()
+    document.save(body)
+    _, text = parse_document(body.getvalue())
+    assert extract_sections(text) == [{
+        "heading": "Employment History",
+        "text": "Employer: Sample Cooperative\nBuilt SQL reports. | Reviewed 8 dashboards.",
+    }]

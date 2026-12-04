@@ -10,6 +10,10 @@ At handover PR 1 targeted feature/cursor/applyrix-ui from feature/applyrix-ui-v2
 
 The Resume Enhancer entry uses the existing Studio import and library controls beside the target form. Confirmed input creates a version-bound project, saves the target and queues a durable job. The project URL carries its private project and job IDs. Refreshing retrieves the backend state. See [the frontend handover](FRONTEND_HANDOVER.md) for the exact backend dependency, validation and preview boundaries.
 
+## Backend completion batch
+
+Verified the authenticated Resume Enhancer workflow against PostgreSQL. The API now reports proposed and approved changed-bullet counts and permits one explicit retry of a failed or cancelled rules-based job. Migration 0011 must precede the API and worker rollout. DOCX table extraction, job description headings and evidence line indexing have regression coverage. The Render Blueprint is ready for a reviewed staging setup. See [backend readiness](BACKEND_READINESS.md#backend-completion-batch) for test results and hosting blockers.
+
 | Area | Status |
 | --- | --- |
 | Discovery, shared shell and catalog | Implemented on the existing branch baseline |
@@ -27,4 +31,10 @@ The V2 branding increment centralizes the owner-supplied tokens and self-hosted 
 
 ### Resume Enhancer workspace
 
-The authenticated intake now previews original PDFs and offers the original DOCX alongside parsed text. The project shows backend queue stages, retains the tracked job URL, and renders original, proposed and approved score rings. Comparison groups employer evidence and sections, exposes validation, and leads to final review and immutable exports. The current API replays a job for the same revision and mode. After a terminal failure, review the current project and choose a fresh generation path from the enhancement options. Live AI regeneration requires separate provider authorization and configuration.
+The authenticated intake now previews original PDFs and offers the original DOCX alongside parsed text. The project shows backend queue stages, retains the tracked job URL, and renders original, proposed and approved score rings. Comparison groups employer evidence and sections, exposes validation, and leads to final review and immutable exports. The API replays duplicate enqueues. The workspace can retry a failed or cancelled rules-based job once while its project revision is current. Live AI regeneration requires separate provider authorization and configuration.
+
+The backend integration increment delivers the Cursor contract, generated OpenAPI, real synthetic exchanges, weighted comparison reports, historical score snapshots, an optional credit ledger, ten-role evaluation and a portable API/worker image. Detailed tested/partial/mocked/external classifications and remaining launch gates are in [backend readiness](BACKEND_READINESS.md).
+
+The authenticated workflow audit verified the full source-to-approved-export backend against migrated PostgreSQL (50 tests). The guest phrase checker is separate. The audit added saved version references and replay-safe job retries, with no schema or frontend changes. Live identity/staging integration and real optional model inference still need verification. See the [route and API handoff](FRONTEND_API_CONTRACT.md).
+
+Application Tracker is the next standalone backend service, with a [proposed v1 contract](APPLICATION_TRACKER_CONTRACT.md) but no implementation yet. The [platform architecture](HLD.md) and [integration contracts](SERVICE_INTEGRATION_GUIDE.md) describe the other planned services and their boundaries without enabling them.
