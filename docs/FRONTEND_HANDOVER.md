@@ -27,6 +27,6 @@ The preview uses fictional documents, one isolated local account, private Postgr
 
 ## Verification
 
-The Chromium public suite passed 23 tests spanning 375, 390, 430, 768, 1024, 1440 and 1920 CSS pixels. The authenticated Chromium suite passed 9 tests against the pinned API, migrated PostgreSQL and a running worker. It exercised PDF/DOCX imports and export checks with synthetic inputs, approval, restoration, drop handling and mobile layout. The WebKit mobile suite passed 10 tests, including enlarged text, reduced motion and interactive controls. A separate browser sign-in through local Supabase Auth retrieved the seeded project's seven-category report at 390px. These are browser-engine checks rather than measurements on a physical iPhone.
+The Chromium public suite passed 23 tests spanning 375, 390, 430, 768, 1024, 1440 and 1920 CSS pixels. The authenticated Chromium suite passed 9 tests against the pinned API, migrated PostgreSQL and a running worker. It exercised DOCX import, malformed-PDF handling and both export formats with synthetic inputs, approval, restoration, drop handling and mobile layout. The WebKit mobile suite passed 10 tests, including enlarged text, reduced motion and interactive controls. A separate browser sign-in through local Supabase Auth retrieved the seeded project's seven-category report at 390px. These are browser-engine checks rather than measurements on a physical iPhone.
 
 See the [public previews, intake, report, evidence review and Studio screenshots](screenshots/frontend-handover).

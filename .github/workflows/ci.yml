@@ -32,13 +32,6 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
-      - name: Migrate and test API
-        working-directory: services/resume-enhancer
-        run: |
-          python -m venv .venv
-          .venv/bin/pip install -r requirements.txt
-          .venv/bin/alembic upgrade head
-          .venv/bin/python -m pytest -q
       - name: Check out the verified frontend contract provider
         uses: actions/checkout@v5
         with:
@@ -48,11 +41,21 @@ jobs:
       - name: Prepare the isolated browser-test API and worker
         working-directory: integration-provider/services/resume-enhancer
         run: |
+          PGPASSWORD=ci-only createdb -h 127.0.0.1 -p 55432 -U applyrix applyrix_browser
+          export DATABASE_URL="postgresql+psycopg://applyrix:ci-only@127.0.0.1:55432/applyrix_browser"
+          echo "APPLYRIX_BROWSER_DATABASE_URL=$DATABASE_URL" >> "$GITHUB_ENV"
           python -m venv .venv
           .venv/bin/pip install -r requirements.txt
           .venv/bin/alembic upgrade head
           nohup .venv/bin/python -m project_jobs > "$RUNNER_TEMP/applyrix-worker.log" 2>&1 &
           echo "APPLYRIX_TEST_SERVICE_DIR=$PWD" >> "$GITHUB_ENV"
+      - name: Migrate and test API
+        working-directory: services/resume-enhancer
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+          .venv/bin/alembic upgrade head
+          .venv/bin/python -m pytest -q
       - name: Install, build and test web
         working-directory: apps/web
         run: |

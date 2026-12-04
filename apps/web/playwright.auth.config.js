@@ -24,7 +24,10 @@ export default defineConfig({
       cwd: path.resolve(process.env.APPLYRIX_TEST_SERVICE_DIR || '../../services/resume-enhancer'),
       command: '.venv/bin/python -m uvicorn test_support.identity:app --host 127.0.0.1 --port 8012',
       url: 'http://127.0.0.1:8012/openapi.json',
-      env: { APPLYRIX_TEST_IDENTITY: '1' },
+      env: {
+        APPLYRIX_TEST_IDENTITY: '1',
+        DATABASE_URL: process.env.APPLYRIX_BROWSER_DATABASE_URL || process.env.DATABASE_URL,
+      },
     },
   ],
 })
