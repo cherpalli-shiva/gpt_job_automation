@@ -61,6 +61,27 @@ def test_private_copy_verifier(public,content,valid):
 def test_hosted_readiness_requires_identity(monkeypatch):
     monkeypatch.setenv("APP_ENV","staging")
     monkeypatch.delenv("AUTH_ISSUER", raising=False)
+    monkeypatch.delenv("APPLYRIX_STAGING_ALLOWED_EMAILS", raising=False)
     assert TestClient(app).get("/readyz").status_code == 503
     monkeypatch.setenv("AUTH_ISSUER","https://synthetic.example.test/auth/v1")
+    assert TestClient(app).get("/readyz").status_code == 503
+    monkeypatch.setenv("APPLYRIX_STAGING_ALLOWED_EMAILS", "approved@example.test")
     assert TestClient(app).get("/readyz").status_code == 200
+
+
+def test_staging_access_uses_verified_email_claim(auth, monkeypatch):
+    monkeypatch.setenv("APP_ENV", "staging")
+    monkeypatch.setenv("APPLYRIX_STAGING_ALLOWED_EMAILS", " Approved@example.test ")
+    route = "/api/v1/resumes"
+    with TestClient(app) as client:
+        assert client.get(route, headers=auth("approved", email="approved@example.test")).status_code == 200
+        assert client.get(route, headers=auth("outside", email="outside@example.test", admin=True)).status_code == 403
+        assert client.get(route, headers=auth("missing-email")).status_code == 403
+
+
+def test_deployed_commit_is_public_and_not_cached(monkeypatch):
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "a" * 40)
+    response = TestClient(app).get("/version")
+    assert response.json() == {"commit": "a" * 40}
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-robots-tag"] == "noindex"

@@ -27,7 +27,7 @@ export async function forward(resource, request, { params }) {
   try {
     const upstream = await fetch(url, {
       method: request.method, headers, body: mutating ? request.body : undefined,
-      duplex: 'half', signal: AbortSignal.timeout(30_000),
+      duplex: 'half', signal: AbortSignal.timeout(process.env.RENDER === 'true' ? 75_000 : 30_000),
     })
     const responseHeaders = new Headers({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' })
     for (const name of ['content-type', 'content-disposition']) {

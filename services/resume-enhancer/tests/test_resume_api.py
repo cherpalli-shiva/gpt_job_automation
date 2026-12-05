@@ -22,11 +22,12 @@ def auth(monkeypatch):
     monkeypatch.setenv("AUTH_ISSUER", issuer)
     monkeypatch.setattr(security, "key_client", lambda _: SimpleNamespace(get_signing_key_from_jwt=lambda _: key))
 
-    def headers(subject, *, expired=False, admin=False):
+    def headers(subject, *, expired=False, admin=False, email=None):
         now = int(time.time())
         access_token = jwt.encode({
             "iss": issuer, "aud": "authenticated", "sub": subject,
             "iat": now - 60, "exp": now - 1 if expired else now + 60,
+            "email": email,
             "app_metadata": {"platform_role": "administrator"} if admin else {},
             "user_metadata": {"platform_role": "administrator"},
         }, private, algorithm="RS256")

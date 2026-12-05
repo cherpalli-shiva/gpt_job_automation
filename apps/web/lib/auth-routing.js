@@ -30,5 +30,12 @@ export function authCookie(options = {}) {
   return { ...options, httpOnly: true, sameSite: 'lax', secure: authOrigin()?.startsWith('https:') ?? true, path: '/' }
 }
 
+export function stagingAccessAllowed(email) {
+  if (process.env.APP_ENV !== 'staging') return true
+  if (typeof email !== 'string' || !email.trim()) return false
+  return (process.env.APPLYRIX_STAGING_ALLOWED_EMAILS ?? '').split(',')
+    .some(address => address.trim().toLowerCase() === email.trim().toLowerCase())
+}
+
 export const destinationCookie = 'applyrix-auth-next'
 export const recoveryCookie = 'applyrix-password-recovery'

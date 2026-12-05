@@ -1,6 +1,7 @@
 """Process probes, privacy-preserving diagnostics and optional browser origins."""
 import logging
 import os
+import re
 from typing import Literal
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -12,6 +13,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from storage import database
+from security import staging_testers
 
 router = APIRouter(tags=["operations"])
 logger = logging.getLogger("applyrix.api")
@@ -22,6 +24,12 @@ def health() -> dict[str, Literal["ok"]]:
     return {"status": "ok"}
 
 
+@router.get("/version")
+def version() -> dict[str, str | None]:
+    commit = os.getenv("RENDER_GIT_COMMIT", "")
+    return {"commit": commit if re.fullmatch(r"[0-9a-fA-F]{40}", commit) else None}
+
+
 @router.get("/readyz")
 def ready() -> dict[str, Literal["ready"]]:
     environment = os.getenv("APP_ENV", "development")
@@ -30,6 +38,8 @@ def ready() -> dict[str, Literal["ready"]]:
     hosted = environment in {"staging", "production"}
     if hosted and not os.getenv("AUTH_ISSUER", "").startswith("https://"):
         raise HTTPException(503, "A trusted identity issuer is required.")
+    if environment == "staging" and not staging_testers():
+        raise HTTPException(503, "Staging tester access is not configured.")
     try:
         with database().connect() as conn:
             # Test features required by this binary, including after compatible additive upgrades.
@@ -80,6 +90,10 @@ def configure(app: FastAPI):
         response.headers["X-Request-ID"] = request_id
         if request.url.path.startswith("/api/v1/"):
             response.headers["Cache-Control"] = "private, no-store"
+        if request.url.path == "/version":
+            response.headers["Cache-Control"] = "no-store"
+        if os.getenv("APP_ENV") == "staging" or request.url.path == "/version":
+            response.headers["X-Robots-Tag"] = "noindex"
         return response
 
     origins = browser_origins(os.getenv("CORS_ORIGINS", ""))

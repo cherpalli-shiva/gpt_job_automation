@@ -25,6 +25,12 @@ def test_terminal_retry_is_owner_scoped_bounded_and_replay_safe(auth, monkeypatc
         })
         revision = target.json()["revision"]
         queue = root + "/jobs"
+        with monkeypatch.context() as disabled:
+            disabled.setenv("APPLYRIX_PROJECT_JOBS_ENABLED", "false")
+            refused = client.post(queue, headers=owner, json={"revision": revision})
+            assert refused.status_code == 503
+            assert "worker is disabled" in refused.json()["detail"]
+            assert client.get(queue, headers=owner).json() == []
         job = client.post(queue, headers=owner, json={"revision": revision}).json()
         path = queue + "/" + job["id"]
         retry_url = path + "/retry"

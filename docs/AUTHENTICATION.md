@@ -34,6 +34,18 @@ Run `npx playwright test -c playwright.auth.config.js` from `apps/web` after bui
 
 ## Verify hosted authentication
 
-Complete the [staging database setup](DEPLOYMENT.md#supabase-staging-database) first. On the laptop, place the public settings from the table and `SUPABASE_PUBLISHABLE_KEY` in the ignored `apps/web/.env.local`, use `APP_ORIGIN=http://localhost:3000`, and set `RESUME_SERVICE_URL=http://127.0.0.1:8010`. Set `SUPABASE_GOOGLE_ENABLED=true` and use `npm run dev -- --hostname localhost --port 3000` with the API and worker running. Cloud localhost belongs to the Cloud machine. For a separate Cloud test, approve its exact HTTPS staging origin and allowlist the three corresponding redirect URLs. The email template `SiteURL` must point to the same staging origin used for mail testing.
+Complete the [staging database setup](DEPLOYMENT.md#supabase-staging-database) first. On the laptop, place the public settings from the table and `SUPABASE_PUBLISHABLE_KEY` in the ignored `apps/web/.env.local`, use `APP_ORIGIN=http://localhost:3000`, and set `RESUME_SERVICE_URL=http://127.0.0.1:8010`. Set `SUPABASE_GOOGLE_ENABLED=true` and use `npm run dev -- --hostname localhost --port 3000` with the API and worker running. With `APP_ENV=staging`, configure the same tester email list on the web and API. Cloud localhost belongs to the Cloud machine. For a separate Cloud test, approve its exact HTTPS staging origin and allowlist the three corresponding redirect URLs. The email template `SiteURL` must point to the same staging origin used for mail testing.
 
 Use two approved test identities. Complete Google sign-up, sign out, and sign back in with the same Google identity. Verify the first workspace is empty and the same profile and synthetic project survive sign-out. With a separate email/password identity, verify that confirmation and recovery reach its inbox from the approved sender, that a previously used link fails, and that the reset password works. Check the signed-out dashboard redirect and that the second identity can neither list nor open the first identity's synthetic resume. An OAuth redirect to Google verifies initiation only; the account chooser, callback session, profile write, and real email delivery require the corresponding live tests.
+
+## Render redirects and verification
+
+Copy the assigned HTTPS web origin from the `applyrix-staging-web` dashboard. Use it as both Render `APP_ORIGIN` and Supabase **Authentication → URL Configuration → Site URL**. In the Redirect URLs list, append each of these exact paths to that origin:
+
+| Flow | Path |
+| --- | --- |
+| OAuth application callback | `/auth/callback` |
+| Email confirmation and verification token callback | `/auth/confirm` |
+| Password recovery redirect | `/auth/confirm?flow=recovery` |
+
+Keep the existing Google OAuth authorized redirect URI `https://ynyeihriftwanjkgsniw.supabase.co/auth/v1/callback`. The Supabase templates continue to use `{{ .SiteURL }}` with `token_hash` and `type=signup` or `type=recovery`. In Google Auth Platform Testing, add the approved Google identity as a test user. Add the test addresses to `APPLYRIX_STAGING_ALLOWED_EMAILS` on both Render services. The application rejects a signed-in identity outside this list, including API calls made with a valid Supabase token. Verify registration and delivery with an approved staging mailbox and use only synthetic documents for signed-in fixture tests. [Supabase URL Configuration](https://supabase.com/dashboard/project/ynyeihriftwanjkgsniw/auth/url-configuration)

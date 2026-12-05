@@ -41,6 +41,7 @@ const notices = {
   'google-unavailable': 'Google sign-in is unavailable. You can sign in with email.',
   'google-failed': 'Google sign-in did not complete. Try again or use email.',
   'account-unavailable': 'Your workspace could not be opened. Sign in again to retry.',
+  'staging-access': 'This staging workspace is restricted to approved testers.',
   'password-updated': 'Password changed. Sign in with your new password.',
   'link-invalid': 'This link is invalid or has expired. Request a new one.',
 }

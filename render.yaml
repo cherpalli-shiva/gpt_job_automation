@@ -1,34 +1,55 @@
-# Import only after approving an isolated staging deployment and its plan.
+# Initial staging Blueprint. The optional paid worker has its own manifest.
 services:
   - type: web
-    name: applyrix-resume-api
-    runtime: docker
-    dockerContext: services/resume-enhancer
-    dockerfilePath: services/resume-enhancer/Dockerfile
+    name: applyrix-staging-web
+    branch: staging/applyrix-integrated
+    runtime: node
+    plan: free
+    rootDir: apps/web
+    buildCommand: npm ci && npm run build
+    startCommand: npm start -- --hostname 0.0.0.0
+    healthCheckPath: /api/version
     autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: APP_ENV
+        value: staging
+      - key: APPLYRIX_ALLOW_INDEXING
+        value: "false"
+      - key: APP_ORIGIN
+        sync: false
+      - key: SUPABASE_URL
+        value: https://ynyeihriftwanjkgsniw.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_GOOGLE_ENABLED
+        value: "true"
+      - key: RESUME_SERVICE_URL
+        sync: false
+      - key: APPLYRIX_STAGING_ALLOWED_EMAILS
+        sync: false
+  - type: web
+    name: applyrix-staging-api
+    branch: staging/applyrix-integrated
+    runtime: docker
+    plan: free
+    rootDir: services/resume-enhancer
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /readyz
-    envVars:
-      - key: APP_ENV
-        value: staging
-      - key: ENABLE_PAID_AI
-        value: "false"
-      - key: DATABASE_URL
-        sync: false
-      - key: AUTH_ISSUER
-        sync: false
-  - type: worker
-    name: applyrix-resume-worker
-    runtime: docker
-    dockerContext: services/resume-enhancer
-    dockerfilePath: services/resume-enhancer/Dockerfile
-    dockerCommand: python -m project_jobs
     autoDeployTrigger: "off"
     envVars:
       - key: APP_ENV
         value: staging
       - key: ENABLE_PAID_AI
         value: "false"
+      - key: APPLYRIX_PROJECT_JOBS_ENABLED
+        value: "false"
       - key: DATABASE_URL
         sync: false
       - key: AUTH_ISSUER
+        value: https://ynyeihriftwanjkgsniw.supabase.co/auth/v1
+      - key: AUTH_AUDIENCE
+        value: authenticated
+      - key: APPLYRIX_STAGING_ALLOWED_EMAILS
         sync: false

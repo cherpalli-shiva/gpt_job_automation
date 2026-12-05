@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { authClient } from '../../lib/auth'
-import { accountLink, authOrigin } from '../../lib/auth-routing'
+import { accountLink, authOrigin, stagingAccessAllowed } from '../../lib/auth-routing'
 import { allowPasswordReset, consumeDestination, initializeAccount } from '../../lib/account-session'
 
 export async function completeAuthentication(request, kind) {
@@ -31,6 +31,10 @@ export async function completeAuthentication(request, kind) {
       ? await client.auth.verifyOtp({ token_hash: tokenHash, type })
       : code ? await client.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined) : null
     if (result?.error || !result?.data.session) return leave(failure)
+    if (!stagingAccessAllowed(result.data.user?.email)) {
+      await client.auth.signOut({ scope: 'local' })
+      return leave(accountLink('/login', next, 'staging-access'))
+    }
     if (!tokenHash && recovery !== (result.data.redirectType === 'recovery')) {
       await client.auth.signOut({ scope: 'local' })
       return leave(failure)

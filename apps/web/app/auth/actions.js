@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { authClient } from '../../lib/auth'
-import { accountLink, authCookie, authOrigin, destinationCookie, recoveryCookie, safeDestination } from '../../lib/auth-routing'
+import { accountLink, authCookie, authOrigin, destinationCookie, recoveryCookie, safeDestination, stagingAccessAllowed } from '../../lib/auth-routing'
 import { hasRecoverySession, initializeAccount, rememberDestination } from '../../lib/account-session'
 
 const unavailable = 'Account access is temporarily unavailable. Try again later.'
@@ -26,6 +26,9 @@ export async function accountAction(mode, next, previous, form) {
   const newPassword = mode === 'signup' || mode === 'reset-password'
   if (mode !== 'reset-password' && (!/^\S+@\S+\.\S+$/.test(email) || email.length > 254)) {
     return { message: 'Enter a valid email address.' }
+  }
+  if (mode !== 'reset-password' && !stagingAccessAllowed(email)) {
+    return { message: 'This staging workspace is restricted to approved testers.' }
   }
   if (newPassword && (password.length < 12 || Buffer.byteLength(password, 'utf8') > 72)) {
     return { message: 'Use at least 12 characters and at most 72 bytes for your password.' }

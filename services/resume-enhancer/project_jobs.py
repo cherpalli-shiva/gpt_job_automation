@@ -1,4 +1,5 @@
 """Queue project generation using a lease and a project revision as write fences."""
+import os
 from time import sleep
 from uuid import UUID, uuid4
 
@@ -16,8 +17,14 @@ router = APIRouter(prefix="/api/v1/projects/{project_id}/jobs", tags=["project p
 PUBLIC = "id,base_revision,mode,status,attempts,retried,error,created_at,updated_at"
 
 
+def require_worker():
+    if os.getenv("APPLYRIX_PROJECT_JOBS_ENABLED", "true").lower() != "true":
+        raise HTTPException(503, "Enhancement processing is unavailable while the worker is disabled.")
+
+
 @router.post("", status_code=202, response_model=ProcessingJob, response_model_exclude_unset=True)
 def enqueue(project_id: UUID, owner: Owner, payload: Generate):
+    require_worker()
     with database().begin() as conn:
         project = get_project(conn, project_id, owner, lock=True)
         params = {"project": project_id, "base": payload.revision, "mode": payload.mode}
@@ -39,6 +46,7 @@ def enqueue(project_id: UUID, owner: Owner, payload: Generate):
 
 @router.post("/regenerate/{suggestion_id}", status_code=202, response_model=ProcessingJob, response_model_exclude_unset=True)
 def regenerate(project_id: UUID, suggestion_id: UUID, owner: Owner, payload: Revision):
+    require_worker()
     with database().begin() as conn:
         project = get_project(conn, project_id, owner, lock=True)
         key = {"project": project_id, "base": payload.revision, "suggestion": suggestion_id}
@@ -95,6 +103,7 @@ def cancel(project_id: UUID, job_id: UUID, owner: Owner):
                         409: {"description": "Job or project state prevents retry"}})
 def retry_job(project_id: UUID, job_id: UUID, owner: Owner):
     """Requeue a failed or cancelled rules-based job once, preserving its ID."""
+    require_worker()
     params = {"project": project_id, "id": job_id}
     with database().begin() as conn:
         project = get_project(conn, project_id, owner, lock=True)

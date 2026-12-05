@@ -31,7 +31,7 @@ export async function initializeAccount(session) {
   const origin = process.env.RESUME_SERVICE_URL ?? 'http://127.0.0.1:8010'
   const response = await fetch(new URL('/api/v1/account/profile', origin), {
     method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token },
-    cache: 'no-store', signal: AbortSignal.timeout(8000),
+    cache: 'no-store', signal: AbortSignal.timeout(process.env.RENDER === 'true' ? 75_000 : 8000),
   }).catch(() => null)
   return Boolean(response?.ok)
 }

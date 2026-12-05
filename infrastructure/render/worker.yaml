@@ -1,0 +1,22 @@
+# Optional. Import only after separate approval of the paid Starter instance.
+services:
+  - type: worker
+    name: applyrix-staging-worker
+    branch: staging/applyrix-integrated
+    runtime: docker
+    plan: starter
+    rootDir: services/resume-enhancer
+    dockerfilePath: ./Dockerfile
+    dockerCommand: python -m project_jobs
+    autoDeployTrigger: "off"
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: ENABLE_PAID_AI
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_ISSUER
+        value: https://ynyeihriftwanjkgsniw.supabase.co/auth/v1
+      - key: AUTH_AUDIENCE
+        value: authenticated

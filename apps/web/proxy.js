@@ -1,12 +1,14 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
-import { accountLink, authCookie, authOrigin } from './lib/auth-routing'
+import { accountLink, authCookie, authOrigin, stagingAccessAllowed } from './lib/auth-routing'
 
 export async function proxy(request) {
   let response = NextResponse.next({ request })
   const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } = process.env
-  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) return response
-  const client = createServerClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  const staging = process.env.APP_ENV === 'staging'
+  const configured = Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY)
+  if (!configured && !staging) return response
+  const client = configured ? createServerClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     cookies: {
       encode: 'tokens-only',
       getAll: () => request.cookies.getAll(),
@@ -19,11 +21,14 @@ export async function proxy(request) {
         for (const [name, value] of Object.entries(headers ?? {})) response.headers.set(name, value)
       },
     },
-  })
-  const { data } = await client.auth.getClaims()
-  if (!data?.claims && request.nextUrl.pathname !== '/dashboard/resume') {
+  }) : null
+  const claims = (await client?.auth.getClaims())?.data?.claims
+  const denied = claims && !stagingAccessAllowed(claims.email)
+  const guestSample = !staging && request.nextUrl.pathname === '/dashboard/resume'
+  if ((!claims || denied) && !guestSample) {
     const redirect = NextResponse.redirect(new URL(
-      accountLink('/login', request.nextUrl.pathname + request.nextUrl.search), authOrigin() || request.url,
+      accountLink('/login', request.nextUrl.pathname + request.nextUrl.search, denied ? 'staging-access' : undefined),
+      authOrigin() || request.url,
     ))
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie)
     response = redirect

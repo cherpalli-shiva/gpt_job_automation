@@ -16,6 +16,11 @@ from storage import database
 bearer = HTTPBearer(auto_error=False)
 
 
+def staging_testers() -> set[str]:
+    return {address.strip().lower() for address in os.getenv("APPLYRIX_STAGING_ALLOWED_EMAILS", "").split(",")
+            if address.strip()}
+
+
 @lru_cache(maxsize=4)
 def key_client(url: str) -> PyJWKClient:
     return PyJWKClient(url, timeout=5)
@@ -44,6 +49,10 @@ def current_claims(
         raise HTTPException(503, "Identity is unavailable.") from error
     except jwt.PyJWTError as error:
         raise HTTPException(401, "Session expired or invalid.", headers={"WWW-Authenticate": "Bearer"}) from error
+    if os.getenv("APP_ENV") == "staging":
+        email = claims.get("email")
+        if not isinstance(email, str) or email.strip().lower() not in staging_testers():
+            raise HTTPException(403, "This staging workspace is restricted to approved testers.")
     with database().begin() as conn:
         closed = conn.execute(text("SELECT 1 FROM account_erasures WHERE subject_digest=:digest"),
                               {"digest": hashlib.sha256(owner.encode()).hexdigest()}).scalar_one_or_none()

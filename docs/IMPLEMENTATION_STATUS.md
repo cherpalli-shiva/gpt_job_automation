@@ -8,7 +8,7 @@ The hosted Supabase issuer serves signing keys and starts Google OAuth with the 
 
 ## Integrated staging
 
-Staging combines the approved platform UI, Resume Enhancer UI and backend. Migration 0011 is required. The workspace uses the backend for terminal-job retry, proposed and approved changed-bullet counts, and saved-version history. CI runs browser tests against the backend in the same checkout. The private Cloud preview uses an isolated PostgreSQL database and a fictional sample. Hosted staging deployment, live private-bucket cutover and paid model verification remain separate launch steps.
+Staging combines the approved platform UI, Resume Enhancer UI, backend and Supabase authentication through migration `0012`. The [Render staging configuration](DEPLOYMENT.md#persistent-render-staging) includes two Free web services, an approved-tester allowlist, and public commit probes. The optional paid worker remains disabled. Render account connection, hosted migration and provider verification are required before the first persistent deployment. The private Cloud preview uses an isolated PostgreSQL database and fictional data.
 
 ### Cursor frontend handover
 
