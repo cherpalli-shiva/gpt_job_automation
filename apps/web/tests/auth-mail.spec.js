@@ -65,6 +65,12 @@ test('verified signup, resend, login, logout, and one-time password recovery', a
     await expect.poll(async () => (await messages()).length).toBe(2)
     await page.goto(await newestLink())
     await expect(page).toHaveURL(/\/dashboard$/)
+    await expect(page.getByRole('heading', {name: 'Your services'})).toBeVisible()
+    for (const endpoint of ['/api/documents', '/api/projects']) {
+      const workspace = await page.request.get(endpoint)
+      expect(workspace.ok()).toBe(true)
+      expect(await workspace.json()).toEqual([])
+    }
     await page.goto('/dashboard/settings')
     await expect(page.getByLabel('Display name')).toHaveValue('Fictional Analyst')
     await page.getByRole('button', {name:'Workspace menu'}).click()
@@ -91,6 +97,8 @@ test('verified signup, resend, login, logout, and one-time password recovery', a
     await page.getByRole('button', {name:'Workspace menu'}).click()
     await page.getByRole('button', {name:'Sign out'}).click()
     await expect(page).toHaveURL(/\/login$/)
+    await page.goto('/dashboard/resume-enhancer')
+    await expect(page).toHaveURL(/\/login\?next=/)
     await page.goto(recovery)
     await expect(page).toHaveURL(/\/forgot-password\?notice=link-invalid/)
   } finally {

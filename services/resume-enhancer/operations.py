@@ -42,11 +42,12 @@ def ready() -> dict[str, Literal["ready"]]:
                 exposed = conn.execute(text("""
                     SELECT EXISTS (
                       SELECT 1 FROM pg_roles r CROSS JOIN pg_class t
-                      WHERE r.rolname IN ('anon','authenticated') AND pg_table_is_visible(t.oid)
-                      AND t.relname IN ('resumes','resume_versions','job_targets','ai_runs','candidate_profiles',
-                                        'enhancement_projects','project_versions','project_jobs','account_erasures','usage_credits','account_profiles')
+                      WHERE r.rolname IN ('anon','authenticated','service_role')
+                      AND t.relnamespace = (SELECT relnamespace FROM pg_class WHERE oid = 'account_profiles'::regclass)
+                      AND t.relkind IN ('r','p','v','m','f')
                       AND has_schema_privilege(r.oid,t.relnamespace,'USAGE')
-                      AND has_table_privilege(r.oid,t.oid,'SELECT,INSERT,UPDATE,DELETE')
+                      AND (has_table_privilege(r.oid,t.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+                           OR has_any_column_privilege(r.oid,t.oid,'SELECT,INSERT,UPDATE,REFERENCES'))
                     )
                 """)).scalar_one()
                 if exposed:
