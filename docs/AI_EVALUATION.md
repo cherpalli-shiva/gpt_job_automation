@@ -27,3 +27,29 @@ For each pair, compare the original, rules and hybrid drafts in shuffled order. 
 | Final document | Consistent tone, legible page breaks, no duplicate statements or omitted sections, and matching PDF/DOCX content |
 
 Any accepted unsupported claim or wrong evidence is a release failure. Report rejected, unchanged and verified candidates separately. A higher alignment score alone does not pass the review. Compare the number of verified proposals the reviewer actually prefers over the rules baseline before enabling optional regeneration. For broader generation, introduce explicit source-bound operations per section, starting with selection of verified source lines and complete sentences. Require typed evidence citations and server-side validation before exposing any suggestion. Keep unrestricted model-authored sections outside this scope until a tighter factual validation design is proven.
+
+## Authorized pilot setup
+
+On December 5, 2026 the official [GPT-5.4 mini model page](https://developers.openai.com/api/docs/models/gpt-5.4-mini) listed the snapshot `gpt-5.4-mini-2026-03-17` at $0.75 per million uncached input tokens and $4.50 per million output tokens. It supports structured outputs. Twelve attempts reserve $0.171648 under the runner's 16,000-input and 512-output token quote. Recheck current rates immediately before the pilot. Use one journal and one run within the approved 12-attempt, $0.23 maximum.
+
+Inject a dedicated OpenAI project key into the isolated evaluation shell. Leave normal and staging service variables disabled. The shell reads the key without echoing it, keeps it in the evaluation subprocess, and writes the journal with private permissions. Use a new private journal path. Never put the key in chat, Git or command arguments.
+
+```bash
+cd services/resume-enhancer
+(
+  umask 077
+  read -rsp "Dedicated OpenAI evaluation key: " OPENAI_API_KEY
+  printf '\n'
+  export OPENAI_API_KEY
+  export OPENAI_MODEL=gpt-5.4-mini-2026-03-17
+  export AI_INPUT_USD_PER_MILLION=0.75 AI_OUTPUT_USD_PER_MILLION=4.50
+  export ENABLE_PAID_AI=true APPLYRIX_EVAL_APPROVED=true
+  .venv/bin/python evaluate_tailoring.py --live --max-usd 0.23 --output /tmp/applyrix-private-model-evaluation.jsonl
+)
+```
+
+Choose a journal path outside the Git worktree if the checkout is shared. Review any partial journal before taking further action. This authorization covers the existing per-line pilot. A live test of the new batch path needs separate approval.
+
+## Offline comparison
+
+The four offline cases preserved two employers each and rejected all four unsupported alternatives. All eight PDF/DOCX round trips retained the selected source facts. For example, “Using Power BI, I tracked capacity across 12 clinics.” became “Tracked capacity across 12 clinics using Power BI.” The revised line keeps the action, tool, and scope. “Using Terraform, I configured 6 test environments.” became “Configured 6 test environments using Terraform.” The AWS ownership claim in the JD did not become resume evidence. Live wording, provider usage and a human preference score remain unavailable until the pilot runs.

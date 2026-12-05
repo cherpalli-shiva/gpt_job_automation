@@ -36,7 +36,7 @@ class Suggestion(BaseModel):
     target_id: str
     original: str
     proposed: str
-    change_type: Literal["clarity", "summary_addition", "confirmed_statement", "section_order", "skill_organization"]
+    change_type: Literal["clarity", "summary_addition", "summary_synthesis", "confirmed_statement", "section_order", "skill_organization"]
     requirement_ids: list[str]
     evidence_ids: list[str]
     reason: str
@@ -318,6 +318,41 @@ def propose(project_id, profile, matches, mode):
                 })
     return [Suggestion.model_validate(item).model_dump() for item in proposals]
 
+def summary_sentence(claim):
+    """Turn a confirmed work line into a standalone, source-preserving sentence."""
+    source = JD_BULLET.sub("", claim["text"].strip(), count=1)
+    if (claim["section"].casefold() not in EXPERIENCE | PROJECT_HEADINGS or claim.get("origin") == "clarification"
+            or IDENTITY_ONLY.search(source) or NON_FACTUAL.search(source) or len(source) > 220):
+        return None
+    rewritten = action_first(source) or polish(source)
+    if rewritten == source:
+        return None
+    return rewritten.rstrip(".") + "."
+
+
+def compose_summary(original, claims):
+    sentences = [summary_sentence(claim) for claim in claims]
+    if (not 1 <= len(sentences) <= 3 or any(not sentence for sentence in sentences)
+            or len(set(sentences)) != len(sentences)
+            or any(sentence.casefold().rstrip(".") in original.casefold() for sentence in sentences)):
+        raise ValueError("Summary selection must use distinct, confirmed source sentences.")
+    return " ".join(filter(None, [original.rstrip(), *sentences]))
+
+
+def apply_summary_synthesis(sections, suggestion, claims):
+    sources = [claims[ref] for ref in suggestion["evidence_ids"]]
+    existing = [part for part in sections if part["heading"].casefold() in SUMMARY_HEADINGS]
+    original = existing[0]["text"] if existing else ""
+    if (len(existing) > 1 or original != suggestion["original"] or suggestion["target_id"] != "summary:complete"
+            or compose_summary(original, sources) != suggestion["proposed"]):
+        raise ValueError("Summary differs from its confirmed source.")
+    if existing:
+        existing[0]["text"] = suggestion["proposed"]
+    else:
+        position = 1 if sections and sections[0]["heading"].casefold() == "header" else 0
+        sections.insert(position, {"heading": "Summary", "text": suggestion["proposed"]})
+
+
 
 def render_sections(profile, suggestions):
     sections = deepcopy(profile["sections"])
@@ -347,7 +382,7 @@ def render_sections(profile, suggestions):
                 raise ValueError("Unsupported skill added to section.")
             sections[index]["text"] = suggestion["proposed"]
             continue
-        if suggestion["change_type"] in {"section_order", "confirmed_statement"}:
+        if suggestion["change_type"] in {"section_order", "confirmed_statement", "summary_synthesis"}:
             continue
         source = claims[suggestion["target_id"]]
         if suggestion["proposed"] not in wording_options(source["text"]) or suggestion["evidence_ids"] != [source["id"]]:
@@ -373,6 +408,9 @@ def render_sections(profile, suggestions):
             if source.get("origin") != "clarification" or source["text"] != item["proposed"]:
                 raise ValueError("A clarification must use its confirmed wording.")
             sections.append({"heading": "Additional experience", "text": source["text"]})
+    for suggestion in suggestions:
+        if suggestion["decision"] == "accepted" and suggestion["change_type"] == "summary_synthesis":
+            apply_summary_synthesis(sections, suggestion, claims)
     for suggestion in suggestions:
         if suggestion["decision"] == "accepted" and suggestion["change_type"] == "summary_addition":
             summary = next((part for part in sections if part["heading"].casefold() in SUMMARY_HEADINGS), None)

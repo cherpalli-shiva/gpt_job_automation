@@ -28,3 +28,7 @@ Application Tracker is the next standalone backend service, with a [proposed v1 
 ### AI quality and hosted staging handoff
 
 The offline model evaluation covers four synthetic multi-employer cases. Paid calls remain disabled pending explicit pilot approval. Optional rolling user and platform spend limits use the existing PostgreSQL usage records. The backend adds no API or migration requirements beyond `0011_job_retry`. Staging can integrate this backend with its current frontend. Consult the [hosted staging checklist](DEPLOYMENT.md#hosted-staging-setup-checklist), [evaluation and proposed budget](AI_EVALUATION.md) and [proposed Tracker API](APPLICATION_TRACKER_CONTRACT.md) when planning the next increment.
+
+### Live evaluation and section enhancement handoff
+
+The one authorized per-line pilot is pending a dedicated evaluation key. No live API attempts or spending occurred. The offline section architecture adds a gated batch operation and a review-required summary suggestion, using the existing queues, revision fences and migration head. Keep paid and section inference disabled in staging. [Evaluation setup and results](AI_EVALUATION.md#authorized-pilot-setup) · [Optional API contract](FRONTEND_API_CONTRACT.md#optional-section-enhancement)

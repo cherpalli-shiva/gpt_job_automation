@@ -8,7 +8,7 @@ from sqlalchemy import text
 
 import credits
 from accounts import erase_pending
-from rewrite_jobs import configured_model, execute_rewrite
+from rewrite_jobs import configured_model, configured_section_model, execute_rewrite
 from projects import Generate, Revision, get_project, generate_locked
 from resume_api import Owner, database
 
@@ -52,11 +52,47 @@ def regenerate(project_id: UUID, suggestion_id: UUID, owner: Owner, payload: Rev
         suggestion = next((s for s in project["workflow"]["suggestions"] if s["id"] == str(suggestion_id)), None)
         if not suggestion or suggestion["change_type"] != "clarity":
             raise HTTPException(422, "Select a supported wording change.")
+        batch_active = conn.execute(text(
+            "SELECT 1 FROM project_jobs WHERE project_id=:project AND base_revision=:base "
+            "AND mode='rewrite' AND suggestion_id IS NULL AND status IN ('pending','running')"
+        ), key).scalar_one_or_none()
+        if batch_active:
+            raise HTTPException(409, "Wait for the current section enhancement.")
         configured_model()
         return dict(conn.execute(text(
             "INSERT INTO project_jobs(id,project_id,base_revision,mode,suggestion_id) "
             f"VALUES(:id,:project,:base,'rewrite',:suggestion) RETURNING {PUBLIC}"
         ), {**key, "id": uuid4()}).mappings().one())
+
+
+@router.post("/section-enhancement", status_code=202, response_model=ProcessingJob,
+             responses={409: {"description": "Project revision or review state prevents generation"},
+                        503: {"description": "Section enhancement is disabled"}})
+def section_enhancement(project_id: UUID, owner: Owner, payload: Revision):
+    """Queue one gated, source-bound batch for the current rules-based draft."""
+    with database().begin() as conn:
+        project = get_project(conn, project_id, owner, lock=True)
+        params = {"project": project_id, "base": payload.revision}
+        existing = conn.execute(text(f"SELECT {PUBLIC} FROM project_jobs WHERE project_id=:project "
+                                     "AND base_revision=:base AND mode='rewrite' AND suggestion_id IS NULL"),
+                                params).mappings().one_or_none()
+        if existing:
+            return dict(existing)
+        workflow = project["workflow"]
+        if (project["revision"] != payload.revision or workflow["step"] != "Compare"
+                or workflow["mode"] not in {"targeted", "deep"}):
+            raise HTTPException(409, "Generate a targeted or deep rules-based draft for the current revision first.")
+        active = conn.execute(text(
+            "SELECT EXISTS (SELECT 1 FROM project_jobs WHERE project_id=:project AND base_revision=:base "
+            "AND mode='rewrite' AND status IN ('pending','running'))"
+        ), params).scalar_one()
+        if active:
+            raise HTTPException(409, "Wait for the current regeneration job.")
+        configured_section_model()
+        return dict(conn.execute(text(
+            "INSERT INTO project_jobs(id,project_id,base_revision,mode) "
+            f"VALUES(:id,:project,:base,'rewrite') RETURNING {PUBLIC}"
+        ), {**params, "id": uuid4()}).mappings().one())
 
 
 @router.get("", response_model=list[ProcessingJob], response_model_exclude_unset=True)

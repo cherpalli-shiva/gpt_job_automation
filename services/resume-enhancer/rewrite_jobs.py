@@ -10,8 +10,9 @@ from sqlalchemy import text
 import credits
 from enhancement import reserve_usage
 from ai_transport import structured, InvalidOutput
-from projects import get_project, update
+from projects import get_project, profile_data, update
 from resume_api import database
+from section_enhancement import apply_selection, prepare_selection, request_selection
 from tailoring import wording_options
 
 PROMPT = "project-rewrite-v2"
@@ -28,6 +29,12 @@ def configured_model():
     if os.getenv("ENABLE_PAID_AI") != "true" or not key or not model:
         raise HTTPException(503, "OpenAI regeneration is disabled.")
     return key, model
+
+
+def configured_section_model():
+    if os.getenv("ENABLE_SECTION_ENHANCEMENT") != "true":
+        raise HTTPException(503, "Section enhancement is disabled.")
+    return configured_model()
 
 
 def choose_wording(key, model, source, evidence_id, options, requirements):
@@ -55,7 +62,8 @@ def validate_rewrite(choice, evidence_id, options):
 
 
 def execute_rewrite(job):
-    key, model = configured_model()
+    batch = job["suggestion_id"] is None
+    key, model = configured_section_model() if batch else configured_model()
     params = {"id": job["id"], "lease": job["lease"]}
     with database().begin() as conn:
         active = conn.execute(text("SELECT id FROM project_jobs WHERE id=:id AND lease=:lease AND "
@@ -65,29 +73,46 @@ def execute_rewrite(job):
         owner = conn.execute(text("SELECT owner FROM enhancement_projects WHERE id=:project"),
                              {"project": job["project_id"]}).scalar_one()
         project = get_project(conn, job["project_id"], owner, job["base_revision"])
-        suggestion = next((s for s in project["workflow"]["suggestions"] if s["id"] == str(job["suggestion_id"])), None)
-        if not suggestion or suggestion["change_type"] != "clarity":
-            raise ValueError("Unsupported selection.")
+        if batch:
+            profile = profile_data(conn, project)
+            prepared = prepare_selection(project, profile)
+            if not prepared[0]["groups"] and not prepared[0]["summary_options"]:
+                conn.execute(text("UPDATE project_jobs SET status='completed',lease=NULL,updated_at=now() WHERE id=:id"), params)
+                return
+        else:
+            suggestion = next((s for s in project["workflow"]["suggestions"] if s["id"] == str(job["suggestion_id"])), None)
+            if not suggestion or suggestion["change_type"] != "clarity":
+                raise ValueError("Unsupported selection.")
+            source = suggestion["original"]
+            evidence_id = suggestion["target_id"]
+            options = wording_options(source)
+            requirements = relevant_requirements(suggestion, project["workflow"]["matches"])
         reserve_usage(conn, job["id"], None, owner, model)
-    source = suggestion["original"]
-    evidence_id = suggestion["target_id"]
-    options = wording_options(source)
-    requirements = relevant_requirements(suggestion, project["workflow"]["matches"])
     started = monotonic()
     input_tokens = output_tokens = None
     status = "failed"
     try:
-        choice, input_tokens, output_tokens = choose_wording(key, model, source, evidence_id, options, requirements)
-        validate_rewrite(choice, evidence_id, options)
+        if batch:
+            choice, input_tokens, output_tokens = request_selection(key, model, prepared[0])
+            suggestions = apply_selection(project, profile, prepared, choice)
+        else:
+            choice, input_tokens, output_tokens = choose_wording(key, model, source, evidence_id, options, requirements)
+            validate_rewrite(choice, evidence_id, options)
         with database().begin() as conn:
             active = conn.execute(text("SELECT id FROM project_jobs WHERE id=:id AND lease=:lease AND "
                                        "status='running' AND expires_at>now() FOR UPDATE"), params).scalar_one_or_none()
             if active:
                 current = get_project(conn, project["id"], owner, job["base_revision"])
-                selected = next(item for item in current["workflow"]["suggestions"] if item["id"] == suggestion["id"])
-                selected.update(proposed=choice.proposed, decision="pending")
-                current["workflow"]["step"] = "Compare"
-                update(conn, current)
+                current_workflow = current["workflow"]
+                if batch:
+                    if current_workflow["suggestions"] != suggestions:
+                        current_workflow["suggestions"] = suggestions
+                        update(conn, current)
+                else:
+                    selected = next(item for item in current_workflow["suggestions"] if item["id"] == suggestion["id"])
+                    selected.update(proposed=choice.proposed, decision="pending")
+                    current_workflow["step"] = "Compare"
+                    update(conn, current)
                 conn.execute(text("UPDATE project_jobs SET status='completed',lease=NULL,updated_at=now() WHERE id=:id"), params)
                 credits.settle(conn, job["id"], True)
                 status = "succeeded"

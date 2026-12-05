@@ -73,3 +73,9 @@ Register via Supabase signUp({email,password,options:{emailRedirectTo}}) with AP
 POST /api/v1/account/delete takes {"confirmation":"DELETE MY ACCOUNT"} and a bearer token with a password AMR within five minutes. Success returns 202 with status=local_data_removed and identity=scheduled_for_removal. Handle 403 by prompting for fresh password authentication. Live identity removal needs the backend Supabase administrator credential.
 
 With credit metering enabled, credit_balance is the owner's available whole usage units after reservations. Zero is a real empty balance. With metering disabled it is null. Insufficient units return 429. Rule-based project generation consumes no credits. Balances are backend-owned. There is no public grant or payment endpoint.
+
+## Optional section enhancement
+
+After a targeted or deep rules-based draft is ready for review, `POST /projects/{id}/jobs/section-enhancement` accepts `{"revision": <current revision>}` and returns the existing processing job shape with `mode="rewrite"`. Replays of the exact revision reuse the same job. One queued batch excludes concurrent provider regeneration for that revision. Processing uses the existing polling and cancellation routes. A completed job may return the same revision when it has no eligible or changed proposals. The existing paid retry restrictions apply. The endpoint returns 503 until both paid inference and `ENABLE_SECTION_ENHANCEMENT` have been explicitly enabled on the API and worker.
+
+If the optional batch proposes a summary, it appears as a pending `summary_synthesis` suggestion with the whole previous and proposed summary and its source evidence IDs. It requires individual acceptance. Existing PDF, DOCX, report, decision and saved-version routes handle it. Enable these provider operations only after separate authorization.
