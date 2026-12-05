@@ -1,5 +1,9 @@
 # Implementation status
 
+## Authentication
+
+The `feature/authentication` branch extends Supabase SSR with verification, resend, recovery, Google PKCE, and validated internal return links. Migration `0012` adds one idempotent app profile per verified subject. Hosted SMTP, Google sign-in and verified identity linking still require operator setup and verification. See [authentication setup](AUTHENTICATION.md).
+
 ## Integrated staging
 
 Staging combines the approved platform UI, Resume Enhancer UI and backend. Migration 0011 is required. The workspace uses the backend for terminal-job retry, proposed and approved changed-bullet counts, and saved-version history. CI runs browser tests against the backend in the same checkout. The private Cloud preview uses an isolated PostgreSQL database and a fictional sample. Hosted staging deployment, live private-bucket cutover and paid model verification remain separate launch steps.

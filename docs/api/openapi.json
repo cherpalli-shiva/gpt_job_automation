@@ -1,6 +1,40 @@
 {
   "components": {
     "schemas": {
+      "AccountProfile": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "entitlements": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Entitlements",
+            "type": "array"
+          },
+          "status": {
+            "const": "active",
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "created_at",
+          "updated_at",
+          "entitlements"
+        ],
+        "title": "AccountProfile",
+        "type": "object"
+      },
       "AnalysisReport": {
         "properties": {
           "changed_bullets": {
@@ -2085,6 +2119,53 @@
           }
         ],
         "summary": "Close Account",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v1/account/profile": {
+      "post": {
+        "description": "Initialize the workspace once, without changing existing settings.",
+        "operationId": "ensure_profile_api_v1_account_profile_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ensure Profile",
         "tags": [
           "account"
         ]

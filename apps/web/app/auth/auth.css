@@ -108,3 +108,28 @@
 .auth-panel .auth-links a {
   font-weight: 650;
 }
+
+.auth-panel .account-form .auth-show {
+  width: auto;
+  justify-self: start;
+  background: transparent;
+  color: var(--action);
+  padding-inline: .25rem;
+  text-decoration: underline;
+  box-shadow: none;
+}
+.auth-password-field label + label, .auth-password-field p + label { margin-block-start: .75rem; }
+.auth-provider { margin-block-start: 1rem; }
+.auth-provider .auth-google {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #747775;
+  background: #fff;
+  color: #1f1f1f;
+  box-shadow: none;
+}
+.auth-provider p { margin: .4rem 0 0; font-size: var(--small); color: var(--secondary-text); }

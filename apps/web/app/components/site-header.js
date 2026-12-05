@@ -23,7 +23,7 @@ export function PublicOnly({ children }) {
   return isWorkspace(usePathname()) ? null : children
 }
 
-export default function SiteHeader({ resumeEnabled = true, accountEnabled = false }) {
+export default function SiteHeader({ resumeEnabled = true }) {
   const path = usePathname()
   const { expanded, setExpanded, wrapper, toggle } = useMenuDisclosure()
   const productsMenu = useMenuDisclosure()
@@ -84,7 +84,7 @@ export default function SiteHeader({ resumeEnabled = true, accountEnabled = fals
         </div>
         <div className="site-nav-actions">
           <a href="/login" aria-current={path === '/login' ? 'page' : undefined}>Sign In</a>
-          <a className="nav-action" href={accountEnabled ? '/signup' : '/demo'}>Get Started <span aria-hidden="true">↗</span></a>
+          <a className="nav-action" href="/signup">Get Started <span aria-hidden="true">↗</span></a>
         </div>
       </nav>
     </header>

@@ -37,13 +37,14 @@ def ready() -> dict[str, Literal["ready"]]:
             conn.execute(text("SELECT output_usd_per_million FROM ai_runs LIMIT 0"))
             conn.execute(text("SELECT units FROM usage_credits LIMIT 0"))
             conn.execute(text("SELECT retried FROM project_jobs LIMIT 0"))
+            conn.execute(text("SELECT status FROM account_profiles LIMIT 0"))
             if hosted:
                 exposed = conn.execute(text("""
                     SELECT EXISTS (
                       SELECT 1 FROM pg_roles r CROSS JOIN pg_class t
                       WHERE r.rolname IN ('anon','authenticated') AND pg_table_is_visible(t.oid)
                       AND t.relname IN ('resumes','resume_versions','job_targets','ai_runs','candidate_profiles',
-                                        'enhancement_projects','project_versions','project_jobs','account_erasures','usage_credits')
+                                        'enhancement_projects','project_versions','project_jobs','account_erasures','usage_credits','account_profiles')
                       AND has_schema_privilege(r.oid,t.relnamespace,'USAGE')
                       AND has_table_privilege(r.oid,t.oid,'SELECT,INSERT,UPDATE,DELETE')
                     )

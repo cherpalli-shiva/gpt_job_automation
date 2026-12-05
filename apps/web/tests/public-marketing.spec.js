@@ -7,7 +7,7 @@ import { pageMetadata } from '../lib/public-metadata'
 const publicPaths = [
   '/', '/services', '/services/resume-enhancer', '/services/application-tracker', '/services/job-application-automation', '/features', '/how-it-works', '/product-tour',
   '/demo', '/pricing', '/about', '/contact', '/faq', '/help', '/resources', '/blog',
-  '/privacy', '/terms', '/login', '/signup', '/forgot-password',
+  '/privacy', '/terms', '/login', '/signup', '/verify-email', '/forgot-password', '/reset-password',
 ]
 
 test('all public routes and document links resolve, without allowing preview indexing', async ({ page, request }) => {
@@ -118,11 +118,11 @@ test.describe('without JavaScript', () => {
 })
 
 test('all account forms load the branded layout and touch-sized controls', async ({ page }) => {
-  for (const route of ['/login', '/signup', '/forgot-password', '/reset-password']) {
+  for (const route of ['/login', '/signup', '/verify-email', '/forgot-password', '/reset-password']) {
     await page.goto(route)
     const form = page.getByRole('main')
     await expect(form, route).toHaveCSS('border-top-width', '4px')
-    await expect(form.getByRole('button'), route).toHaveCSS('min-height', '44px')
+    await expect(form.locator('.account-form button[type=submit]'), route).toHaveCSS('min-height', '44px')
     await expect(form.getByRole('navigation', { name: 'Account options' }), route).toHaveCSS('display', 'grid')
   }
 })

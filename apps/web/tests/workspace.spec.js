@@ -11,7 +11,7 @@ test('the final brand is shared by public, auth, and workspace surfaces', async 
   await expect(page.getByRole('link', { name: 'Explore ApplyRix' })).toHaveCSS('background-image', gradient)
 
   await page.goto('/login')
-  await expect(page.getByRole('button', { name: 'Sign in' })).toHaveCSS('background-image', gradient)
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toHaveCSS('background-image', gradient)
   const email = page.getByLabel('Email')
   await email.focus()
   await expect(email).toHaveCSS('outline-color', 'rgb(9, 90, 199)')
@@ -49,7 +49,7 @@ for (const width of [375, 390, 430, 768, 1024, 1440, 1920]) {
       await menu.click()
     }
     await expect(navigation.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login')
-    await expect(navigation.getByRole('link', { name: /get started/i })).toHaveAttribute('href', '/demo')
+    await expect(navigation.getByRole('link', { name: /get started/i })).toHaveAttribute('href', '/signup')
     const services = navigation.getByRole('button', { name: 'Services', exact: true })
     await services.click()
     await expect(navigation.getByRole('link', { name: 'All services' })).toBeVisible()

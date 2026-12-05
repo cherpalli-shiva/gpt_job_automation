@@ -6,6 +6,8 @@ Back up PostgreSQL before migrations and test restoration in an isolated databas
 
 No public environment is provisioned. Validate mail verification and password recovery, retention, storage isolation, real AI usage and backup restoration before launch.
 
+See [authentication staging setup](AUTHENTICATION.md) for Supabase email and Google OAuth, callback allowlists, and runtime credentials. Migration `0012` creates the account profile table before the updated API starts.
+
 See [independent tailoring projects](PROJECT_INCREMENT.md) for the project workflow, new data ownership and versioning rules, worker operations, and account erasure requirements.
 
 ## Render API and worker with Supabase

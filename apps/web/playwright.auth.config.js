@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: '**/authenticated.spec.js',
+  testMatch: '**/{authenticated,authentication}.spec.js',
   use: {
     baseURL: 'http://127.0.0.1:3110',
     actionTimeout: 7500,
@@ -16,6 +16,7 @@ export default defineConfig({
       env: {
         SUPABASE_URL: 'http://127.0.0.1:8012',
         SUPABASE_PUBLISHABLE_KEY: 'playwright-fixture',
+        SUPABASE_GOOGLE_ENABLED: 'true',
         RESUME_SERVICE_URL: 'http://127.0.0.1:8012',
         APP_ORIGIN: 'http://127.0.0.1:3110',
       },

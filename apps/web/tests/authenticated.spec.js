@@ -35,13 +35,13 @@ test('signed-in customer can import, tailor, export and restore a resume', async
   const original = sampleDocument()
   const title = 'Analyst fixture ' + Date.now()
   await page.goto('/dashboard/resume-enhancer')
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page).toHaveURL(/\/login(?:\?|$)/)
   await page.getByLabel('Email').fill('fixture@example.test')
   await page.getByLabel('Password', { exact: true }).fill('fixture-password')
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page.getByText('Secure workspace')).toBeVisible()
   await expect(page.getByText('Signed in', { exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'Open service' }).click()
+  await expect(page).toHaveURL(/\/dashboard\/resume-enhancer$/)
   await page.getByRole('link', { name: 'Open Resume Studio', exact: true }).click()
   await page.getByLabel('Resume title').fill(title)
   await page.getByLabel('PDF or DOCX').setInputFiles({
@@ -89,18 +89,18 @@ test('signed-in customer can import, tailor, export and restore a resume', async
     }
   }
   await page.getByRole('button', { name: 'Sign out' }).click()
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page).toHaveURL(/\/login(?:\?|$)/)
   await page.goto('/dashboard/resume-enhancer')
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page).toHaveURL(/\/login(?:\?|$)/)
 })
 
 for (const width of [375, 390, 430, 768, 1024, 1440]) {
   test(`project review, save and reopen at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto('/dashboard/resume-enhancer/projects')
+    await page.goto('/login')
     await page.getByLabel('Email').fill('fixture@example.test')
     await page.getByLabel('Password', { exact: true }).fill('fixture-password')
-    await page.getByRole('button', { name: 'Sign in' }).click()
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click()
     const navigation = page.getByRole('navigation', { name: 'Workspace navigation' })
     const overview = navigation.getByRole('link', { name: 'Overview' })
     if (width <= 768) {
@@ -171,10 +171,10 @@ for (const width of [375, 390, 430, 768, 1024, 1440]) {
 
 test('mobile upload recovers from an invalid file and reviews a dropped document', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 })
-  await page.goto('/dashboard/resume-enhancer')
+  await page.goto('/login')
   await page.getByLabel('Email').fill('fixture@example.test')
   await page.getByLabel('Password', { exact: true }).fill('fixture-password')
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.getByRole('link', { name: 'Open service' }).click()
   await page.getByRole('link', { name: 'Open Resume Studio', exact: true }).click()
   await page.getByLabel('Resume title').fill('Mobile review fixture')
@@ -219,7 +219,7 @@ for (const [width, format] of [[390, 'docx'], [1440, 'pdf']]) {
     await page.goto('/login')
     await page.getByLabel('Email').fill('fixture@example.test')
     await page.getByLabel('Password', {exact:true}).fill('fixture-password')
-    await page.getByRole('button', {name:'Sign in'}).click()
+    await page.getByRole('button', {name:'Sign in',exact:true}).click()
     await page.getByRole('link', {name:'Open service'}).click()
     await page.getByLabel('Resume title').fill('Fictional reporting analyst')
     await page.getByLabel('PDF or DOCX').setInputFiles({name:'fictional.' + format,mimeType:'application/octet-stream',buffer:sampleDocument([

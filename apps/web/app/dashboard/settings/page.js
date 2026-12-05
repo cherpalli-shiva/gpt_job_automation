@@ -12,7 +12,7 @@ export default async function Settings() {
     <div className="settings-panels">
       <section className="account-panel" aria-labelledby="profile-heading">
         <h2 id="profile-heading">Profile</h2><p>{data.user.email}</p>
-        <Profile displayName={data.user.user_metadata?.display_name ?? ''} />
+        <Profile displayName={data.user.user_metadata?.display_name ?? data.user.user_metadata?.full_name ?? ''} />
       </section>
       <section className="account-panel" aria-labelledby="account-access-heading">
         <h2 id="account-access-heading">Account access</h2>

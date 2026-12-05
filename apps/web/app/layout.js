@@ -24,9 +24,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   const resumeEnabled = enabled(services.find(service => service.id === 'resume-enhancer'))
-  const accountEnabled = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY)
   return <html lang="en"><body className={inter.variable}>
-    <SiteHeader resumeEnabled={resumeEnabled} accountEnabled={accountEnabled} />
+    <SiteHeader resumeEnabled={resumeEnabled} />
     {children}
     <PublicOnly><SiteFooter /></PublicOnly>
   </body></html>

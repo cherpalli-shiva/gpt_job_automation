@@ -2,6 +2,7 @@
 import hashlib
 import os
 import time
+from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -14,6 +15,25 @@ from resume_api import database
 from security import current_claims
 
 router = APIRouter(prefix="/api/v1/account", tags=["account"])
+
+
+class AccountProfile(BaseModel):
+    status: Literal["active"]
+    created_at: datetime
+    updated_at: datetime
+    entitlements: list[str]
+
+
+@router.post("/profile", response_model=AccountProfile)
+def ensure_profile(claims: Annotated[dict, Depends(current_claims)]):
+    """Initialize the workspace once, without changing existing settings."""
+    with database().begin() as conn:
+        owner = {"owner": claims["sub"]}
+        conn.execute(text("INSERT INTO account_profiles(owner) VALUES(:owner) ON CONFLICT DO NOTHING"), owner)
+        row = conn.execute(text(
+            "SELECT status, created_at, updated_at FROM account_profiles WHERE owner=:owner"
+        ), owner).mappings().one()
+        return {**row, "entitlements": ["resume-enhancer"]}
 
 
 class ErasureRequest(BaseModel):
@@ -39,7 +59,7 @@ def close_account(payload: ErasureRequest, claims: Annotated[dict, Depends(curre
         conn.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:owner, 397))"), {"owner": owner})
         conn.execute(text("INSERT INTO account_erasures(subject_digest,pending_subject,status) "
                           "VALUES(:digest,:subject,'pending') ON CONFLICT DO NOTHING"), {"digest": digest, "subject": subject})
-        for table in ("enhancement_projects", "candidate_profiles", "usage_credits", "ai_runs", "resumes"):
+        for table in ("account_profiles", "enhancement_projects", "candidate_profiles", "usage_credits", "ai_runs", "resumes"):
             conn.execute(text(f"DELETE FROM {table} WHERE owner=:owner"), {"owner": owner})
     return {"status": "local_data_removed", "identity": "scheduled_for_removal"}
 

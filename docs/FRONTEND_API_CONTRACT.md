@@ -68,7 +68,9 @@ See the [scoring specification](SCORING.md), [exercised synthetic API exchange](
 
 ### Auth callback and erasure integration
 
-Register via Supabase signUp({email,password,options:{emailRedirectTo}}) with APP_ORIGIN/auth/confirm. With email verification enabled a user can exist while session is null. Login returns a Supabase session on success. The web callback accepts a PKCE code or token_hash with type email, signup or recovery. Recovery uses APP_ORIGIN/auth/confirm?flow=recovery and routes to /reset-password. Sign-out uses local session scope. GET user or verify claims on protected routes. Supabase auth error payloads come from the Supabase SDK. Show a generic response to password-recovery requests. Neither the backend contract nor its fixtures issue real session credentials.
+The web app exposes `/signup`, `/login`, `/verify-email`, `/forgot-password`, and `/reset-password`. Email signup and recovery are handled by Supabase and `/auth/confirm` consumes the provider link. Google uses PKCE through `/auth/callback` when configured. See [authentication staging setup](AUTHENTICATION.md) for callback and email template values.
+
+`POST /api/v1/account/profile` takes no body and requires a Supabase bearer token. The web app calls it on sign-in and initial verification. A 200 returns `status` (`active`), `created_at`, `updated_at`, and `entitlements` (initially `["resume-enhancer"]`). The profile is keyed by the verified Auth subject. Repeat and concurrent calls return the same profile data. Invalid credentials or a closed account return 401. Resume project evidence profiles use a separate endpoint and identifier.
 
 POST /api/v1/account/delete takes {"confirmation":"DELETE MY ACCOUNT"} and a bearer token with a password AMR within five minutes. Success returns 202 with status=local_data_removed and identity=scheduled_for_removal. Handle 403 by prompting for fresh password authentication. Live identity removal needs the backend Supabase administrator credential.
 
