@@ -1,0 +1,97 @@
+{
+  "snapshot": "2026-12-05",
+  "counts": {
+    "geography": {
+      "countries": 252,
+      "dialing_countries": 247,
+      "regions": 3865,
+      "us_states_dc": 51,
+      "india_states_union_territories": 36,
+      "cities": {
+        "US": 183981,
+        "IN": 549062,
+        "AS": 127,
+        "GU": 127,
+        "MP": 48,
+        "PR": 2475,
+        "VI": 222
+      },
+      "languages": 7859
+    },
+    "institutions": {
+      "ipeds": 6072,
+      "aishe": 0,
+      "ror": 26896,
+      "india": 2348,
+      "directory_countries": 224,
+      "total": 32968
+    },
+    "catalogs": {
+      "cip": 2318,
+      "onet_occupations": 1016,
+      "job_titles": 7807
+    }
+  },
+  "sources": {
+    "cip": {
+      "url": "https://nces.ed.gov/ipeds/cipcode/Files/CIPCode2020.csv",
+      "sha256": "6cf0882c1f5beb94981d0a1a72285ab5cf633759f45433fb909afbfb6d6b2657"
+    },
+    "dial": {
+      "url": "https://raw.githubusercontent.com/google/libphonenumber/v9.0.17/resources/PhoneNumberMetadata.xml",
+      "sha256": "71ccaff82d09321450143f55cceb6ea2a7965339e7a6a82e86263038bacc8ca7"
+    },
+    "geo-admin": {
+      "url": "https://download.geonames.org/export/dump/admin1CodesASCII.txt",
+      "sha256": "2e4867f5397acb056ea26377601b57af37cb4c81399770225018e9e439e91ad3"
+    },
+    "geo-as": {
+      "url": "https://download.geonames.org/export/dump/AS.zip",
+      "sha256": "6e970a854fec4d8b0504059c3ffad0766916fb0f1cc73e04b5deded2aa1095f1"
+    },
+    "geo-country": {
+      "url": "https://download.geonames.org/export/dump/countryInfo.txt",
+      "sha256": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04"
+    },
+    "geo-gu": {
+      "url": "https://download.geonames.org/export/dump/GU.zip",
+      "sha256": "52e12fe9867db64faa5c0dd535b311786c7614e24094bf8e3cb649e41c170a59"
+    },
+    "geo-in": {
+      "url": "https://download.geonames.org/export/dump/IN.zip",
+      "sha256": "28d196a008e3fedcf1e0b5d842f5f36179289c36dd07b95ceeb24a24c696726e"
+    },
+    "geo-languages": {
+      "url": "https://download.geonames.org/export/dump/iso-languagecodes.txt",
+      "sha256": "cb0d34f492775deec8ec5713da6efa4463dad99b5e7ba2172bd094cfdcb76571"
+    },
+    "geo-mp": {
+      "url": "https://download.geonames.org/export/dump/MP.zip",
+      "sha256": "ebb16132b5a19f0e1ac40d42928c9eff728ea9551fb33395ede799059e43f187"
+    },
+    "geo-pr": {
+      "url": "https://download.geonames.org/export/dump/PR.zip",
+      "sha256": "dc022d1eaf18484b7d7c5059a75b25ba4bc441259b1fa1fdac466dd4ef6fb66d"
+    },
+    "geo-us": {
+      "url": "https://download.geonames.org/export/dump/US.zip",
+      "sha256": "4e13f4f3ea964368e40f666ef87ca95b8ad716867d39114f30a190eafd5585f1"
+    },
+    "geo-vi": {
+      "url": "https://download.geonames.org/export/dump/VI.zip",
+      "sha256": "2ce944824c8c5db3633925990c845c908005d5ceb9eb16edeba39e32dff25e52"
+    },
+    "nc2024": {
+      "url": "https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip",
+      "sha256": "d98425c123d7c0e872aec6e83960dfb501884818bf17385c340790f3d1f28345"
+    },
+    "onet-data": {
+      "url": "https://www.onetcenter.org/dl_files/database/db_30_3_text.zip",
+      "sha256": "7758ec966fd91895b3d290b83c9f1f1d46730d37fdda4faac67104d1c0d2a780"
+    },
+    "ror-data": {
+      "url": "https://zenodo.org/api/records/24378467/files/v2.16-2026-11-19-ror-data.zip/content",
+      "sha256": "40bdfe53bcf8c5216ce9f1af35ab07b4851aa6083738654ac6c570834f98136b"
+    }
+  }
+}

@@ -7,6 +7,7 @@ RUN --mount=type=secret,id=build_ca \
     python -m pip install --no-cache-dir -r requirements.txt && useradd --uid 10001 --no-create-home app
 COPY *.py alembic.ini ./
 COPY migrations ./migrations
+COPY reference ./reference
 RUN chmod -R a=rX /service
 USER 10001
 EXPOSE 8010

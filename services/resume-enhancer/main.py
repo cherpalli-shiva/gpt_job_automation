@@ -7,6 +7,7 @@ from operations import configure
 from admin_api import router as admin_router
 from accounts import router as accounts_router
 from career_profile import router as career_router
+from reference_data import router as reference_router
 from customer_api import router as customer_router
 from enhancement import router as enhancement_router
 from job_api import router as job_router
@@ -70,6 +71,7 @@ app.include_router(jobs_router)
 app.include_router(accounts_router)
 app.include_router(customer_router)
 app.include_router(career_router)
+app.include_router(reference_router)
 
 
 def api_schema():

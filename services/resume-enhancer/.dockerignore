@@ -4,5 +4,7 @@
 !alembic.ini
 !migrations/
 !migrations/**
+!reference/
+!reference/**
 **/__pycache__/
 **/*.pyc

@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../../components/site-icon'
+import { uploadResume, validateResumeFile } from '../../../lib/resume-upload'
 import OriginalPreview from '../resume-enhancer/original-preview'
 import {
-  EmploymentFields, Fields, Preferences, Repeater, Skills, SummaryFields, Targets,
+  EducationFields, EmploymentFields, Fields, Languages, Preferences, Repeater, Skills, SummaryFields, Targets,
   certificationFields, educationFields, employmentFields, indiaFields, locationFields,
   personalFields, preferencesFields, privateFields, projectFields, skillFields, targetFields, usFields,
 } from './fields'
+import { AddressFields, AddressSummary, placeFrom } from './reference-controls'
 
 const steps = ['Upload Resume', 'Personal Information', 'Work Experience', 'Education and Certifications',
   'Professional Skills', 'Target Roles', 'Job Preferences', 'Review and Complete']
@@ -36,7 +38,7 @@ function mergeProposal(profile, proposal) {
   for (const [field, value] of Object.entries(proposal.personal)) {
     if (!personal[field] && value) personal[field] = value
   }
-  const next = { ...profile, personal }
+  const next = { ...profile, personal, languages: [...new Set([...(profile.languages ?? []), ...(proposal.languages ?? [])])].slice(0, 40) }
   for (const group of importedGroups) {
     const previous = new Set(profile[group].map(entry => fingerprint(entry, group)))
     const ids = new Set(profile[group].map(entry => entry.id))
@@ -50,21 +52,40 @@ function mergeProposal(profile, proposal) {
   return next
 }
 
-function Upload({ resumes, loadResumes, imported, manual, busy, setMessage, hasSource }) {
-  const [file, setFile] = useState(null)
+function Upload({ resumes, loadResumes, imported, manual, busy, setMessage, hasSource, retry }) {
   const [selected, setSelected] = useState('')
+  const [dragging, setDragging] = useState(false)
   const library = resumes ?? []
+
+  function choose(files) {
+    const file = files?.length === 1 ? files[0] : null
+    const validation = validateResumeFile(file)
+    if (validation) setMessage(validation)
+    else imported(file)
+  }
+
   return <div className="career-upload">
     <section className="career-upload-option"><Icon name="upload" /><h3>Upload a resume</h3>
-      <p>Choose a text-readable PDF or DOCX up to 5 MiB. ApplyRix saves the original in Resume Studio.</p>
-      <label>Resume file<input type="file" accept=".pdf,.docx" onChange={event => setFile(event.target.files[0] ?? null)} /></label>
-      <button type="button" className="career-secondary" disabled={busy || !file} onClick={() => {
-        if (!file.size || file.size > 5 * 1024 * 1024 || !/\.(pdf|docx)$/i.test(file.name)) {
-          setMessage('Choose a nonempty PDF or DOCX up to 5 MiB.')
-          return
-        }
-        imported(file)
-      }}>Upload and extract</button>
+      <p>Choose or drop a text-readable PDF or DOCX up to 5 MiB. The original stays in Resume Studio.</p>
+      <div className="career-drop" data-dragging={dragging} onDragOver={event => {
+        event.preventDefault()
+        if (!busy) setDragging(true)
+      }} onDragLeave={() => setDragging(false)} onDrop={event => {
+        event.preventDefault()
+        setDragging(false)
+        if (!busy) choose(event.dataTransfer.files)
+      }}>
+        <label className="career-file-button">
+          <Icon name="upload" /> Upload resume
+          <input type="file" aria-label="Resume file" disabled={busy}
+            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            onChange={event => {
+              if (event.currentTarget.files?.length) choose(event.currentTarget.files)
+              event.currentTarget.value = ''
+            }} />
+        </label>
+      </div>
+      {retry && <button type="button" className="career-secondary" disabled={busy} onClick={retry}>Retry upload</button>}
     </section>
     <section className="career-upload-option"><Icon name="document" /><h3>Use a saved resume</h3>
       <label>Resume Studio documents<select value={selected} onChange={event => setSelected(event.target.value)}>
@@ -110,7 +131,8 @@ function ReviewRecords({ items, fields, name, bullets }) {
   return items.length ? items.map((item, index) => <details className="career-record" key={item.id} open>
     <summary>{item.title || item.name || item.company || item.institution || item.city || name + ' ' + (index + 1)}</summary>
     <div className="career-record-body">
-      <SummaryFields fields={fields} data={item} />
+      {fields.length > 0 && <SummaryFields fields={fields} data={item} />}
+      {(item.address || item.location || item.city) && <AddressSummary value={placeFrom(item)} previous={item.location} />}
       {bullets && ['responsibilities', 'achievements'].filter(key => item[key]?.length).map(key =>
         <section key={key}><h4>{key === 'responsibilities' ? 'Responsibilities' : 'Achievements'}</h4>
           <ul>{item[key].map(bullet => <li key={bullet.id}>{bullet.text}</li>)}</ul></section>)}
@@ -140,17 +162,19 @@ function Review({ profile, navigate, confirmed, setConfirmed }) {
     </div>
     <ReviewGroup title="Personal information" step={2} navigate={navigate}>
       <SummaryFields fields={[...personalFields, ...privateFields]} data={profile.personal} />
+      <AddressSummary value={placeFrom(profile.personal)} />
     </ReviewGroup>
     <ReviewGroup title="Work experience" step={3} navigate={navigate}>
       <ReviewRecords items={profile.employment} fields={employmentFields} name="Employment records" bullets />
     </ReviewGroup>
     <ReviewGroup title="Education, certifications and projects" step={4} navigate={navigate}>
-      <ReviewRecords items={profile.education} fields={educationFields} name="Education records" />
+      <ReviewRecords items={profile.education} fields={[[ 'institution', 'Institution' ], ...educationFields]} name="Education records" />
       <ReviewRecords items={profile.certifications} fields={certificationFields} name="Certifications" />
       <ReviewRecords items={profile.projects} fields={projectFields} name="Projects" />
     </ReviewGroup>
     <ReviewGroup title="Professional skills" step={5} navigate={navigate}>
       <ReviewRecords items={profile.skills} fields={skillFields} name="Skills" />
+      {profile.languages?.length > 0 && <p><strong>Spoken languages</strong> {profile.languages.join(', ')}</p>}
     </ReviewGroup>
     <ReviewGroup title="Target roles" step={6} navigate={navigate}>
       {targets.roles.length > 0 && <ul>{targets.roles.map(role =>
@@ -182,6 +206,8 @@ export default function CareerWizard({ destination }) {
   const [confirmed, setConfirmed] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const [retry, setRetry] = useState(null)
+  const [progress, setProgress] = useState(null)
   const heading = useRef(null)
 
   const hydrate = useCallback(data => {
@@ -234,18 +260,24 @@ export default function CareerWizard({ destination }) {
   function change(key, value) { setProfile(current => ({ ...current, [key]: value })); setConfirmed(false) }
 
   async function importDocument(selection) {
+    if (busy) return
     setBusy(true)
     setError('')
-    setNotice('Reading and extracting resume details…')
+    setRetry(null)
+    const file = typeof selection === 'object' && 'size' in selection ? selection : null
+    let payload = typeof selection === 'string' ? { resume_id: selection } : selection
+    setProgress(file ? 0 : null)
+    setNotice(file ? 'Uploading resume…' : 'Extracting candidate details…')
     try {
-      let payload = { resume_id: selection }
-      if (typeof selection !== 'string') {
-        const title = selection.name.replace(/\.(pdf|docx)$/i, '').replace(/[^ -~]/g, ' ').trim().slice(0, 120)
-        const resume = await request('/api/documents', { method: 'POST', body: selection,
-          headers: { 'Content-Type': 'application/octet-stream', 'X-Resume-Title': title || 'Imported resume' } })
+      if (file) {
+        const resume = await uploadResume(file, setProgress, () => {
+          setProgress(null)
+          setNotice('Upload received. Parsing the document…')
+        })
         payload = { resume_id: resume.id, version: resume.version.number }
-        await loadResumes()
+        loadResumes()
       }
+      setNotice('Extracting candidate details…')
       const imported = await post(root + '/import', payload)
       setProfile(current => mergeProposal(current, imported.profile))
       setSource(imported.source)
@@ -255,7 +287,11 @@ export default function CareerWizard({ destination }) {
     } catch (error) {
       setNotice('')
       setError(error.message)
-    } finally { setBusy(false) }
+      setRetry(file && !('resume_id' in payload) ? file : payload)
+    } finally {
+      setProgress(null)
+      setBusy(false)
+    }
   }
 
   async function save(next, complete = false) {
@@ -302,6 +338,7 @@ export default function CareerWizard({ destination }) {
         <h2 ref={heading} tabIndex={-1}>{steps[step - 1]}</h2>
         <div className="career-feedback">
           {notice && <p role="status">{notice}</p>}
+          {progress !== null && <progress className="career-upload-progress" value={progress} max={100} aria-label="Resume upload progress" />}
           {error && <p role="alert">{error}</p>}
         </div>
         {error.includes('another session') && <button type="button" className="career-secondary" onClick={load}>
@@ -314,10 +351,13 @@ export default function CareerWizard({ destination }) {
         }}>
           <fieldset className="career-step-fields" disabled={busy}>
             {step === 1 && <Upload resumes={resumes} loadResumes={loadResumes} imported={importDocument}
-              manual={() => save(2)} busy={busy} setMessage={setError} hasSource={Boolean(source)} />}
+              manual={() => save(2)} busy={busy} setMessage={setError} hasSource={Boolean(source)}
+              retry={retry ? () => importDocument(retry) : null} />}
             {step === 2 && <>
               <p>Your application email can differ from the email you use to sign in.</p>
               <Fields fields={personalFields} data={profile.personal} source={imported?.personal} onChange={value => change('personal', value)} />
+              <AddressFields label="Personal address (optional)" address={placeFrom(profile.personal)}
+                change={address => change('personal', { ...profile.personal, address })} />
               <details className="career-record"><summary>Optional private details</summary>
                 <div className="career-record-body">
                   <p>Date of birth and detailed address stay private and are excluded from matching.</p>
@@ -331,14 +371,18 @@ export default function CareerWizard({ destination }) {
               <EmploymentFields data={profile.employment} source={imported?.employment} onChange={value => change('employment', value)} />
             </>}
             {step === 4 && <>
-              <h3>Education</h3><Repeater label="Education" titleKey="institution" items={profile.education}
-                fields={educationFields} source={imported?.education} limit={60} onChange={value => change('education', value)} />
+              <h3>Education</h3><EducationFields items={profile.education} source={imported?.education}
+                matches={proposal?.institution_matches}
+                onChange={value => change('education', value)} />
               <h3>Certifications</h3><Repeater label="Certification" titleKey="name" items={profile.certifications}
                 fields={certificationFields} source={imported?.certifications} limit={80} onChange={value => change('certifications', value)} />
               <h3>Projects</h3><Repeater label="Project" titleKey="title" items={profile.projects}
                 fields={projectFields} source={imported?.projects} limit={80} onChange={value => change('projects', value)} />
             </>}
-            {step === 5 && <Skills items={profile.skills} source={imported?.skills} onChange={value => change('skills', value)} />}
+            {step === 5 && <>
+              <Skills items={profile.skills} source={imported?.skills} onChange={value => change('skills', value)} />
+              <Languages items={profile.languages ?? []} onChange={value => change('languages', value)} />
+            </>}
             {step === 6 && <Targets data={profile.targets} suggestions={saved.suggested_roles} change={value => change('targets', value)} />}
             {step === 7 && <Preferences data={profile.preferences} change={value => change('preferences', value)} />}
             {step === 8 && <Review profile={profile} navigate={navigate} confirmed={confirmed} setConfirmed={setConfirmed} />}

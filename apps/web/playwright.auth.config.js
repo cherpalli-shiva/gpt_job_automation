@@ -1,9 +1,13 @@
 import path from 'node:path'
-import { defineConfig } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: '**/{authenticated,authentication,career-profile}.spec.js',
+  projects: [
+    { name: 'Chromium', testMatch: '**/{authenticated,authentication,career-profile,onboarding-picker}.spec.js' },
+    { name: 'Mobile WebKit', testMatch: '**/onboarding-picker.spec.js',
+      use: { ...devices['iPhone 13'], browserName: 'webkit', launchOptions: {} } },
+  ],
   use: {
     baseURL: 'http://127.0.0.1:3110',
     actionTimeout: 7500,

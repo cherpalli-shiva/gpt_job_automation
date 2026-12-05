@@ -1,10 +1,11 @@
 """Conservative proposals from existing parsed sections. Ambiguity stays visible in the source."""
 import re
+from datetime import date
 from uuid import NAMESPACE_URL, uuid5
 
 from pydantic import ValidationError
 
-from career_profile_models import CareerData
+from career_profile_models import CareerData, dates_conflict
 from profile_review import EDUCATION, EXPERIENCE, PATTERNS, PERIOD, normalized_date
 from tailoring import ALIAS_MAP
 
@@ -27,7 +28,7 @@ BULLET = re.compile(r"^(?:[•●◦▪‣*–—]|[-])\s*")
 DEGREE = re.compile(r"^(?:B\.?Sc\b|M\.?Sc\b|B\.?Tech\b|M\.?Tech\b|MBA\b|Ph\.?D\b|Associate\b|Bachelor\b|Master\b|Diploma\b)", re.I)
 ROLE_TITLE = re.compile(r"\b(engineer|analyst|manager|developer|consultant|designer|lead|director|specialist|intern)\b", re.I)
 PHONE = re.compile(r"(?<!\w)(?:\+\d{1,3}[ .-]?)?(?:\d{5}[ .-]\d{5}|(?:\(\d{3}\)|\d{3})[ .-]?\d{3}[ .-]?\d{4})(?!\w)")
-MONTH_VALUE = re.compile(r"^(?:\d{4}-(?:0[1-9]|1[0-2])|(?:0?[1-9]|1[0-2])/\d{4}|[A-Za-z]{3,9} +\d{4})$")
+MONTH_VALUE = re.compile(r"^(?:\d{4}(?:-(?:0[1-9]|1[0-2]))?|(?:0?[1-9]|1[0-2])/\d{4}|[A-Za-z]{3,9} +\d{4})$")
 
 
 def canonical_skill(name):
@@ -45,12 +46,11 @@ def period(record, source):
     if not match:
         return False
     start, end = (normalized_date(value) for value in match.groups())
-    if start and end and (end == "present" or start <= end):
-        if len(start) == 7:
-            record["start"] = start
+    if start and end and (end == "present" or not dates_conflict(start, end)):
+        record["start"] = start
         if end == "present":
             record["current"] = True
-        elif len(end) == 7:
+        else:
             record["end"] = end
     return True
 
@@ -72,7 +72,7 @@ def link(value):
 
 def profile_proposal(sections, key):
     data = {"personal": {}, "employment": [], "education": [], "certifications": [],
-            "projects": [], "skills": []}
+            "projects": [], "skills": [], "languages": []}
     personal = data["personal"]
 
     def record_id(group, index):
@@ -138,11 +138,21 @@ def profile_proposal(sections, key):
                 continue
             if group == "certifications":
                 if colon and label in {"issued", "issue date", "expires", "expiry"}:
-                    if month := labeled_month(value):
-                        record["issued" if label in {"issued", "issue date"} else "expires"] = month
+                    field = "issued" if label in {"issued", "issue date"} else "expires"
+                    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+                        try:
+                            record[field] = date.fromisoformat(value).isoformat()
+                        except ValueError:
+                            pass
+                    elif month := labeled_month(value):
+                        record[field] = month
                 else:
                     add(group, record)
                     record = {"name": BULLET.sub("", line)[:180]}
+                continue
+            if group == "education" and colon and label in {"expected graduation", "expected graduation date"}:
+                if timing := labeled_month(value):
+                    record["expected_graduation"] = timing
                 continue
             if colon and label in {"start", "start date", "end", "end date"}:
                 if value.casefold() in {"present", "current"} and label.startswith("end"):
@@ -210,6 +220,10 @@ def profile_proposal(sections, key):
             parse_records("certifications", lines, CERT_LABELS)
         elif heading in {"projects", "selected projects", "research"}:
             parse_records("projects", lines, PROJECT_LABELS)
+        elif heading == "languages":
+            names = [name.strip()[:180] for line in lines for name in re.split(r"[,;|•]", BULLET.sub("", line))
+                     if name.strip()]
+            data["languages"] = list(dict.fromkeys([*data["languages"], *names]))[:40]
 
     # A malformed field or contradictory date must not discard the rest of an import.
     warnings = []
@@ -233,5 +247,5 @@ def profile_proposal(sections, key):
     if any(not personal.get(field) for field in ("first_name", "last_name", "contact_email")):
         warnings.append("Some contact details could not be identified. Review the source and fill in missing information.")
     if data["employment"] or data["education"]:
-        warnings.append("Check roles, institutions and dates against the source. Years without a known month were left open.")
+        warnings.append("Check roles, institutions and dates against the source. Year-only dates keep their original precision.")
     return CareerData.model_validate(data), list(dict.fromkeys(warnings))

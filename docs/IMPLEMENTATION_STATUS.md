@@ -2,7 +2,7 @@
 
 ## Shared candidate profile
 
-The candidate profile branch adds migration `0013`, an eight-step resume-first or manual wizard, private draft and revision APIs, and a career overview. Job Discovery and Application Automation reuse existing approvals and route incomplete profiles to onboarding. Resume tools remain available independently. See the [profile contract](CANDIDATE_PROFILE.md).
+The candidate profile branch adds migration `0013`, an eight-step resume-first or manual wizard, private draft and revision APIs, and a career overview. Job Discovery and Application Automation reuse existing approvals and route incomplete profiles to onboarding. Resume tools remain available independently. See the [profile contract](CANDIDATE_PROFILE.md). The onboarding update uses a native resume picker, structured addresses, year-precision dates, and [shared reference catalogs](REFERENCE_DATA.md). India has a labeled ROR fallback pending a lawful AISHE bulk export.
 
 ## Authentication
 

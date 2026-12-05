@@ -8,6 +8,7 @@ from sqlalchemy import text
 
 from career_import import canonical_skill, profile_proposal
 from career_profile_models import CareerData, Record, ResumeSelection, ResumeSource, SaveCareerProfile
+from reference_data import ReferenceOption, institution_matches
 from resume_api import Owner, Section, find_resume, load_version
 from storage import database
 
@@ -49,6 +50,7 @@ class ImportProposal(Record):
     profile: CareerData
     sections: list[Section]
     warnings: list[str]
+    institution_matches: dict[str, list[ReferenceOption]]
 
 
 class ProfessionalEmployment(Record):
@@ -87,6 +89,7 @@ class ProfessionalProfile(Record):
     industries: list[str]
     seniority: str
     skills: list[str]
+    languages: list[str]
     experience_months: int
     employment: list[ProfessionalEmployment]
     education: list[ProfessionalEducation]
@@ -130,7 +133,7 @@ def experience_months(records, today=None):
     this_month = today.year * 12 + today.month - 1
     periods = []
     for entry in records:
-        if not entry.start or not (entry.current or entry.end):
+        if not entry.start or len(entry.start) != 7 or not (entry.current or (entry.end and len(entry.end) == 7)):
             continue
         start = month_number(entry.start)
         inclusive_end = this_month if entry.current else min(this_month, month_number(entry.end))
@@ -253,6 +256,8 @@ def import_resume(payload: ResumeSelection, owner: Owner):
         version = load_version(conn, payload.resume_id, payload.version)
     profile, warnings = profile_proposal(version["sections"], f"{payload.resume_id}:{version['number']}")
     return {"profile": profile, "warnings": warnings, "sections": version["sections"],
+            "institution_matches": institution_matches({str(entry.id): entry.institution for entry in profile.education
+                                                        if entry.institution}),
             "source": {"resume_id": payload.resume_id, "version": version["number"]}}
 
 
@@ -281,12 +286,13 @@ def professional_profile(owner: Owner, revision: int | None = Query(default=None
     targets, preferences = profile.targets, profile.preferences
     currency, amount = (("USD", preferences.us.expected_salary_usd) if preferences.market == "US"
                         else ("INR", preferences.india.expected_ctc_inr))
+    places = [location.address or location for location in preferences.locations]
     return {
         "id": row["id"], "revision": row["revision"], "primary_role": primary_title(profile),
         "target_roles": [role.title for role in targets.roles if role.title],
         "related_roles": targets.related, "excluded_roles": targets.excluded,
         "industries": targets.industries, "seniority": targets.seniority,
-        "skills": [skill.name for skill in profile.skills],
+        "skills": [skill.name for skill in profile.skills], "languages": profile.languages,
         "experience_months": experience_months(profile.employment, row["confirmed_at"].date()),
         "employment": [entry.model_dump(include={"company", "title", "industry", "start", "end", "current", "technologies"})
                        for entry in profile.employment],
@@ -296,6 +302,6 @@ def professional_profile(owner: Owner, revision: int | None = Query(default=None
         "expected_compensation": {"currency": currency, "yearly_amount": amount} if amount is not None else None,
         **preferences.model_dump(include={"market", "work_modes", "employment_types", "relocate", "travel",
                                           "available_from", "freshness_days", "excluded_companies"}),
-        "locations": [location.model_dump(include={"city", "state", "country"}) for location in preferences.locations
-                      if location.city or location.state],
+        "locations": [{"city": place.city, "state": place.state, "country": getattr(place, "country_code", None) or place.country}
+                      for place in places if place.city or place.state],
     }

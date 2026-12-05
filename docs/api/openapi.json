@@ -35,6 +35,85 @@
         "title": "AccountProfile",
         "type": "object"
       },
+      "Address": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "default": "",
+            "maxLength": 180,
+            "title": "City",
+            "type": "string"
+          },
+          "city_id": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{1,12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Id"
+          },
+          "country": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Country",
+            "type": "string"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "line2": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Line2",
+            "type": "string"
+          },
+          "postal_code": {
+            "default": "",
+            "maxLength": 24,
+            "title": "Postal Code",
+            "type": "string"
+          },
+          "region_code": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}\\.[A-Za-z0-9]{1,10}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Code"
+          },
+          "state": {
+            "default": "",
+            "maxLength": 180,
+            "title": "State",
+            "type": "string"
+          },
+          "street": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Street",
+            "type": "string"
+          }
+        },
+        "title": "Address",
+        "type": "object"
+      },
       "AnalysisReport": {
         "properties": {
           "changed_bullets": {
@@ -328,6 +407,15 @@
             "title": "Employment",
             "type": "array"
           },
+          "languages": {
+            "items": {
+              "maxLength": 180,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "title": "Languages",
+            "type": "array"
+          },
           "personal": {
             "$ref": "#/components/schemas/Personal"
           },
@@ -382,6 +470,15 @@
             },
             "maxItems": 100,
             "title": "Employment",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "maxLength": 180,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "title": "Languages",
             "type": "array"
           },
           "personal": {
@@ -594,7 +691,7 @@
           "expires": {
             "anyOf": [
               {
-                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "pattern": "^(19|20)\\d{2}(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\\d|3[01]))?)?$",
                 "type": "string"
               },
               {
@@ -611,7 +708,7 @@
           "issued": {
             "anyOf": [
               {
-                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "pattern": "^(19|20)\\d{2}(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\\d|3[01]))?)?$",
                 "type": "string"
               },
               {
@@ -838,6 +935,16 @@
       "Education": {
         "additionalProperties": false,
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "coursework": {
             "default": "",
             "maxLength": 4000,
@@ -855,10 +962,16 @@
             "title": "Degree",
             "type": "string"
           },
+          "education_status": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Education Status",
+            "type": "string"
+          },
           "end": {
             "anyOf": [
               {
-                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "pattern": "^(19|20)\\d{2}(?:-(0[1-9]|1[0-2]))?$",
                 "type": "string"
               },
               {
@@ -867,16 +980,40 @@
             ],
             "title": "End"
           },
+          "expected_graduation": {
+            "anyOf": [
+              {
+                "pattern": "^(19|20)\\d{2}(?:-(0[1-9]|1[0-2]))?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Graduation"
+          },
           "field": {
             "default": "",
             "maxLength": 180,
             "title": "Field",
             "type": "string"
           },
+          "field_code": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Field Code",
+            "type": "string"
+          },
           "gpa": {
             "default": "",
             "maxLength": 180,
             "title": "Gpa",
+            "type": "string"
+          },
+          "grading_system": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Grading System",
             "type": "string"
           },
           "id": {
@@ -890,16 +1027,40 @@
             "title": "Institution",
             "type": "string"
           },
+          "institution_id": {
+            "anyOf": [
+              {
+                "pattern": "^(ipeds|aishe|ror):[\\w.-]{1,50}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution Id"
+          },
+          "institution_type": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Institution Type",
+            "type": "string"
+          },
           "location": {
             "default": "",
             "maxLength": 180,
             "title": "Location",
             "type": "string"
           },
+          "qualification_level": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Qualification Level",
+            "type": "string"
+          },
           "start": {
             "anyOf": [
               {
-                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "pattern": "^(19|20)\\d{2}(?:-(0[1-9]|1[0-2]))?$",
                 "type": "string"
               },
               {
@@ -959,6 +1120,16 @@
             "title": "Achievements",
             "type": "array"
           },
+          "address": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "client": {
             "default": "",
             "maxLength": 180,
@@ -979,14 +1150,7 @@
           "employment_type": {
             "anyOf": [
               {
-                "enum": [
-                  "full-time",
-                  "part-time",
-                  "contract",
-                  "temporary",
-                  "internship",
-                  "self-employed"
-                ],
+                "maxLength": 180,
                 "type": "string"
               },
               {
@@ -998,7 +1162,7 @@
           "end": {
             "anyOf": [
               {
-                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "pattern": "^(19|20)\\d{2}(?:-(0[1-9]|1[0-2]))?$",
                 "type": "string"
               },
               {
@@ -1035,7 +1199,7 @@
           "start": {
             "anyOf": [
               {
-                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "pattern": "^(19|20)\\d{2}(?:-(0[1-9]|1[0-2]))?$",
                 "type": "string"
               },
               {
@@ -1062,11 +1226,7 @@
           "work_mode": {
             "anyOf": [
               {
-                "enum": [
-                  "remote",
-                  "hybrid",
-                  "on-site"
-                ],
+                "maxLength": 180,
                 "type": "string"
               },
               {
@@ -1241,6 +1401,16 @@
       "ImportProposal": {
         "additionalProperties": false,
         "properties": {
+          "institution_matches": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/ReferenceOption"
+              },
+              "type": "array"
+            },
+            "title": "Institution Matches",
+            "type": "object"
+          },
           "profile": {
             "$ref": "#/components/schemas/CareerData-Output"
           },
@@ -1266,7 +1436,8 @@
           "source",
           "profile",
           "sections",
-          "warnings"
+          "warnings",
+          "institution_matches"
         ],
         "title": "ImportProposal",
         "type": "object"
@@ -1372,17 +1543,10 @@
           },
           "employment_types": {
             "items": {
-              "enum": [
-                "full-time",
-                "part-time",
-                "contract",
-                "temporary",
-                "internship",
-                "self-employed"
-              ],
+              "maxLength": 180,
               "type": "string"
             },
-            "maxItems": 6,
+            "maxItems": 12,
             "title": "Employment Types",
             "type": "array"
           },
@@ -1461,14 +1625,10 @@
           },
           "work_modes": {
             "items": {
-              "enum": [
-                "remote",
-                "hybrid",
-                "on-site"
-              ],
+              "maxLength": 180,
               "type": "string"
             },
-            "maxItems": 3,
+            "maxItems": 10,
             "title": "Work Modes",
             "type": "array"
           }
@@ -1605,6 +1765,16 @@
       "Location": {
         "additionalProperties": false,
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Place"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "city": {
             "default": "",
             "maxLength": 180,
@@ -1613,10 +1783,7 @@
           },
           "country": {
             "default": "US",
-            "enum": [
-              "US",
-              "IN"
-            ],
+            "maxLength": 180,
             "title": "Country",
             "type": "string"
           },
@@ -1878,6 +2045,28 @@
       "Personal": {
         "additionalProperties": false,
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Address"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alternate_dial_code": {
+            "anyOf": [
+              {
+                "pattern": "^\\+\\d{1,8}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alternate Dial Code"
+          },
           "alternate_phone": {
             "default": "",
             "maxLength": 180,
@@ -1963,6 +2152,18 @@
             "title": "Phone",
             "type": "string"
           },
+          "phone_dial_code": {
+            "anyOf": [
+              {
+                "pattern": "^\\+\\d{1,8}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Dial Code"
+          },
           "portfolio": {
             "default": "",
             "maxLength": 500,
@@ -2044,6 +2245,67 @@
           "evidence"
         ],
         "title": "PhraseMatch",
+        "type": "object"
+      },
+      "Place": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "default": "",
+            "maxLength": 180,
+            "title": "City",
+            "type": "string"
+          },
+          "city_id": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{1,12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Id"
+          },
+          "country": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Country",
+            "type": "string"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "region_code": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}\\.[A-Za-z0-9]{1,10}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Code"
+          },
+          "state": {
+            "default": "",
+            "maxLength": 180,
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "title": "Place",
         "type": "object"
       },
       "PreferredLocation": {
@@ -2314,6 +2576,13 @@
             "title": "Industries",
             "type": "array"
           },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
           "locations": {
             "items": {
               "$ref": "#/components/schemas/PreferredLocation"
@@ -2419,6 +2688,7 @@
           "industries",
           "seniority",
           "skills",
+          "languages",
           "experience_months",
           "employment",
           "education",
@@ -2489,7 +2759,7 @@
           "end": {
             "anyOf": [
               {
-                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "pattern": "^(19|20)\\d{2}(?:-(0[1-9]|1[0-2]))?$",
                 "type": "string"
               },
               {
@@ -2506,7 +2776,7 @@
           "start": {
             "anyOf": [
               {
-                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "pattern": "^(19|20)\\d{2}(?:-(0[1-9]|1[0-2]))?$",
                 "type": "string"
               },
               {
@@ -2736,6 +3006,170 @@
           "output_tokens"
         ],
         "title": "RankingView",
+        "type": "object"
+      },
+      "ReferenceOption": {
+        "properties": {
+          "aliases": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aliases"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "postal_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Code"
+          },
+          "region_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Code"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Street"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "ReferenceOption",
+        "type": "object"
+      },
+      "ReferencePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceOption"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "next_offset",
+          "total"
+        ],
+        "title": "ReferencePage",
         "type": "object"
       },
       "Requirement": {
@@ -3683,7 +4117,7 @@
           "end": {
             "anyOf": [
               {
-                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "pattern": "^(19|20)\\d{2}(?:-(0[1-9]|1[0-2]))?$",
                 "type": "string"
               },
               {
@@ -3700,7 +4134,7 @@
           "start": {
             "anyOf": [
               {
-                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "pattern": "^(19|20)\\d{2}(?:-(0[1-9]|1[0-2]))?$",
                 "type": "string"
               },
               {
@@ -7010,6 +7444,160 @@
         "summary": "Download",
         "tags": [
           "enhancement projects"
+        ]
+      }
+    },
+    "/api/v1/reference-data/{catalog}": {
+      "get": {
+        "operationId": "search_reference_api_v1_reference_data__catalog__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "catalog",
+            "required": true,
+            "schema": {
+              "enum": [
+                "countries",
+                "regions",
+                "cities",
+                "institutions",
+                "dialing-code",
+                "field-of-study",
+                "occupation",
+                "language",
+                "skill",
+                "institution-type",
+                "qualification-level",
+                "degree",
+                "grading",
+                "education-status",
+                "industry",
+                "seniority",
+                "employment-type",
+                "work-arrangement"
+              ],
+              "title": "Catalog",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 160,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^(?:[A-Z]{2})?$",
+              "title": "Country",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^(?:[A-Z]{2}\\.[A-Za-z0-9]{1,10})?$",
+              "title": "Region",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferencePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Reference",
+        "tags": [
+          "career reference data"
         ]
       }
     },
