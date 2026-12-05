@@ -242,6 +242,324 @@
         ],
         "type": "object"
       },
+      "ApprovedRevision": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed_at": {
+            "format": "date-time",
+            "title": "Confirmed At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/CareerData-Output"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumeSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "confirmed_at",
+          "profile",
+          "source"
+        ],
+        "title": "ApprovedRevision",
+        "type": "object"
+      },
+      "Bullet": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "title": "Bullet",
+        "type": "object"
+      },
+      "CareerData-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "certifications": {
+            "items": {
+              "$ref": "#/components/schemas/Certification"
+            },
+            "maxItems": 80,
+            "title": "Certifications",
+            "type": "array"
+          },
+          "education": {
+            "items": {
+              "$ref": "#/components/schemas/Education"
+            },
+            "maxItems": 60,
+            "title": "Education",
+            "type": "array"
+          },
+          "employment": {
+            "items": {
+              "$ref": "#/components/schemas/Employment"
+            },
+            "maxItems": 100,
+            "title": "Employment",
+            "type": "array"
+          },
+          "personal": {
+            "$ref": "#/components/schemas/Personal"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/JobPreferences"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/Project-Input"
+            },
+            "maxItems": 80,
+            "title": "Projects",
+            "type": "array"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/Skill"
+            },
+            "maxItems": 300,
+            "title": "Skills",
+            "type": "array"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/RoleTargets"
+          }
+        },
+        "title": "CareerData",
+        "type": "object"
+      },
+      "CareerData-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "certifications": {
+            "items": {
+              "$ref": "#/components/schemas/Certification"
+            },
+            "maxItems": 80,
+            "title": "Certifications",
+            "type": "array"
+          },
+          "education": {
+            "items": {
+              "$ref": "#/components/schemas/Education"
+            },
+            "maxItems": 60,
+            "title": "Education",
+            "type": "array"
+          },
+          "employment": {
+            "items": {
+              "$ref": "#/components/schemas/Employment"
+            },
+            "maxItems": 100,
+            "title": "Employment",
+            "type": "array"
+          },
+          "personal": {
+            "$ref": "#/components/schemas/Personal"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/JobPreferences"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/career_profile_models__Project"
+            },
+            "maxItems": 80,
+            "title": "Projects",
+            "type": "array"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/Skill"
+            },
+            "maxItems": 300,
+            "title": "Skills",
+            "type": "array"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/RoleTargets"
+          }
+        },
+        "title": "CareerData",
+        "type": "object"
+      },
+      "CareerProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "approved_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Revision"
+          },
+          "completion": {
+            "$ref": "#/components/schemas/Completion"
+          },
+          "experience_months": {
+            "title": "Experience Months",
+            "type": "integer"
+          },
+          "has_draft": {
+            "title": "Has Draft",
+            "type": "boolean"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/CareerData-Output"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumeSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          },
+          "suggested_roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggested Roles",
+            "type": "array"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "approved_revision",
+          "step",
+          "has_draft",
+          "completion",
+          "profile",
+          "source",
+          "updated_at",
+          "experience_months",
+          "suggested_roles"
+        ],
+        "title": "CareerProfile",
+        "type": "object"
+      },
+      "CareerStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "approved_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Revision"
+          },
+          "completion": {
+            "$ref": "#/components/schemas/Completion"
+          },
+          "has_draft": {
+            "title": "Has Draft",
+            "type": "boolean"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "approved_revision",
+          "step",
+          "has_draft",
+          "completion"
+        ],
+        "title": "CareerStatus",
+        "type": "object"
+      },
       "CategoryScore": {
         "properties": {
           "matched": {
@@ -270,6 +588,60 @@
         "title": "CategoryScore",
         "type": "object"
       },
+      "Certification": {
+        "additionalProperties": false,
+        "properties": {
+          "expires": {
+            "anyOf": [
+              {
+                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issued": {
+            "anyOf": [
+              {
+                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued"
+          },
+          "issuer": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Issuer",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "title": "Certification",
+        "type": "object"
+      },
       "ChangedBullets": {
         "properties": {
           "approved": {
@@ -286,6 +658,28 @@
           "approved"
         ],
         "title": "ChangedBullets",
+        "type": "object"
+      },
+      "Completion": {
+        "additionalProperties": false,
+        "properties": {
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "percent",
+          "missing"
+        ],
+        "title": "Completion",
         "type": "object"
       },
       "CreateProject": {
@@ -441,6 +835,83 @@
         "title": "Edit",
         "type": "object"
       },
+      "Education": {
+        "additionalProperties": false,
+        "properties": {
+          "coursework": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Coursework",
+            "type": "string"
+          },
+          "current": {
+            "default": false,
+            "title": "Current",
+            "type": "boolean"
+          },
+          "degree": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Degree",
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "field": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Field",
+            "type": "string"
+          },
+          "gpa": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Gpa",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "institution": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Institution",
+            "type": "string"
+          },
+          "location": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Location",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "title": "Education",
+        "type": "object"
+      },
       "EmployerAnalysis": {
         "properties": {
           "direct_requirement_ids": {
@@ -475,6 +946,137 @@
           "direct_requirement_ids"
         ],
         "title": "EmployerAnalysis",
+        "type": "object"
+      },
+      "Employment": {
+        "additionalProperties": false,
+        "properties": {
+          "achievements": {
+            "items": {
+              "$ref": "#/components/schemas/Bullet"
+            },
+            "maxItems": 100,
+            "title": "Achievements",
+            "type": "array"
+          },
+          "client": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Client",
+            "type": "string"
+          },
+          "company": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Company",
+            "type": "string"
+          },
+          "current": {
+            "default": false,
+            "title": "Current",
+            "type": "boolean"
+          },
+          "employment_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "full-time",
+                  "part-time",
+                  "contract",
+                  "temporary",
+                  "internship",
+                  "self-employed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employment Type"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "industry": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Industry",
+            "type": "string"
+          },
+          "location": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Location",
+            "type": "string"
+          },
+          "responsibilities": {
+            "items": {
+              "$ref": "#/components/schemas/Bullet"
+            },
+            "maxItems": 100,
+            "title": "Responsibilities",
+            "type": "array"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "technologies": {
+            "items": {
+              "maxLength": 180,
+              "type": "string"
+            },
+            "maxItems": 80,
+            "title": "Technologies",
+            "type": "array"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Title",
+            "type": "string"
+          },
+          "work_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "remote",
+                  "hybrid",
+                  "on-site"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Mode"
+          }
+        },
+        "title": "Employment",
         "type": "object"
       },
       "EnhanceRequest": {
@@ -579,6 +1181,25 @@
         "title": "Evidence",
         "type": "object"
       },
+      "ExpectedCompensation": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "yearly_amount": {
+            "title": "Yearly Amount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "yearly_amount"
+        ],
+        "title": "ExpectedCompensation",
+        "type": "object"
+      },
       "Generate": {
         "additionalProperties": false,
         "properties": {
@@ -615,6 +1236,244 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "ImportProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/CareerData-Output"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/Section"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ResumeSource"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "profile",
+          "sections",
+          "warnings"
+        ],
+        "title": "ImportProposal",
+        "type": "object"
+      },
+      "IndiaPreferences": {
+        "additionalProperties": false,
+        "properties": {
+          "current_ctc_inr": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Ctc Inr"
+          },
+          "expected_ctc_inr": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Ctc Inr"
+          },
+          "last_working_day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Working Day"
+          },
+          "notice_days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Days"
+          },
+          "serving_notice": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serving Notice"
+          },
+          "work_shifts": {
+            "items": {
+              "maxLength": 180,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Work Shifts",
+            "type": "array"
+          }
+        },
+        "title": "IndiaPreferences",
+        "type": "object"
+      },
+      "JobPreferences": {
+        "additionalProperties": false,
+        "properties": {
+          "available_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available From"
+          },
+          "current_location": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Current Location",
+            "type": "string"
+          },
+          "employment_types": {
+            "items": {
+              "enum": [
+                "full-time",
+                "part-time",
+                "contract",
+                "temporary",
+                "internship",
+                "self-employed"
+              ],
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Employment Types",
+            "type": "array"
+          },
+          "excluded_companies": {
+            "items": {
+              "maxLength": 180,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Excluded Companies",
+            "type": "array"
+          },
+          "freshness_days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freshness Days"
+          },
+          "india": {
+            "$ref": "#/components/schemas/IndiaPreferences"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/Location"
+            },
+            "maxItems": 40,
+            "title": "Locations",
+            "type": "array"
+          },
+          "market": {
+            "anyOf": [
+              {
+                "enum": [
+                  "US",
+                  "IN"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market"
+          },
+          "relocate": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relocate"
+          },
+          "travel": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travel"
+          },
+          "us": {
+            "$ref": "#/components/schemas/USPreferences"
+          },
+          "work_modes": {
+            "items": {
+              "enum": [
+                "remote",
+                "hybrid",
+                "on-site"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Work Modes",
+            "type": "array"
+          }
+        },
+        "title": "JobPreferences",
         "type": "object"
       },
       "JobTarget": {
@@ -741,6 +1600,39 @@
           "evidence"
         ],
         "title": "LegacyMatch",
+        "type": "object"
+      },
+      "Location": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "default": "",
+            "maxLength": 180,
+            "title": "City",
+            "type": "string"
+          },
+          "country": {
+            "default": "US",
+            "enum": [
+              "US",
+              "IN"
+            ],
+            "title": "Country",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "state": {
+            "default": "",
+            "maxLength": 180,
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "title": "Location",
         "type": "object"
       },
       "Match": {
@@ -983,6 +1875,134 @@
         "title": "Period",
         "type": "object"
       },
+      "Personal": {
+        "additionalProperties": false,
+        "properties": {
+          "alternate_phone": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Alternate Phone",
+            "type": "string"
+          },
+          "birth_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date"
+          },
+          "city": {
+            "default": "",
+            "maxLength": 180,
+            "title": "City",
+            "type": "string"
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
+          },
+          "country": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Country",
+            "type": "string"
+          },
+          "first_name": {
+            "default": "",
+            "maxLength": 180,
+            "title": "First Name",
+            "type": "string"
+          },
+          "github": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Github",
+            "type": "string"
+          },
+          "headline": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Headline",
+            "type": "string"
+          },
+          "last_name": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Last Name",
+            "type": "string"
+          },
+          "linkedin": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Linkedin",
+            "type": "string"
+          },
+          "middle_name": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Middle Name",
+            "type": "string"
+          },
+          "phone": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Phone",
+            "type": "string"
+          },
+          "portfolio": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Portfolio",
+            "type": "string"
+          },
+          "postal_code": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Postal Code",
+            "type": "string"
+          },
+          "preferred_name": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Preferred Name",
+            "type": "string"
+          },
+          "state": {
+            "default": "",
+            "maxLength": 180,
+            "title": "State",
+            "type": "string"
+          },
+          "street": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Street",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "title": "Personal",
+        "type": "object"
+      },
       "PhraseEvidence": {
         "properties": {
           "section": {
@@ -1024,6 +2044,30 @@
           "evidence"
         ],
         "title": "PhraseMatch",
+        "type": "object"
+      },
+      "PreferredLocation": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "city",
+          "state"
+        ],
+        "title": "PreferredLocation",
         "type": "object"
       },
       "ProcessingJob": {
@@ -1096,6 +2140,304 @@
         "title": "ProcessingJob",
         "type": "object"
       },
+      "ProfessionalEducation": {
+        "additionalProperties": false,
+        "properties": {
+          "degree": {
+            "title": "Degree",
+            "type": "string"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          }
+        },
+        "required": [
+          "degree",
+          "field"
+        ],
+        "title": "ProfessionalEducation",
+        "type": "object"
+      },
+      "ProfessionalEmployment": {
+        "additionalProperties": false,
+        "properties": {
+          "company": {
+            "title": "Company",
+            "type": "string"
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "industry": {
+            "title": "Industry",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "technologies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Technologies",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "company",
+          "title",
+          "industry",
+          "start",
+          "end",
+          "current",
+          "technologies"
+        ],
+        "title": "ProfessionalEmployment",
+        "type": "object"
+      },
+      "ProfessionalProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "available_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available From"
+          },
+          "certifications": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Certifications",
+            "type": "array"
+          },
+          "education": {
+            "items": {
+              "$ref": "#/components/schemas/ProfessionalEducation"
+            },
+            "title": "Education",
+            "type": "array"
+          },
+          "employment": {
+            "items": {
+              "$ref": "#/components/schemas/ProfessionalEmployment"
+            },
+            "title": "Employment",
+            "type": "array"
+          },
+          "employment_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Employment Types",
+            "type": "array"
+          },
+          "excluded_companies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Excluded Companies",
+            "type": "array"
+          },
+          "excluded_roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Excluded Roles",
+            "type": "array"
+          },
+          "expected_compensation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpectedCompensation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "experience_months": {
+            "title": "Experience Months",
+            "type": "integer"
+          },
+          "freshness_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freshness Days"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "industries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Industries",
+            "type": "array"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/PreferredLocation"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "market": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market"
+          },
+          "primary_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Role"
+          },
+          "projects": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "related_roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Related Roles",
+            "type": "array"
+          },
+          "relocate": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relocate"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "seniority": {
+            "title": "Seniority",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "target_roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Target Roles",
+            "type": "array"
+          },
+          "travel": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travel"
+          },
+          "work_modes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Work Modes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "target_roles",
+          "primary_role",
+          "related_roles",
+          "excluded_roles",
+          "industries",
+          "seniority",
+          "skills",
+          "experience_months",
+          "employment",
+          "education",
+          "certifications",
+          "projects",
+          "market",
+          "expected_compensation",
+          "work_modes",
+          "employment_types",
+          "locations",
+          "relocate",
+          "travel",
+          "available_from",
+          "freshness_days",
+          "excluded_companies"
+        ],
+        "title": "ProfessionalProfile",
+        "type": "object"
+      },
       "ProfileView": {
         "properties": {
           "evidence": {
@@ -1130,59 +2472,71 @@
         "title": "ProfileView",
         "type": "object"
       },
-      "Project": {
+      "Project-Input": {
+        "additionalProperties": false,
         "properties": {
-          "archived": {
-            "title": "Archived",
+          "current": {
+            "default": false,
+            "title": "Current",
             "type": "boolean"
           },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
+          "description": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Description",
             "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
           },
           "id": {
             "format": "uuid",
             "title": "Id",
             "type": "string"
           },
-          "name": {
-            "title": "Name",
+          "start": {
+            "anyOf": [
+              {
+                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "technologies": {
+            "items": {
+              "maxLength": 180,
+              "type": "string"
+            },
+            "maxItems": 80,
+            "title": "Technologies",
+            "type": "array"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Title",
             "type": "string"
           },
-          "owner": {
-            "title": "Owner",
+          "url": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Url",
             "type": "string"
-          },
-          "profile_id": {
-            "format": "uuid",
-            "title": "Profile Id",
-            "type": "string"
-          },
-          "revision": {
-            "title": "Revision",
-            "type": "integer"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "title": "Updated At",
-            "type": "string"
-          },
-          "workflow": {
-            "$ref": "#/components/schemas/Workflow"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "revision",
-          "archived",
-          "updated_at",
-          "owner",
-          "profile_id",
-          "workflow",
-          "created_at"
-        ],
         "title": "Project",
         "type": "object"
       },
@@ -1453,6 +2807,54 @@
         "title": "ResumeRef",
         "type": "object"
       },
+      "ResumeSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "resume_id": {
+            "format": "uuid",
+            "title": "Resume Id",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "resume_id"
+        ],
+        "title": "ResumeSelection",
+        "type": "object"
+      },
+      "ResumeSource": {
+        "additionalProperties": false,
+        "properties": {
+          "resume_id": {
+            "format": "uuid",
+            "title": "Resume Id",
+            "type": "string"
+          },
+          "version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "resume_id",
+          "version"
+        ],
+        "title": "ResumeSource",
+        "type": "object"
+      },
       "ResumeView": {
         "properties": {
           "created_at": {
@@ -1500,6 +2902,102 @@
           "revision"
         ],
         "title": "Revision",
+        "type": "object"
+      },
+      "RoleTargets": {
+        "additionalProperties": false,
+        "properties": {
+          "excluded": {
+            "items": {
+              "maxLength": 180,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Excluded",
+            "type": "array"
+          },
+          "industries": {
+            "items": {
+              "maxLength": 180,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "title": "Industries",
+            "type": "array"
+          },
+          "primary_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Id"
+          },
+          "related": {
+            "items": {
+              "maxLength": 180,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Related",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/TargetRole"
+            },
+            "maxItems": 30,
+            "title": "Roles",
+            "type": "array"
+          },
+          "seniority": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Seniority",
+            "type": "string"
+          }
+        },
+        "title": "RoleTargets",
+        "type": "object"
+      },
+      "SaveCareerProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/CareerData-Input"
+          },
+          "revision": {
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumeSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "step": {
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "step",
+          "profile"
+        ],
+        "title": "SaveCareerProfile",
         "type": "object"
       },
       "SaveVersion": {
@@ -1631,6 +3129,60 @@
           "text"
         ],
         "title": "SectionView",
+        "type": "object"
+      },
+      "Skill": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Category",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "months": {
+            "anyOf": [
+              {
+                "maximum": 1200.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Name",
+            "type": "string"
+          },
+          "proficiency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "beginner",
+                  "intermediate",
+                  "advanced",
+                  "expert"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proficiency"
+          }
+        },
+        "title": "Skill",
         "type": "object"
       },
       "Suggestion": {
@@ -1794,6 +3346,24 @@
         "title": "TargetRef",
         "type": "object"
       },
+      "TargetRole": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "TargetRole",
+        "type": "object"
+      },
       "TargetView": {
         "properties": {
           "company": {
@@ -1815,6 +3385,66 @@
           "description"
         ],
         "title": "TargetView",
+        "type": "object"
+      },
+      "USPreferences": {
+        "additionalProperties": false,
+        "properties": {
+          "authorization_expires": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authorization Expires"
+          },
+          "expected_salary_usd": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Salary Usd"
+          },
+          "sponsorship_future": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sponsorship Future"
+          },
+          "sponsorship_now": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sponsorship Now"
+          },
+          "work_authorization": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Work Authorization",
+            "type": "string"
+          }
+        },
+        "title": "USPreferences",
         "type": "object"
       },
       "UploadResult": {
@@ -2035,6 +3665,130 @@
         ],
         "title": "Workflow",
         "type": "object"
+      },
+      "career_profile_models__Project": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "default": false,
+            "title": "Current",
+            "type": "boolean"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Description",
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "technologies": {
+            "items": {
+              "maxLength": 180,
+              "type": "string"
+            },
+            "maxItems": 80,
+            "title": "Technologies",
+            "type": "array"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "title": "Project",
+        "type": "object"
+      },
+      "contract_types__Project": {
+        "properties": {
+          "archived": {
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "profile_id": {
+            "format": "uuid",
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "workflow": {
+            "$ref": "#/components/schemas/Workflow"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "revision",
+          "archived",
+          "updated_at",
+          "owner",
+          "profile_id",
+          "workflow",
+          "created_at"
+        ],
+        "title": "Project",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -2225,6 +3979,578 @@
         ]
       }
     },
+    "/api/v1/career-profile": {
+      "get": {
+        "operationId": "read_profile_api_v1_career_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Staging tester access required"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Profile",
+        "tags": [
+          "candidate career profile"
+        ]
+      }
+    },
+    "/api/v1/career-profile/complete": {
+      "post": {
+        "operationId": "confirm_profile_api_v1_career_profile_complete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCareerProfile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Staging tester access required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Owned resume or approved profile revision unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm Profile",
+        "tags": [
+          "candidate career profile"
+        ]
+      }
+    },
+    "/api/v1/career-profile/draft": {
+      "post": {
+        "operationId": "save_draft_api_v1_career_profile_draft_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCareerProfile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Staging tester access required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Owned resume or approved profile revision unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflicting revision or workflow state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Draft",
+        "tags": [
+          "candidate career profile"
+        ]
+      }
+    },
+    "/api/v1/career-profile/import": {
+      "post": {
+        "operationId": "import_resume_api_v1_career_profile_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeSelection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportProposal"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Staging tester access required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Owned resume or approved profile revision unavailable"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Resume",
+        "tags": [
+          "candidate career profile"
+        ]
+      }
+    },
+    "/api/v1/career-profile/professional": {
+      "get": {
+        "operationId": "professional_profile_api_v1_career_profile_professional_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "revision",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Revision"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfessionalProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Staging tester access required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Owned resume or approved profile revision unavailable"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Professional Profile",
+        "tags": [
+          "candidate career profile"
+        ]
+      }
+    },
+    "/api/v1/career-profile/revisions/{revision}": {
+      "get": {
+        "operationId": "profile_revision_api_v1_career_profile_revisions__revision__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "title": "Revision",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovedRevision"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Staging tester access required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Resource unavailable or not owned"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Profile Revision",
+        "tags": [
+          "candidate career profile"
+        ]
+      }
+    },
+    "/api/v1/career-profile/status": {
+      "get": {
+        "operationId": "profile_status_api_v1_career_profile_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid or expired session"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Staging tester access required"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Profile Status",
+        "tags": [
+          "candidate career profile"
+        ]
+      }
+    },
     "/api/v1/dashboard": {
       "get": {
         "operationId": "dashboard_api_v1_dashboard_get",
@@ -2391,7 +4717,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Project"
+                  "$ref": "#/components/schemas/contract_types__Project"
                 }
               }
             },
@@ -2664,7 +4990,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Project"
+                  "$ref": "#/components/schemas/contract_types__Project"
                 }
               }
             },
@@ -2762,7 +5088,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Project"
+                  "$ref": "#/components/schemas/contract_types__Project"
                 }
               }
             },
@@ -2860,7 +5186,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Project"
+                  "$ref": "#/components/schemas/contract_types__Project"
                 }
               }
             },
@@ -2958,7 +5284,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Project"
+                  "$ref": "#/components/schemas/contract_types__Project"
                 }
               }
             },
@@ -3707,7 +6033,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Project"
+                  "$ref": "#/components/schemas/contract_types__Project"
                 }
               }
             },
@@ -3903,7 +6229,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Project"
+                  "$ref": "#/components/schemas/contract_types__Project"
                 }
               }
             },
@@ -4011,7 +6337,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Project"
+                  "$ref": "#/components/schemas/contract_types__Project"
                 }
               }
             },
@@ -4109,7 +6435,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Project"
+                  "$ref": "#/components/schemas/contract_types__Project"
                 }
               }
             },
@@ -4308,7 +6634,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Project"
+                  "$ref": "#/components/schemas/contract_types__Project"
                 }
               }
             },

@@ -228,6 +228,15 @@ def test_account_erasure_fences_stale_tokens_and_retries_identity(auth, monkeypa
                              content=export_document(SECTIONS, "docx")).json()
         project = client.post("/api/v1/projects", headers=owner, json={"resume_id": master["id"], "version": 1,
                               "name": "Doomed fixture", "confirm_evidence": True}).json()
+        role = str(uuid4())
+        career = client.post("/api/v1/career-profile/complete", headers=owner, json={
+            "revision": 0, "step": 8, "profile": {
+                "personal": {"first_name": "Synthetic", "last_name": "Candidate", "contact_email": "work@example.test"},
+                "targets": {"roles": [{"id": role, "title": "Analyst"}], "primary_id": role},
+                "preferences": {"market": "US"},
+            },
+        })
+        assert career.status_code == 200
         route = "/api/v1/account/delete"
         assert client.post(route, headers=owner, json={"confirmation": "DELETE MY ACCOUNT"}).status_code == 403
         # Only the fresh-password AMR claim is substituted for this provider-bound step.
@@ -241,8 +250,10 @@ def test_account_erasure_fences_stale_tokens_and_retries_identity(auth, monkeypa
             app.dependency_overrides.pop(accounts.current_claims)
         assert client.get("/api/v1/projects/" + project["id"], headers=owner).status_code == 401
         with database().begin() as conn:
-            for table in ["resumes", "candidate_profiles", "enhancement_projects", "ai_runs"]:
+            for table in ["resumes", "candidate_profiles", "enhancement_projects", "ai_runs", "career_profiles"]:
                 assert conn.execute(text(f"SELECT count(*) FROM {table} WHERE owner=:owner"), {"owner": subject}).scalar_one() == 0
+            assert conn.execute(text("SELECT count(*) FROM career_profile_revisions WHERE profile_id=:id"),
+                                {"id": career.json()["id"]}).scalar_one() == 0
         monkeypatch.setattr(accounts.httpx, "delete", lambda *args, **kwargs: httpx.Response(503))
         assert accounts.erase_pending()
         with database().begin() as conn:

@@ -48,6 +48,7 @@ def ready() -> dict[str, Literal["ready"]]:
             conn.execute(text("SELECT units FROM usage_credits LIMIT 0"))
             conn.execute(text("SELECT retried FROM project_jobs LIMIT 0"))
             conn.execute(text("SELECT status FROM account_profiles LIMIT 0"))
+            conn.execute(text("SELECT profile FROM career_profile_revisions LIMIT 0"))
             if hosted:
                 exposed = conn.execute(text("""
                     SELECT EXISTS (

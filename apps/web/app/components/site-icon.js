@@ -10,6 +10,7 @@ const paths = {
   check: 'm5 12 4 4L19 6',
   upload: 'M12 16V4 M7 9l5-5 5 5 M4 17v3h16v-3',
   download: 'M12 4v12 M7 11l5 5 5-5 M4 17v3h16v-3',
+  mail: 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M3 7l9 6 9-6',
 }
 
 export default function Icon({ name }) {

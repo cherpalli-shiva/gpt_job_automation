@@ -1,5 +1,9 @@
 # Implementation status
 
+## Shared candidate profile
+
+The candidate profile branch adds migration `0013`, an eight-step resume-first or manual wizard, private draft and revision APIs, and a career overview. Job Discovery and Application Automation reuse existing approvals and route incomplete profiles to onboarding. Resume tools remain available independently. See the [profile contract](CANDIDATE_PROFILE.md).
+
 ## Authentication
 
 The `feature/authentication` branch extends Supabase SSR with verification, resend, recovery, Google PKCE, and validated internal return links. Migration `0012` adds one idempotent app profile per verified subject. Hosted SMTP, Google sign-in and verified identity linking still require operator setup and verification. See [authentication setup](AUTHENTICATION.md).

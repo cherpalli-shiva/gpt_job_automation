@@ -2,13 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
-function sampleDocument(sections = [{ heading: 'Skills', text: 'Python\nSQL' }], format = 'docx') {
-  const service = process.env.APPLYRIX_TEST_SERVICE_DIR || '../../services/resume-enhancer'
-  return execFileSync('.venv/bin/python', ['-c',
-    'import json,sys; from documents import export_document; sys.stdout.buffer.write(export_document(json.loads(sys.argv[1]),sys.argv[2]))',
-    JSON.stringify(sections), format,
-  ], { cwd: service })
-}
+import { sampleDocument } from './fixture-document.js'
 
 function seedCancelledJob(projectId, { revision, mode }) {
   const service = process.env.APPLYRIX_TEST_SERVICE_DIR || '../../services/resume-enhancer'

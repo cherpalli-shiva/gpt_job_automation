@@ -59,7 +59,7 @@ def close_account(payload: ErasureRequest, claims: Annotated[dict, Depends(curre
         conn.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:owner, 397))"), {"owner": owner})
         conn.execute(text("INSERT INTO account_erasures(subject_digest,pending_subject,status) "
                           "VALUES(:digest,:subject,'pending') ON CONFLICT DO NOTHING"), {"digest": digest, "subject": subject})
-        for table in ("account_profiles", "enhancement_projects", "candidate_profiles", "usage_credits", "ai_runs", "resumes"):
+        for table in ("career_profiles", "account_profiles", "enhancement_projects", "candidate_profiles", "usage_credits", "ai_runs", "resumes"):
             conn.execute(text(f"DELETE FROM {table} WHERE owner=:owner"), {"owner": owner})
     return {"status": "local_data_removed", "identity": "scheduled_for_removal"}
 

@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: '**/{authenticated,authentication}.spec.js',
+  testMatch: '**/{authenticated,authentication,career-profile}.spec.js',
   use: {
     baseURL: 'http://127.0.0.1:3110',
     actionTimeout: 7500,

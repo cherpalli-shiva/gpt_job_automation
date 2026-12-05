@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { signOut } from '../auth/actions'
+import { careerPath, careerServices } from '../../lib/career'
 import Brand from './brand'
 import Icon from './site-icon'
 import useMenuDisclosure from './use-menu-disclosure'
@@ -17,7 +18,11 @@ const destinations = [
 export default function WorkspaceNav({ signedIn, administrator }) {
   const path = usePathname()
   const { expanded, setExpanded, wrapper, toggle } = useMenuDisclosure()
-  const links = signedIn ? [...destinations, ['/dashboard/settings', 'Settings', 'settings']] : destinations.slice(0, 2)
+  const links = signedIn ? [
+    destinations[0], ['/dashboard/profile', 'Candidate Profile', 'document'],
+    ...careerServices.map(service => [careerPath(service), service.name, service.icon]),
+    ...destinations.slice(1), ['/dashboard/settings', 'Settings', 'settings'],
+  ] : destinations.slice(0, 2)
   if (administrator) links.push(['/admin', 'Admin', 'shield'])
   const currentLabel = links.find(([url]) => path === url)?.[1] ?? (path === '/dashboard/resume' ? 'Resume comparison' : null)
 

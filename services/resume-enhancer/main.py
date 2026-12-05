@@ -6,6 +6,7 @@ from analysis import contains_phrase
 from operations import configure
 from admin_api import router as admin_router
 from accounts import router as accounts_router
+from career_profile import router as career_router
 from customer_api import router as customer_router
 from enhancement import router as enhancement_router
 from job_api import router as job_router
@@ -68,6 +69,7 @@ app.include_router(jobs_router)
 
 app.include_router(accounts_router)
 app.include_router(customer_router)
+app.include_router(career_router)
 
 
 def api_schema():
@@ -94,8 +96,12 @@ def api_schema():
                     codes["502"] = "Invalid provider response"
                 if "{" in path:
                     codes["404"] = "Resource unavailable or not owned"
-                if path.startswith("/api/v1/projects") or path.endswith(("/restore", "/versions", "/enhance")):
+                if path.startswith("/api/v1/projects") or path.endswith(("/restore", "/versions", "/enhance", "/draft", "/complete")):
                     codes["409"] = "Conflicting revision or workflow state"
+                if path.startswith("/api/v1/career-profile"):
+                    codes["403"] = "Staging tester access required"
+                    if path.endswith(("/import", "/professional", "/draft", "/complete")):
+                        codes["404"] = "Owned resume or approved profile revision unavailable"
                 if path.endswith("/enhance") or "/jobs" in path:
                     codes["429"] = "Usage quota reached"
                 if path == "/api/v1/resumes" and "requestBody" in operation:

@@ -2,6 +2,8 @@
 
 The checked-in [OpenAPI 3.1 specification](api/openapi.json) describes the FastAPI origin. The running origin also serves `/openapi.json`. Regenerate with `python export_openapi.py` from services/resume-enhancer. Paths below start at `/api/v1`. The existing Next.js server adapters forward `/api/documents` to `/api/v1/resumes` and `/api/projects` to `/api/v1/projects`. A server-side client may also call FastAPI directly. Treat all resume, evidence, provider and error strings as plain text.
 
+The [shared career profile contract](CANDIDATE_PROFILE.md) documents the separate onboarding and approved professional projection used by career services.
+
 ## Choose the authenticated workflow
 
 | Next.js route | Purpose |
